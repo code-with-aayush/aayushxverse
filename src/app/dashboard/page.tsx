@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { db } from "@/db";
+import { bookings, projects } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { CancelButton } from "./CancelButton";
+
+export const metadata: Metadata = { title: "Dashboard · DevProjects" };
+
+const STATUS_LABELS: Record<string, string> = {
+  pending: "Booked",
+  building: "Building",
+  demo_ready: "Demo ready",
+  awaiting_payment: "Awaiting payment",
+  paid: "Paid",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  awaiting_security_payment: "Pending Security Deposit",
+};
+
+export default async function DashboardPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login?callbackUrl=/dashboard");
+
+  const rows = await db
+    .select({
+      booking: bookings,
+      project: projects,
+    })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .where(eq(bookings.userId, session.user.id))
+    .orderBy(desc(bookings.createdAt));
+
+  return (
+    <>
+      <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image }} />
+      <main style={{ padding: "64px 0 96px" }}>
+        <div className="container">
+          <p className="eyebrow" style={{ marginBottom: "8px" }}>Your dashboard</p>
+          <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "8px" }}>
+            Hi {session.user.name?.split(" ")[0] ?? "there"}
+          </h1>
+          <p style={{ color: "var(--text-soft)", fontSize: "15.5px", marginBottom: "40px" }}>
+            Track your bookings, watch your builds, and pay when the demo is ready.
+          </p>
+
+          {rows.length === 0 ? (
+            <div className="form-card" style={{ textAlign: "center", marginTop: 0 }}>
+              <h2 style={{ fontFamily: "var(--display)", fontSize: "1.2rem", fontWeight: 600, marginBottom: "8px" }}>No bookings yet</h2>
+              <p style={{ color: "var(--text-soft)", fontSize: "14.5px", marginBottom: "20px" }}>
+                Pick a project to get started. No advance payment — just a slot.
+              </p>
+              <Link href="/" className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Browse projects →</Link>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {rows.map(({ booking, project }) => {
+                const rupees = booking.totalAmount ? Math.round(booking.totalAmount / 100) : null;
+                const showCancel =
+                  booking.status === "pending" ||
+                  booking.status === "building" ||
+                  booking.status === "awaiting_security_payment";
+
+                return (
+                  <div key={booking.id} style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: "12px", padding: "20px 24px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" }}>
+                      <div>
+                        <div style={{ fontFamily: "var(--display)", fontSize: "1.05rem", fontWeight: 600, marginBottom: "4px" }}>{project.name}</div>
+                        <div style={{ fontSize: "13px", color: "var(--text-soft)" }}>
+                          Booked {booking.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                          {rupees ? ` · ₹${rupees.toLocaleString("en-IN")}` : ""}
+                          {booking.bookingType === "security" && " (Security Booking)"}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                        {showCancel && <CancelButton bookingId={booking.id} />}
+                        <span className={`status-pill status-${booking.status}`}>{STATUS_LABELS[booking.status] ?? booking.status}</span>
+                      </div>
+                    </div>
+
+                    {booking.status === "awaiting_security_payment" && (
+                      <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
+                        <strong>Security deposit pending.</strong> Pay ₹199 to activate this booking and unlock your 15% discount.
+                        <div style={{ marginTop: "10px" }}>
+                          <Link href={`/book/${project.slug}/pay-security?bookingId=${booking.id}`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹199 now</Link>
+                        </div>
+                      </div>
+                    )}
+
+                    {(booking.status === "demo_ready" || booking.status === "awaiting_payment") && booking.demoUrl && (
+                      <div className="alert alert-success" style={{ marginTop: "16px", marginBottom: 0 }}>
+                        <strong>Your demo is ready.</strong> Open the link to review it, then come back here to pay.
+                        <div style={{ marginTop: "10px" }}>
+                          <a href={booking.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ marginTop: 0, marginRight: "8px" }}>View demo →</a>
+                          <Link href={`/book/${project.slug}/pay`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹{rupees?.toLocaleString("en-IN")}</Link>
+                        </div>
+                      </div>
+                    )}
+
+                    {booking.status === "paid" && (
+                      <div className="alert alert-success" style={{ marginTop: "16px", marginBottom: 0 }}>
+                        Payment received. Source code link will land in your inbox shortly.
+                      </div>
+                    )}
+                    {booking.status === "delivered" && (
+                      <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
+                        Delivered. Welcome to the alumni group on WhatsApp.
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

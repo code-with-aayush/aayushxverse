@@ -1,0 +1,66 @@
+"use client";
+
+import { useState } from "react";
+
+type Props = {
+  bookingId: string;
+  securityOrderId: string;
+  razorpayKeyId: string;
+};
+
+export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId }: Props) {
+  const [loading, setLoading] = useState(false);
+
+  async function handlePay() {
+    setLoading(true);
+    const R = window.Razorpay;
+    if (!R) {
+      window.alert("Razorpay checkout failed to load. Refresh the page.");
+      setLoading(false);
+      return;
+    }
+    const checkout = new R({
+      key: razorpayKeyId,
+      order_id: securityOrderId,
+      amount: 19900,
+      currency: "INR",
+      name: "DevProjects",
+      description: "Non-refundable Security Deposit (₹199)",
+      handler: async (response: {
+        razorpay_payment_id: string;
+        razorpay_order_id: string;
+        razorpay_signature: string;
+      }) => {
+        const verifyRes = await fetch("/api/razorpay/verify-security", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            bookingId,
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature,
+          }),
+        });
+        if (verifyRes.ok) {
+          window.location.href = "/book/success?security=paid";
+        } else {
+          const verifyErr = (await verifyRes.json().catch(() => ({}))) as { error?: string };
+          window.alert(verifyErr.error ?? "Security payment verification failed. Contact admin.");
+          window.location.href = "/dashboard?security=failed";
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          setLoading(false);
+        },
+      },
+    });
+    checkout.open();
+  }
+
+  return (
+    <button onClick={handlePay} disabled={loading} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>
+      {loading ? "Opening checkout..." : "Pay ₹199 Security Deposit →"}
+    </button>
+  );
+}

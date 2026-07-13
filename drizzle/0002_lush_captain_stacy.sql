@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "price_amount_paise" integer DEFAULT 0 NOT NULL;

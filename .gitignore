@@ -1,0 +1,207 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# DevProjects Catalog — Production .gitignore
+# Stack: Next.js 14 App Router · TypeScript · Tailwind · Drizzle ORM (Neon)
+#        NextAuth v5 · Razorpay · Resend · Google Sheets · Upstash Redis
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SECRETS & ENVIRONMENT — NEVER commit these
+# ─────────────────────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.staging
+.env.staging.local
+.env.production
+.env.production.local
+.env.*.local
+
+# Google Cloud / Firebase service account JSON keys
+*service-account*.json
+*service_account*.json
+serviceAccountKey.json
+firebase-adminsdk*.json
+devprojects-catalog-*.json
+*-firebase-adminsdk-*.json
+google-credentials*.json
+gcp-key*.json
+credentials*.json
+
+# OAuth / API key files
+*api-key*.json
+*secret*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Razorpay webhook secrets (never store in flat files outside .env)
+razorpay-webhook*.txt
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NODE / PACKAGE MANAGERS
+# ─────────────────────────────────────────────────────────────────────────────
+node_modules/
+.npm
+.pnp
+.pnp.*
+.pnp.cjs
+.pnp.loader.mjs
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.yarn-integrity
+
+# pnpm
+.pnpm-store/
+
+# bun
+.bun
+bun.lockb
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NEXT.JS BUILD OUTPUT
+# ─────────────────────────────────────────────────────────────────────────────
+.next/
+out/
+build/
+dist/
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TYPESCRIPT
+# ─────────────────────────────────────────────────────────────────────────────
+*.tsbuildinfo
+next-env.d.ts
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DRIZZLE ORM
+# ─────────────────────────────────────────────────────────────────────────────
+# /drizzle migration SQL files ARE committed (source of truth for schema).
+# Only ignore generated runtime / local DB artifacts.
+drizzle/.drizzle/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TESTING & COVERAGE
+# ─────────────────────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+.jest-cache/
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DEBUG & LOGS
+# ─────────────────────────────────────────────────────────────────────────────
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+lerna-debug.log*
+*.log
+logs/
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EDITOR & OS
+# ─────────────────────────────────────────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# Linux
+*~
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
+# JetBrains (WebStorm / IntelliJ)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Vim / Emacs
+*.swp
+*.swo
+\#*\#
+.\#*
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# VERCEL
+# ─────────────────────────────────────────────────────────────────────────────
+.vercel
+.vercel/
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SENTRY
+# ─────────────────────────────────────────────────────────────────────────────
+.sentryclirc
+sentry.properties
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MISC TOOLING
+# ─────────────────────────────────────────────────────────────────────────────
+# Turbopack
+.turbo/
+
+# Bundle analysis
+bundle-stats.json
+bundle-report.html
+
+# Storybook
+storybook-static/
+
+# Network tunnel tools (ngrok, localtunnel)
+.ngrok*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+# TestSprite runtime artefacts (keep test plans/reports, ignore tmp outputs)
+testsprite_tests/tmp/
+
+# AI IDE local config
+.claude/

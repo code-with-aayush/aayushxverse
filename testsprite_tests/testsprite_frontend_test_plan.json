@@ -1,0 +1,1223 @@
+[
+  {
+    "id": "TC001",
+    "title": "Login gates access to protected booking pages",
+    "description": "This verifies that a visitor must authenticate before using protected booking areas and can continue after logging in.",
+    "category": "Google Login",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /book/[projectSlug]"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated booking page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify booking content is accessible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Login gates access to the cart and dashboard",
+    "description": "This verifies that a visitor must authenticate before using the cart or dashboard and can then reach the protected area after login.",
+    "category": "Google Login",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated cart page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify cart content is accessible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Browse the catalog from the homepage",
+    "description": "This verifies that a visitor can view the project catalog on the homepage and see project options available to explore.",
+    "category": "Project Catalog Browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project catalog is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify project options are visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Book a single project with a standard support plan",
+    "description": "A logged-in student can complete a single project booking with required details and see the booking success page.",
+    "category": "Single Project Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /book/[projectSlug]"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the academic and contact details required for booking"
+      },
+      {
+        "type": "action",
+        "description": "Choose a standard delivery and booking option"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking success page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Complete final payment from the dashboard",
+    "description": "This test verifies that a logged-in student can start the remaining payment flow from a payment-ready booking and see a successful completion state.",
+    "category": "Dashboard Booking Tracking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open a booking marked ready for payment"
+      },
+      {
+        "type": "action",
+        "description": "Start the final payment flow"
+      },
+      {
+        "type": "action",
+        "description": "Complete the payment process"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a payment confirmation is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking shows a completed payment state"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Start booking from a project detail page",
+    "description": "This verifies that a visitor can begin the booking flow from a project detail page and reach the booking entry point.",
+    "category": "Project Detail and Booking Entry",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /projects/[slug]"
+      },
+      {
+        "type": "action",
+        "description": "Open the booking flow from the project page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking form is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a support plan can be selected"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Open a project from the homepage catalog",
+    "description": "This verifies that a visitor can open a project detail page from the catalog and review the selected project.",
+    "category": "Project Catalog Browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Open a project from the catalog"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project detail page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project information is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Complete security deposit checkout for a single project",
+    "description": "A logged-in student can pay the ₹199 deposit for a single booking and see the payment success confirmation.",
+    "category": "Security Deposit Payment",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /book/[projectSlug]/pay-security"
+      },
+      {
+        "type": "action",
+        "description": "Review the security deposit checkout"
+      },
+      {
+        "type": "action",
+        "description": "Complete the payment flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the payment success confirmation is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Review project details before booking",
+    "description": "This verifies that a visitor can inspect a project detail page and see the information needed before deciding to book.",
+    "category": "Project Detail and Booking Entry",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /projects/[slug]"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the project description is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking options are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Complete batch security deposit checkout from the cart",
+    "description": "A logged-in student can pay the shared ₹199 deposit from the cart and see the payment success confirmation.",
+    "category": "Security Deposit Payment",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /cart/pay-security"
+      },
+      {
+        "type": "action",
+        "description": "Review the batch security deposit checkout"
+      },
+      {
+        "type": "action",
+        "description": "Complete the payment flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the payment success confirmation is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Filter projects by category or search",
+    "description": "This verifies that a visitor can narrow the catalog using filters or search and see matching results update.",
+    "category": "Project Catalog Browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Filter the catalog by a category or search term"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the catalog results update"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching project options are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Change packages and complete a batch booking from the cart",
+    "description": "A logged-in student can update project packages in the cart, submit the batch booking, and reach the booking success page.",
+    "category": "Cart and Batch Checkout",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /cart"
+      },
+      {
+        "type": "action",
+        "description": "Change the support package for one selected project"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the booking details required for checkout"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the batch booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking success page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "View bookings and open a demo-ready project",
+    "description": "This test verifies that a logged-in student can view their dashboard bookings and open the demo information for a booking that is ready.",
+    "category": "Dashboard Booking Tracking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open a booking that is marked demo ready"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking details show the available demo information"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking list remains visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Add a project to the cart from a project detail page",
+    "description": "This verifies that a visitor can add a project from the detail page to begin a multi-project checkout journey.",
+    "category": "Project Detail and Booking Entry",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /projects/[slug]"
+      },
+      {
+        "type": "action",
+        "description": "Add the project to the cart from the project page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the cart is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected project is present in the cart"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Review a booking from the dashboard",
+    "description": "This verifies that a logged-in student can open the dashboard and see booking status and related booking actions.",
+    "category": "Project Detail and Booking Entry",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify booking entries are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify booking status information is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Cancel an eligible booking from the dashboard",
+    "description": "This test verifies that a logged-in student can cancel an eligible booking from the dashboard and see it removed or marked cancelled.",
+    "category": "Dashboard Booking Tracking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Cancel an eligible active booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking is removed from the active list or shown as cancelled"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Choose security booking from the cart and proceed to deposit payment",
+    "description": "A logged-in student can select the security booking option in the cart and move to the deposit payment step.",
+    "category": "Cart and Batch Checkout",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /cart"
+      },
+      {
+        "type": "action",
+        "description": "Select the security booking option"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the batch booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the security deposit payment step is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Apply a coupon during single project booking",
+    "description": "A logged-in student can apply a coupon on a single booking and see the booking total recalculate before completing checkout.",
+    "category": "Single Project Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /book/[projectSlug]"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the academic and contact details required for booking"
+      },
+      {
+        "type": "action",
+        "description": "Add a coupon code"
+      },
+      {
+        "type": "action",
+        "description": "Review the updated booking total"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking total is recalculated"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking success page is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC019",
+    "title": "Search bookings and update booking status",
+    "description": "This test verifies that an admin can search bookings and save an updated booking status in the admin panel.",
+    "category": "Admin Booking Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Search for a student or project"
+      },
+      {
+        "type": "action",
+        "description": "Open the matching booking record"
+      },
+      {
+        "type": "action",
+        "description": "Change the booking status"
+      },
+      {
+        "type": "action",
+        "description": "Save the booking update"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated booking status is shown in the admin list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC020",
+    "title": "Remove a project from the cart before checkout",
+    "description": "A logged-in student can remove a project from the cart and continue with the remaining items.",
+    "category": "Cart and Batch Checkout",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /cart"
+      },
+      {
+        "type": "action",
+        "description": "Remove one project from the cart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the removed project is no longer shown in the cart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the remaining cart items are still displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC021",
+    "title": "Set a demo link and mark a booking demo ready",
+    "description": "This test verifies that an admin can add a demo URL to a booking and mark it as demo ready from the admin panel.",
+    "category": "Admin Booking Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open a booking row"
+      },
+      {
+        "type": "action",
+        "description": "Enter a demo URL"
+      },
+      {
+        "type": "action",
+        "description": "Mark the project as demo ready"
+      },
+      {
+        "type": "action",
+        "description": "Save the booking update"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking shows as demo ready"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo link is available in the admin view"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC022",
+    "title": "Submit a custom project request",
+    "description": "A visitor can submit a custom build request with valid contact and project details and see the request acknowledged.",
+    "category": "Custom Project Request",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid full name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact field with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project idea field with a clear project concept"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the requirements field with detailed project requirements"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the deadline field with a valid future date"
+      },
+      {
+        "type": "action",
+        "description": "Submit the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a submission acknowledgment is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC023",
+    "title": "Use the custom build request form",
+    "description": "This verifies that a visitor can open the custom build page and see the request form needed to start a custom project inquiry.",
+    "category": "Project Catalog Browsing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the custom build request form is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify input fields for project requirements are visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC024",
+    "title": "Show validation for an invalid phone number in single booking",
+    "description": "A logged-in student sees validation feedback and cannot proceed when the phone number format is invalid.",
+    "category": "Single Project Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the login credentials with {{LOGIN_USER}} and {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /book/[projectSlug]"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the academic and contact details required for booking"
+      },
+      {
+        "type": "action",
+        "description": "Enter an invalid phone number"
+      },
+      {
+        "type": "action",
+        "description": "Attempt to confirm the booking"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a phone validation error is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC025",
+    "title": "Submit a custom project request with all required details",
+    "description": "A visitor can complete the custom build form with the required request information and successfully submit it.",
+    "category": "Custom Project Request",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid full name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact field with a valid phone number"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project idea field with a specific project concept"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the requirements field with a complete feature list"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the deadline field with a valid future date"
+      },
+      {
+        "type": "action",
+        "description": "Submit the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the request submission is acknowledged"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC026",
+    "title": "Create a coupon from the admin panel",
+    "description": "This test verifies that an admin can create a new coupon and see it added to the coupon list.",
+    "category": "Admin Coupon and Review Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the coupons area"
+      },
+      {
+        "type": "action",
+        "description": "Create a new coupon with valid discount rules"
+      },
+      {
+        "type": "action",
+        "description": "Save the coupon"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new coupon appears in the coupon list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC027",
+    "title": "Mark a booking as delivered",
+    "description": "This test verifies that an admin can update a booking to delivered and see the new status reflected in the list.",
+    "category": "Admin Booking Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Review booking records"
+      },
+      {
+        "type": "action",
+        "description": "Mark a project as delivered"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the delivered status is shown in the admin list"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC028",
+    "title": "Toggle a coupon active state",
+    "description": "This test verifies that an admin can activate or deactivate a coupon and see the coupon status update in the admin panel.",
+    "category": "Admin Coupon and Review Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the coupons area"
+      },
+      {
+        "type": "action",
+        "description": "Toggle a coupon's active state"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the coupon status updates in the list"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC029",
+    "title": "Show validation for an incomplete custom request",
+    "description": "A visitor leaving required fields incomplete sees validation feedback and cannot submit the custom build request.",
+    "category": "Custom Project Request",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "action",
+        "description": "Submit the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify validation feedback is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the request is not submitted"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC030",
+    "title": "Approve a review for public display",
+    "description": "This test verifies that an admin can approve a student review and see it marked as eligible for public display.",
+    "category": "Admin Coupon and Review Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the reviews area"
+      },
+      {
+        "type": "action",
+        "description": "Approve a review"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the review is marked as approved for public display"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC031",
+    "title": "Delete a review from the admin list",
+    "description": "This test verifies that an admin can delete a review and see it removed from the admin moderation list.",
+    "category": "Admin Coupon and Review Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "action",
+        "description": "Open the reviews area"
+      },
+      {
+        "type": "action",
+        "description": "Delete a review"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the review is removed from the admin list"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC032",
+    "title": "Reject an invalid custom request contact",
+    "description": "A visitor entering invalid contact information for a custom build request sees validation feedback before submission.",
+    "category": "Custom Project Request",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid full name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact field with an invalid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project idea field with a clear project concept"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the requirements field with detailed project requirements"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the deadline field with a valid future date"
+      },
+      {
+        "type": "action",
+        "description": "Submit the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify contact validation feedback is visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC033",
+    "title": "Require a valid deadline for a custom request",
+    "description": "A visitor entering an invalid deadline for a custom build request sees validation feedback and cannot proceed.",
+    "category": "Custom Project Request",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /custom-build"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the name field with a valid full name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the contact field with a valid email address"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the project idea field with a clear project concept"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the requirements field with detailed project requirements"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the deadline field with an invalid date"
+      },
+      {
+        "type": "action",
+        "description": "Submit the request"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify deadline validation feedback is visible"
+      }
+    ],
+    "priority": "Low"
+  }
+]
