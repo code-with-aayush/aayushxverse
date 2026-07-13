@@ -2133,14 +2133,6 @@ tr:hover td { background: var(--card-soft); }
   color: #D97706;
 }
 
-/* ────────────────────────────────────────────────────────────
-   Mobile & Responsive Navigation Overrides
-   ──────────────────────────────────────────────────────────── */
-html, body {
-  overflow-x: hidden;
-  position: relative;
-  width: 100%;
-}
 
 .site-header__nav--desktop {
   display: flex;
