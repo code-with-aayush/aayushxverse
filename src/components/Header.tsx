@@ -14,6 +14,7 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [cartCount, setCartCount] = useState(0);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     function updateCartCount() {
@@ -72,15 +73,18 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const testimonialsHref = hasReviews ? "/#reviews" : "/#feedback";
   const customBuildHref = "/#custom-build";
 
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
   return (
     <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
       <div className="site-header__inner">
-        <Link href="/" className="site-header__brand">
+        <Link href="/" className="site-header__brand" onClick={closeMobileMenu}>
           <span className="site-header__brand-mark">DP</span>
           <span>DevProjects</span>
         </Link>
 
-        <nav className="site-header__nav" aria-label="Primary">
+        {/* Desktop Nav - styled/hidden in globals.css */}
+        <nav className="site-header__nav site-header__nav--desktop" aria-label="Primary">
           <Link href="/#projects" className={`site-header__link ${activeSection === "projects" ? "active" : ""}`}>Projects</Link>
           <Link href="/#pricing" className={`site-header__link ${activeSection === "pricing" ? "active" : ""}`}>Pricing</Link>
           <Link href="/#about" className={`site-header__link ${activeSection === "about" ? "active" : ""}`}>About</Link>
@@ -88,48 +92,129 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
           <Link href={customBuildHref} className={`site-header__link ${activeSection === "custom-build" ? "active" : ""}`}>Custom Build</Link>
         </nav>
 
-        {user ? (
-          <div className="site-header__user">
-            <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`}>
-              <svg
-                className="site-header__cart-icon"
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="9" cy="20.5" r="1.25" />
-                <circle cx="17.5" cy="20.5" r="1.25" />
-                <path d="M3 3h2.25l2.3 11.3a1.5 1.5 0 0 0 1.47 1.2h8.9a1.5 1.5 0 0 0 1.47-1.18L20.8 7H6.1" />
-              </svg>
-              {cartCount > 0 && (
-                <span className="site-header__cart-badge">{cartCount}</span>
+        {/* Desktop Actions - styled/hidden in globals.css */}
+        <div className="site-header__actions--desktop">
+          {user ? (
+            <div className="site-header__user">
+              <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`}>
+                <svg
+                  className="site-header__cart-icon"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="9" cy="20.5" r="1.25" />
+                  <circle cx="17.5" cy="20.5" r="1.25" />
+                  <path d="M3 3h2.25l2.3 11.3a1.5 1.5 0 0 0 1.47 1.2h8.9a1.5 1.5 0 0 0 1.47-1.18L20.8 7H6.1" />
+                </svg>
+                {cartCount > 0 && (
+                  <span className="site-header__cart-badge">{cartCount}</span>
+                )}
+              </Link>
+              {user.role === "admin" && (
+                <Link href="/admin" className="site-header__link">Admin</Link>
               )}
+              <Link href="/dashboard" className="site-header__avatar" aria-label="Your account">
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.image} alt="" />
+                ) : (
+                  (user.name?.[0] ?? user.email?.[0] ?? "?").toUpperCase()
+                )}
+              </Link>
+              <Link href="/api/auth/signout" className="site-header__link">Logout</Link>
+            </div>
+          ) : (
+            <Link href="/login" className="site-header__cta">
+              Sign in →
             </Link>
-            {user.role === "admin" && (
-              <Link href="/admin" className="site-header__link">Admin</Link>
+          )}
+        </div>
+
+        {/* Mobile Controls - styled/visible in globals.css */}
+        <div className="site-header__mobile-controls">
+          <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`} onClick={closeMobileMenu}>
+            <svg
+              className="site-header__cart-icon"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="20.5" r="1.25" />
+              <circle cx="17.5" cy="20.5" r="1.25" />
+              <path d="M3 3h2.25l2.3 11.3a1.5 1.5 0 0 0 1.47 1.2h8.9a1.5 1.5 0 0 0 1.47-1.18L20.8 7H6.1" />
+            </svg>
+            {cartCount > 0 && (
+              <span className="site-header__cart-badge">{cartCount}</span>
             )}
-            <Link href="/dashboard" className="site-header__avatar" aria-label="Your account">
-              {user.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.image} alt="" />
-              ) : (
-                (user.name?.[0] ?? user.email?.[0] ?? "?").toUpperCase()
-              )}
-            </Link>
-            <Link href="/api/auth/signout" className="site-header__link">Logout</Link>
-          </div>
-        ) : (
-          <Link href="/login" className="site-header__cta">
-            Sign in →
           </Link>
-        )}
+
+          <button
+            className="site-header__menu-toggle"
+            aria-expanded={isMobileMenuOpen}
+            aria-label="Toggle navigation menu"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? (
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Drawer menu */}
+      {isMobileMenuOpen && (
+        <div className="site-header__mobile-menu">
+          <nav className="site-header__mobile-nav">
+            <Link href="/#projects" className="site-header__mobile-link" onClick={closeMobileMenu}>Projects</Link>
+            <Link href="/#pricing" className="site-header__mobile-link" onClick={closeMobileMenu}>Pricing</Link>
+            <Link href="/#about" className="site-header__mobile-link" onClick={closeMobileMenu}>About</Link>
+            <Link href={testimonialsHref} className="site-header__mobile-link" onClick={closeMobileMenu}>Testimonials</Link>
+            <Link href={customBuildHref} className="site-header__mobile-link" onClick={closeMobileMenu}>Custom Build</Link>
+            
+            <div className="site-header__mobile-divider" />
+
+            {user ? (
+              <div className="site-header__mobile-user-details">
+                {user.role === "admin" && (
+                  <Link href="/admin" className="site-header__mobile-link" onClick={closeMobileMenu}>Admin Panel</Link>
+                )}
+                <Link href="/dashboard" className="site-header__mobile-link" onClick={closeMobileMenu}>
+                  Dashboard
+                </Link>
+                <Link href="/api/auth/signout" className="site-header__mobile-link" onClick={closeMobileMenu} style={{ color: "var(--bad)" }}>
+                  Logout
+                </Link>
+              </div>
+            ) : (
+              <Link href="/login" className="btn-primary" onClick={closeMobileMenu} style={{ width: "100%", textAlign: "center", marginTop: "8px" }}>
+                Sign in
+              </Link>
+            )}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

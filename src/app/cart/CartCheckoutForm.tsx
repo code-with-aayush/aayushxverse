@@ -64,8 +64,17 @@ function subscribeToCart(callback: () => void): () => void {
   };
 }
 
+let cachedCartString: string | null = null;
+let cachedCart: CartItem[] = [];
+
 function getCartSnapshot(): CartItem[] {
-  return parseStoredCart(window.localStorage.getItem("devprojects_cart"));
+  if (typeof window === "undefined") return EMPTY_CART;
+  const raw = window.localStorage.getItem("devprojects_cart");
+  if (raw !== cachedCartString) {
+    cachedCartString = raw;
+    cachedCart = parseStoredCart(raw);
+  }
+  return cachedCart;
 }
 
 function getServerSnapshot(): CartItem[] {
