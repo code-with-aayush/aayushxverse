@@ -80,10 +80,10 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
       <div className="site-header__inner">
         <Link href="/" className="site-header__brand" onClick={closeMobileMenu}>
           <span className="site-header__brand-mark">DP</span>
-          <span>DevProjects</span>
+          <span className="site-header__brand-text">DevProjects</span>
         </Link>
 
-        {/* Desktop Nav - styled/hidden in globals.css */}
+        {/* Desktop Nav - visible on desktop, hidden on mobile/tablet via CSS */}
         <nav className="site-header__nav site-header__nav--desktop" aria-label="Primary">
           <Link href="/#projects" className={`site-header__link ${activeSection === "projects" ? "active" : ""}`}>Projects</Link>
           <Link href="/#pricing" className={`site-header__link ${activeSection === "pricing" ? "active" : ""}`}>Pricing</Link>
@@ -92,7 +92,7 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
           <Link href={customBuildHref} className={`site-header__link ${activeSection === "custom-build" ? "active" : ""}`}>Custom Build</Link>
         </nav>
 
-        {/* Desktop Actions - styled/hidden in globals.css */}
+        {/* Desktop Actions - visible on desktop, hidden on mobile/tablet via CSS */}
         <div className="site-header__actions--desktop">
           {user ? (
             <div className="site-header__user">
@@ -137,29 +137,31 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
           )}
         </div>
 
-        {/* Mobile Controls - styled/visible in globals.css */}
+        {/* Mobile Controls - visible on mobile/tablet, hidden on desktop via CSS */}
         <div className="site-header__mobile-controls">
-          <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`} onClick={closeMobileMenu}>
-            <svg
-              className="site-header__cart-icon"
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="9" cy="20.5" r="1.25" />
-              <circle cx="17.5" cy="20.5" r="1.25" />
-              <path d="M3 3h2.25l2.3 11.3a1.5 1.5 0 0 0 1.47 1.2h8.9a1.5 1.5 0 0 0 1.47-1.18L20.8 7H6.1" />
-            </svg>
-            {cartCount > 0 && (
-              <span className="site-header__cart-badge">{cartCount}</span>
-            )}
-          </Link>
+          {user && (
+            <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`} onClick={closeMobileMenu}>
+              <svg
+                className="site-header__cart-icon"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="20.5" r="1.25" />
+                <circle cx="17.5" cy="20.5" r="1.25" />
+                <path d="M3 3h2.25l2.3 11.3a1.5 1.5 0 0 0 1.47 1.2h8.9a1.5 1.5 0 0 0 1.47-1.18L20.8 7H6.1" />
+              </svg>
+              {cartCount > 0 && (
+                <span className="site-header__cart-badge">{cartCount}</span>
+              )}
+            </Link>
+          )}
 
           <button
             className="site-header__menu-toggle"
@@ -183,7 +185,7 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </div>
       </div>
 
-      {/* Mobile Drawer menu */}
+      {/* Mobile Drawer menu - visible on mobile/tablet, hidden on desktop via CSS */}
       {isMobileMenuOpen && (
         <div className="site-header__mobile-menu">
           <nav className="site-header__mobile-nav">

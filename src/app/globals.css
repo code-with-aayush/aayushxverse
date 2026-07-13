@@ -2174,7 +2174,10 @@ html, body {
 }
 
 /* Responsive navigation styles */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  .site-header__brand-text {
+    display: none !important;
+  }
   .site-header__nav--desktop {
     display: none !important;
   }
