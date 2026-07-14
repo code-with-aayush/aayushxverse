@@ -228,7 +228,7 @@ html.dark .site-header.scrolled {
 .site-header__brand-mark {
   width: 28px; height: 28px;
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
@@ -1368,7 +1368,7 @@ main { display: block; }
 .site-footer__logo-mark {
   width: 28px; height: 28px;
   background: #fff;
-  color: var(--ink);
+  color: #0A0A0B;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
