@@ -2621,13 +2621,13 @@ html.dark .status-declined    { border-color: rgba(239, 68, 68, 0.2); }
 }
 .global-loader-logo {
   font-family: var(--display);
-  font-size: 2.2rem;
+  font-size: 1.8rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--surface);
   background: var(--ink);
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
+  padding: 12px 28px;
+  border-radius: 99px;
   display: flex;
   align-items: center;
   justify-content: center;
