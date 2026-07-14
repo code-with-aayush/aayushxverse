@@ -36,7 +36,15 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
       1,
       10000
     );
-    camera.position.set(0, 350, 1200);
+    // Set position and target dynamically based on aspect ratio
+    const aspect = width / height;
+    if (aspect < 1) {
+      camera.position.set(0, 280, 1000);
+      camera.lookAt(0, -150, 0);
+    } else {
+      camera.position.set(0, 180, 900);
+      camera.lookAt(0, -100, 0);
+    }
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -62,8 +70,8 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
         const z = iy * SEPARATION - (AMOUNTY * SEPARATION) / 2;
 
         positions.push(x, y, z);
-        // Premium blue-indigo particles matching #60a5fa
-        colors.push(0.38, 0.65, 0.98);
+        // Premium silver-gray particles matching the reference image
+        colors.push(0.75, 0.75, 0.78);
       }
     }
 
@@ -78,10 +86,10 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
 
     // Create material
     const material = new THREE.PointsMaterial({
-      size: 8,
+      size: 9,
       vertexColors: true,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.6,
       sizeAttenuation: true,
     });
 
@@ -103,7 +111,15 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
         currentWidth !== renderer.domElement.width ||
         currentHeight !== renderer.domElement.height
       ) {
-        camera.aspect = currentWidth / currentHeight;
+        const asp = currentWidth / currentHeight;
+        camera.aspect = asp;
+        if (asp < 1) {
+          camera.position.set(0, 280, 1000);
+          camera.lookAt(0, -150, 0);
+        } else {
+          camera.position.set(0, 180, 900);
+          camera.lookAt(0, -100, 0);
+        }
         camera.updateProjectionMatrix();
         renderer.setSize(currentWidth, currentHeight);
       }
@@ -136,7 +152,15 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
       if (!container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
-      camera.aspect = w / h;
+      const asp = w / h;
+      camera.aspect = asp;
+      if (asp < 1) {
+        camera.position.set(0, 280, 1000);
+        camera.lookAt(0, -150, 0);
+      } else {
+        camera.position.set(0, 180, 900);
+        camera.lookAt(0, -100, 0);
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
