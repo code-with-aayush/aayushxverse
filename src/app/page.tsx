@@ -249,8 +249,6 @@ export default async function CatalogPage() {
           </div>
         </section>
 
-        <SupportActions />
-
         {/* ── ABOUT / CREATOR ── */}
         <section id="about" className="section" aria-labelledby="about-title">
           <div className="container">
@@ -485,6 +483,8 @@ export default async function CatalogPage() {
             <CustomBuildForm />
           </div>
         </section>
+
+        <SupportActions />
       </main>
 
       <Footer />

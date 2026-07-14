@@ -20,23 +20,21 @@ export function SupportActions() {
   return (
     <section 
       style={{
-        background: "#0F284D",
-        backgroundImage: "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)",
-        backgroundSize: "28px 28px",
         padding: "80px 24px",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
         width: "100%",
-        borderTop: "1px solid rgba(255,255,255,0.1)",
-        borderBottom: "1px solid rgba(255,255,255,0.1)",
+        background: "var(--surface)",
+        position: "relative",
       }}
     >
       <div 
         style={{
-          background: "#FFFFFF",
-          borderRadius: "24px",
-          boxShadow: "0 20px 48px rgba(10, 15, 30, 0.25)",
+          background: "var(--card)",
+          border: "1px solid var(--line)",
+          borderRadius: "20px",
+          boxShadow: "var(--shadow-lg)",
           width: "100%",
           maxWidth: "480px",
           padding: "40px 32px",
@@ -50,68 +48,58 @@ export function SupportActions() {
           style={{
             fontFamily: "var(--display)",
             fontSize: "24px",
-            fontWeight: 800,
-            color: "#0F2942",
+            fontWeight: 700,
+            color: "var(--ink)",
             marginBottom: "12px",
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.025em",
           }}
         >
           Still Have Questions?
         </h3>
         <p 
           style={{
-            color: "#5C6F84",
+            color: "var(--text-soft)",
             fontSize: "14.5px",
             lineHeight: 1.55,
             marginBottom: "28px",
-            maxWidth: "340px",
+            maxWidth: "360px",
           }}
         >
-          Our team is here to help you choose the right plan for your interview preparation needs.
+          I am here to help you choose the right plan for your college project and Viva preparation needs.
         </p>
 
         <button 
           onClick={() => setSupportOpen(true)}
+          className="btn-primary"
           style={{
-            background: "#1E70C5",
-            color: "#FFFFFF",
             padding: "13px 24px",
-            border: "none",
-            borderRadius: "10px",
             fontWeight: 600,
             fontSize: "14.5px",
             width: "100%",
             cursor: "pointer",
             marginBottom: "12px",
-            fontFamily: "var(--sans)",
-            transition: "background 0.2s",
+            marginTop: 0,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
-          onMouseOver={(e) => (e.currentTarget.style.background = "#185EA7")}
-          onMouseOut={(e) => (e.currentTarget.style.background = "#1E70C5")}
         >
           Contact Support
         </button>
 
         <button 
           onClick={() => setDemoOpen(true)}
+          className="btn-secondary"
           style={{
-            background: "#FFFFFF",
-            color: "#1E70C5",
             padding: "13px 24px",
-            border: "1.5px solid #1E70C5",
-            borderRadius: "10px",
             fontWeight: 600,
             fontSize: "14.5px",
             width: "100%",
             cursor: "pointer",
-            fontFamily: "var(--sans)",
-            transition: "background 0.2s, border-color 0.2s",
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.background = "rgba(30, 112, 197, 0.05)";
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.background = "#FFFFFF";
+            marginTop: 0,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
           Schedule Demo Call
