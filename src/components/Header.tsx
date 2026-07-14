@@ -124,24 +124,11 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </nav>
 
         {/* Desktop Actions - visible on desktop, hidden on mobile/tablet via CSS */}
-        <div className="site-header__actions--desktop" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div className="site-header__actions--desktop">
           <button
             onClick={toggleDarkMode}
             className="theme-toggle-btn"
             aria-label="Toggle dark mode"
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--ink)",
-              cursor: "pointer",
-              padding: "6px",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "50%",
-              width: "36px",
-              height: "36px",
-            }}
           >
             {isDark ? (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -198,24 +185,11 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </div>
 
         {/* Mobile Controls - visible on mobile/tablet, hidden on desktop via CSS */}
-        <div className="site-header__mobile-controls" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div className="site-header__mobile-controls">
           <button
             onClick={toggleDarkMode}
             className="theme-toggle-btn"
             aria-label="Toggle dark mode"
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--ink)",
-              cursor: "pointer",
-              padding: "6px",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "50%",
-              width: "36px",
-              height: "36px",
-            }}
           >
             {isDark ? (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
