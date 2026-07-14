@@ -99,11 +99,11 @@ export default async function CatalogPage() {
   const session = await auth();
   const user = session?.user
     ? {
-        name: session.user.name,
-        email: session.user.email,
-        image: session.user.image,
-        role: (session.user as { role?: "user" | "admin" }).role || "user",
-      }
+      name: session.user.name,
+      email: session.user.email,
+      image: session.user.image,
+      role: (session.user as { role?: "user" | "admin" }).role || "user",
+    }
     : null;
 
   return (
@@ -122,15 +122,22 @@ export default async function CatalogPage() {
         <div className="hero__inner">
           <div className="hero-content animate-fade-in-up">
             <h1>
-              We&apos;ll cover your Resume Projects.<br />
-              <span className="hero-typing-line">You till then focus on your <HeroTyping /></span>
+              Build Your Resume.<br />
+              We&apos;ll Handle<br />
+              the Projects.
             </h1>
-            <p className="hero-sub">
-              Build. Deploy. Defend.
+            <p className="desc">
+              Modern full-stack projects with deployment, documentation and setup support—so you can spend your time preparing for placements.
             </p>
-            <div className="hero-actions">
-              <a href="#projects" className="btn-primary">Browse Projects →</a>
-              <a href="#custom-build" className="btn-secondary">Custom Build</a>
+
+            <div className="focus">
+              You focus on
+              <HeroTyping />
+            </div>
+
+            <div className="actions">
+              <a href="#projects" className="btn primary">Browse Projects →</a>
+              <a href="#custom-build" className="btn secondary">Custom Build</a>
             </div>
           </div>
           <div className="animate-scale-in delay-200">
@@ -255,18 +262,12 @@ export default async function CatalogPage() {
           <div className="container">
             <div className="about-section-v2">
               <div className="about-card">
-                <div className="about-photo">
+                <div className="about-photo-wrapper">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/aayush.png"
                     alt="Aayush — Tech Creator & Developer"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      borderRadius: "20px",
-                      display: "block",
-                    }}
+                    className="about-avatar-img"
                   />
                 </div>
 
@@ -287,7 +288,7 @@ export default async function CatalogPage() {
 
                 <div className="about-stats">
                   <div><h3>10K+</h3><span>Followers</span></div>
-                  <div><h3>150+</h3><span>Posts</span></div>
+                  <div><h3>100+</h3><span>Posts</span></div>
                   <div><h3>10+</h3><span>Projects</span></div>
                 </div>
 
@@ -330,23 +331,35 @@ export default async function CatalogPage() {
 
                 <div className="about-features">
                   <div className="about-feature">
-                    <b>⚡ Modern Architecture</b>
-                    Clean, scalable and easy-to-understand project structure.
+                    <div className="about-feature-icon">⚡</div>
+                    <div className="about-feature-text">
+                      <b>Modern Architecture</b>
+                      <span>Clean, scalable and easy-to-understand project structure.</span>
+                    </div>
                   </div>
 
                   <div className="about-feature">
-                    <b>🚀 Modern Tech Stack</b>
-                    Next.js, React, TypeScript, AI and PostgreSQL.
+                    <div className="about-feature-icon">🚀</div>
+                    <div className="about-feature-text">
+                      <b>Modern Tech Stack</b>
+                      <span>Next.js, React, TypeScript, AI and PostgreSQL.</span>
+                    </div>
                   </div>
 
                   <div className="about-feature">
-                    <b>🎓 Viva Ready</b>
-                    Project explanation, documentation and deployment support.
+                    <div className="about-feature-icon">🎓</div>
+                    <div className="about-feature-text">
+                      <b>Viva Ready</b>
+                      <span>Project explanation, documentation and deployment support.</span>
+                    </div>
                   </div>
 
                   <div className="about-feature">
-                    <b>🤝 Personal Guidance</b>
-                    Direct 1:1 support throughout your project journey.
+                    <div className="about-feature-icon">🤝</div>
+                    <div className="about-feature-text">
+                      <b>Personal Guidance</b>
+                      <span>Direct 1:1 support throughout your project journey.</span>
+                    </div>
                   </div>
                 </div>
 
@@ -382,97 +395,7 @@ export default async function CatalogPage() {
         </section>
 
 
-        {/* ── WHAT YOU GET ── */}
-        <section id="wug" className="section section--soft" aria-labelledby="wug-title">
-          <div className="container">
-            <div className="section-head">
-              <p className="section-label">What you get</p>
-              <h2 id="wug-title" className="section-title">Everything you need to own and explain the project</h2>
-              <p className="section-desc">Not a ZIP and a prayer. Every project is delivered as a working product you can demo, defend, and walk through step-by-step.</p>
-            </div>
-            <div className="wug-grid">
-              
-              {/* Bento Card 1: Source Code (width 2/3) */}
-              <div className="wug-card wug-card--large">
-                <div className="wug-card__main">
-                  <span className="wug-icon">💾</span>
-                  <h4>Complete source code</h4>
-                  <p>Full project codebase shared via private GitHub repo — clean, commented, structured like a real production app.</p>
-                </div>
-                <div className="wug-mock wug-mock--code">
-                  <div className="wug-mock__code-line"><span className="c-blue">import</span> NextAuth <span className="c-blue">from</span> <span className="c-green">&quot;next-auth&quot;</span>;</div>
-                  <div className="wug-mock__code-line"><span className="c-blue">export const</span> &#123; auth &#125; = NextAuth(&#123; ... &#125;);</div>
-                </div>
-              </div>
 
-              {/* Bento Card 2: Local Setup (width 1/3) */}
-              <div className="wug-card">
-                <div className="wug-card__main">
-                  <span className="wug-icon">⚙️</span>
-                  <h4>Local setup support</h4>
-                  <p>Get it running on your machine in under 30 minutes. Database, envs, dependencies — all sorted.</p>
-                </div>
-                <div className="wug-mock wug-mock--terminal">
-                  <div className="wug-mock__terminal-line">$ npm run dev</div>
-                  <div className="wug-mock__terminal-line c-green">✓ Ready in 1.2s</div>
-                </div>
-              </div>
-
-              {/* Bento Card 3: Deployed live (width 1/3) */}
-              <div className="wug-card">
-                <div className="wug-card__main">
-                  <span className="wug-icon">🌐</span>
-                  <h4>Deployed to Vercel</h4>
-                  <p>The project is deployed live to your own Vercel account. Share the URL with your evaluator on demo day.</p>
-                </div>
-                <div className="wug-mock wug-mock--status">
-                  <span className="pulse-dot"></span>
-                  <span className="url">mandi-live.vercel.app</span>
-                </div>
-              </div>
-
-              {/* Bento Card 4: Documentation (width 2/3) */}
-              <div className="wug-card wug-card--large">
-                <div className="wug-card__main">
-                  <span className="wug-icon">📘</span>
-                  <h4>Written documentation</h4>
-                  <p>Architecture decisions, data model, API routes, setup steps — written so you can defend the project in your viva.</p>
-                </div>
-                <div className="wug-mock wug-mock--docs">
-                  <div className="wug-mock__doc-item"><span>1.</span> System Architecture</div>
-                  <div className="wug-mock__doc-item"><span>2.</span> Database Schema</div>
-                  <div className="wug-mock__doc-item"><span>3.</span> API Specifications</div>
-                </div>
-              </div>
-
-              {/* Bento Card 5: Meet Walkthrough (width 1/2) */}
-              <div className="wug-card wug-card--half">
-                <div className="wug-card__main">
-                  <span className="wug-icon">🎧</span>
-                  <h4>Live walkthrough call</h4>
-                  <p>Google Meet session where I walk through the codebase, explain decisions, and answer your questions.</p>
-                </div>
-                <div className="wug-mock wug-mock--meet">
-                  <span className="meet-icon">📹</span>
-                  <span className="meet-join">Join walkthrough call</span>
-                </div>
-              </div>
-
-              {/* Bento Card 6: WhatsApp (width 1/2) */}
-              <div className="wug-card wug-card--half">
-                <div className="wug-card__main">
-                  <span className="wug-icon">💬</span>
-                  <h4>Post-delivery support</h4>
-                  <p>Stuck after delivery? Ping me on WhatsApp. Quick fixes and clarifications are free, no time limit.</p>
-                </div>
-                <div className="wug-mock wug-mock--chat">
-                  <div className="chat-bubble">Is this route secure?</div>
-                  <div className="chat-bubble chat-bubble--reply">Yes, guarded by JWT check!</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* ── REVIEWS / FEEDBACK ── */}
         {approvedReviews.length > 0 && (

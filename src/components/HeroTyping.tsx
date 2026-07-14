@@ -1,17 +1,18 @@
+// src/components/HeroTyping.tsx
 "use client";
 
 import { useEffect, useState } from "react";
 
 const STRINGS = [
-  "DSA.",
-  "Technical Prep.",
-  "Aptitude.",
+  "Data Structures & Algorithms",
+  "Technical Interview Prep",
+  "Placement Preparation ",
+  "Core CS Subjects"
 ];
 
-// Speed values in ms. Constrained here so the typing cadence is easy to tune.
-const TYPE_SPEED_MS = 80;
-const DELETE_SPEED_MS = 40;
-const PAUSE_AFTER_TYPE_MS = 2000;
+const TYPE_SPEED_MS = 60;
+const DELETE_SPEED_MS = 30;
+const PAUSE_AFTER_TYPE_MS = 2200;
 
 type Phase = "typing" | "pausing" | "deleting";
 
@@ -23,9 +24,6 @@ export function HeroTyping() {
   useEffect(() => {
     const currentFullString = STRINGS[stringIndex];
 
-    // Pick the next delay + next setState based on the current phase.
-    // setState calls live inside the setTimeout callback so the effect body itself
-    // only schedules work — no cascading renders.
     let delay: number;
     let nextText: string | null = null;
     let nextPhase: Phase | null = null;
@@ -66,28 +64,9 @@ export function HeroTyping() {
   }, [text, phase, stringIndex]);
 
   return (
-    <span style={{ position: "relative", display: "inline-block" }}>
-      <span style={{ color: "var(--accent-glow)", background: "linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-        {text}
-      </span>
-      <span
-        style={{
-          marginLeft: "2px",
-          display: "inline-block",
-          width: "3px",
-          height: "1.1em",
-          background: "var(--accent-2)",
-          verticalAlign: "middle",
-          animation: "blink 1s step-end infinite",
-        }}
-        aria-hidden="true"
-      />
-      <style jsx global>{`
-        @keyframes blink {
-          from, to { background-color: transparent }
-          50% { background-color: var(--accent-2) }
-        }
-      `}</style>
+    <span id="type">
+      {text}
+      <span className="type-cursor" aria-hidden="true" />
     </span>
   );
 }
