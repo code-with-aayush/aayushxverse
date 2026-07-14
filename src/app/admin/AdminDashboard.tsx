@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { AdminBookingRow } from "./AdminBookingRow";
 import {
   toggleReviewApproval, deleteReview, deleteInquiry,
+  acceptInquiry, declineInquiry,
   createCoupon, deleteCoupon, toggleCouponActive,
   createProject, updateProject, deleteProject,
   updateProjectStatus, updateProjectType,
@@ -24,7 +25,7 @@ type BookingRow = {
   user: { name: string | null; email: string | null; phone: string | null; college: string | null };
 };
 
-type InquiryRow = { id: string; name: string; email: string; message: string; createdAt: Date };
+type InquiryRow = { id: string; name: string; email: string; message: string; status: string; createdAt: Date };
 
 type ReviewRow = { id: string; name: string; role: string; stars: number; content: string; approved: boolean; createdAt: Date };
 
@@ -82,6 +83,12 @@ export function AdminDashboard({ bookings: initialBookings, inquiries: initialIn
   };
   const handleDeleteInquiry = (id: string) => {
     if (confirm("Delete this inquiry?")) startTransition(async () => { await deleteInquiry(id); });
+  };
+  const handleAcceptInquiry = (id: string) => {
+    if (confirm("Accept this inquiry? This will notify the customer via email.")) startTransition(async () => { await acceptInquiry(id); });
+  };
+  const handleDeclineInquiry = (id: string) => {
+    if (confirm("Decline this inquiry? This will notify the customer via email.")) startTransition(async () => { await declineInquiry(id); });
   };
   const handleToggleCoupon = (id: string) => {
     startTransition(async () => { await toggleCouponActive(id); });
@@ -369,7 +376,16 @@ export function AdminDashboard({ bookings: initialBookings, inquiries: initialIn
                       <h4 style={{ fontSize: "16px", fontWeight: 600 }}>{inq.name}</h4>
                       <a href={`mailto:${inq.email}`} style={{ color: "var(--accent)", fontSize: "13px" }}>{inq.email}</a>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                      <span className={`status-pill status-${inq.status}`} style={{ fontSize: "11px", padding: "2px 8px" }}>
+                        {inq.status === "accepted" ? "Accepted" : inq.status === "declined" ? "Declined" : "Pending"}
+                      </span>
+                      {inq.status === "pending" && (
+                        <>
+                          <button className="btn-secondary" style={{ marginTop: 0, padding: "4px 8px", fontSize: "11px", color: "#047857", borderColor: "rgba(4, 120, 87, 0.2)" }} onClick={() => handleAcceptInquiry(inq.id)}>Accept</button>
+                          <button className="btn-secondary" style={{ marginTop: 0, padding: "4px 8px", fontSize: "11px", color: "#B91C1C", borderColor: "rgba(185, 28, 28, 0.2)" }} onClick={() => handleDeclineInquiry(inq.id)}>Decline</button>
+                        </>
+                      )}
                       <span style={{ fontSize: "12px", color: "var(--text-mute)" }}>{new Date(inq.createdAt).toLocaleString("en-IN")}</span>
                       <button className="btn-secondary" style={{ marginTop: 0, padding: "4px 8px", fontSize: "11px", color: "#EF4444", borderColor: "rgba(239, 68, 68, 0.2)" }} onClick={() => handleDeleteInquiry(inq.id)}>Delete</button>
                     </div>

@@ -86,7 +86,7 @@ function CustomRequestCard() {
         </div>
       </div>
       <div className="project-card__actions">
-        <Link href="/custom-build" className="btn-primary" style={{ flex: 1, marginLeft: 0 }}>
+        <Link href="/#custom-build" className="btn-primary" style={{ flex: 1, marginLeft: 0 }}>
           Request custom project →
         </Link>
       </div>

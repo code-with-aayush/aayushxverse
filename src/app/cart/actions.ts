@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, users, type Booking } from "@/db/schema";
+import { bookings, users, cartItems, type Booking } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -198,6 +198,9 @@ export async function createBatchBookings(formData: FormData) {
 
     createdBookings.push(created);
   }
+
+  // Clear database cart for the user
+  await db.delete(cartItems).where(eq(cartItems.userId, userId));
 
   if (isSecurity) {
     // Create a single Razorpay order for the ₹199 deposit

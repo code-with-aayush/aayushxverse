@@ -115,10 +115,7 @@ export async function POST(req: Request) {
   }
 
   sendPaymentReceiptEmail({
-    userName: row.user.name ?? "there",
-    userEmail: row.user.email ?? session.user.email ?? "",
-    projectName: row.project.name,
-    amountPaise: row.booking.totalAmount || 0,
+    bookingId: row.booking.id,
     razorpayPaymentId: body.razorpayPaymentId,
   }).catch((e) => console.error("[email] receipt failed:", e));
 

@@ -184,6 +184,50 @@ export async function deleteInquiry(inquiryId: string) {
   return { ok: true as const };
 }
 
+export async function acceptInquiry(inquiryId: string) {
+  await requireAdmin();
+  const [inquiry] = await db.select().from(contactDms).where(eq(contactDms.id, inquiryId)).limit(1);
+  if (!inquiry) return { ok: false as const, error: "Inquiry not found" };
+
+  await db
+    .update(contactDms)
+    .set({ status: "accepted" })
+    .where(eq(contactDms.id, inquiryId));
+
+  const { sendInquiryStatusEmail } = await import("@/lib/email");
+  sendInquiryStatusEmail({
+    name: inquiry.name,
+    email: inquiry.email,
+    message: inquiry.message,
+    status: "accepted",
+  }).catch((e) => console.error("[email] inquiry-accept failed:", e));
+
+  revalidatePath("/admin");
+  return { ok: true as const };
+}
+
+export async function declineInquiry(inquiryId: string) {
+  await requireAdmin();
+  const [inquiry] = await db.select().from(contactDms).where(eq(contactDms.id, inquiryId)).limit(1);
+  if (!inquiry) return { ok: false as const, error: "Inquiry not found" };
+
+  await db
+    .update(contactDms)
+    .set({ status: "declined" })
+    .where(eq(contactDms.id, inquiryId));
+
+  const { sendInquiryStatusEmail } = await import("@/lib/email");
+  sendInquiryStatusEmail({
+    name: inquiry.name,
+    email: inquiry.email,
+    message: inquiry.message,
+    status: "declined",
+  }).catch((e) => console.error("[email] inquiry-decline failed:", e));
+
+  revalidatePath("/admin");
+  return { ok: true as const };
+}
+
 // ============================================================
 // Coupons (with usage limits + expiry)
 // ============================================================

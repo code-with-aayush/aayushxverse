@@ -19,7 +19,6 @@ export function Footer() {
           <ul>
             <li><Link href="/">All projects</Link></li>
             <li><Link href="/#pricing">Pricing plans</Link></li>
-            <li><Link href="/#how">How it works</Link></li>
           </ul>
         </div>
 
@@ -28,7 +27,7 @@ export function Footer() {
           <ul>
             <li><Link href="/login">Sign in</Link></li>
             <li><Link href="/dashboard">Dashboard</Link></li>
-            <li><Link href="/custom-build">Custom Build</Link></li>
+            <li><Link href="/#custom-build">Custom Build</Link></li>
           </ul>
         </div>
 

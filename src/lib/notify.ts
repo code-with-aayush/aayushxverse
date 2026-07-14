@@ -1,5 +1,5 @@
 import { appendBookingToSheet, appendContactToSheet } from "./sheets";
-import { sendNewBookingEmail, sendContactEmail } from "./email";
+import { sendNewBookingEmail, sendContactEmail, sendBookingConfirmationToBuyerEmail } from "./email";
 import { db } from "@/db";
 import { contactDms } from "@/db/schema";
 
@@ -23,6 +23,7 @@ export async function onBookingCreated(args: {
   const tasks: Promise<unknown>[] = [
     appendBookingToSheet(args).catch((e) => console.error("[sheets] booking sync failed:", e)),
     sendNewBookingEmail(args).catch((e) => console.error("[email] new-booking email failed:", e)),
+    sendBookingConfirmationToBuyerEmail(args.bookingId).catch((e) => console.error("[email] buyer-booking-confirmation email failed:", e)),
   ];
   await Promise.allSettled(tasks);
 }

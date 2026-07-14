@@ -46,7 +46,7 @@ export default async function BookPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image }} />
+      <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image, role: (session.user as { role?: "user" | "admin" }).role || "user" }} />
       <main style={{ padding: "64px 0 96px" }}>
         <div className="container container--narrow">
           <p className="eyebrow" style={{ marginBottom: "8px" }}>Booking · No advance payment</p>

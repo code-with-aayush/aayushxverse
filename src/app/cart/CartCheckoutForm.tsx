@@ -126,6 +126,11 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
   };
 
   const handleRemoveItem = (projectId: string) => {
+    const item = cart.find((i) => i.projectId === projectId);
+    const projectName = item ? item.projectName : "this project";
+    const ok = window.confirm(`Are you sure you want to remove "${projectName}" from your batch booking?`);
+    if (!ok) return;
+
     const updated = cart.filter((item) => item.projectId !== projectId);
     saveCart(updated);
     // Sync removal to DB
@@ -224,6 +229,12 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
         e instanceof Error &&
         (e as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")
       ) {
+        try {
+          localStorage.removeItem("devprojects_cart");
+          window.dispatchEvent(new Event("cart-updated"));
+        } catch (err) {
+          console.error(err);
+        }
         throw e;
       }
       console.error(e);

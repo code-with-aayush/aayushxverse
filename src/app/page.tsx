@@ -9,6 +9,7 @@ import { HeroTyping } from "@/components/HeroTyping";
 import { HeroVisual } from "@/components/HeroVisual";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
+import { SupportActions } from "@/components/SupportActions";
 
 import { auth } from "@/lib/auth";
 
@@ -248,37 +249,7 @@ export default async function CatalogPage() {
           </div>
         </section>
 
-        {/* ── HOW IT WORKS ── */}
-        <section id="how" className="section section--soft" aria-labelledby="how-title">
-          <div className="container">
-            <div className="section-head">
-              <p className="section-label">How it works</p>
-              <h2 id="how-title" className="section-title">From booking to delivered code, in four steps.</h2>
-            </div>
-            <div className="how-grid">
-              <div className="how-step">
-                <div className="how-step__num">STEP 01</div>
-                <div className="how-step__title">Pick a project</div>
-                <p className="how-step__desc">Browse the catalog, read the problem statement, check the tech stack. Pick what excites you.</p>
-              </div>
-              <div className="how-step">
-                <div className="how-step__num">STEP 02</div>
-                <div className="how-step__title">Book the build</div>
-                <p className="how-step__desc">Sign in with Google, share your college details, and confirm. No advance payment.</p>
-              </div>
-              <div className="how-step">
-                <div className="how-step__num">STEP 03</div>
-                <div className="how-step__title">Watch the demo</div>
-                <p className="how-step__desc">Once the project is built, you get a live demo URL. Review it, ask questions, request changes.</p>
-              </div>
-              <div className="how-step">
-                <div className="how-step__num">STEP 04</div>
-                <div className="how-step__title">Pay & download</div>
-                <p className="how-step__desc">After you approve the demo, pay via UPI/card and the full source code is yours, forever.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <SupportActions />
 
         {/* ── ABOUT / CREATOR ── */}
         <section id="about" className="section" aria-labelledby="about-title">
