@@ -251,91 +251,113 @@ export default async function CatalogPage() {
         </section>
 
         {/* ── ABOUT / CREATOR ── */}
-        <section id="about" className="section" aria-labelledby="about-title">
+        <section id="about" className="section scroll-reveal" aria-labelledby="about-title">
           <div className="container">
-            <div className="about-creator">
-              {/* Left: Photo + Socials */}
-              <div className="about-creator__photo-col">
-                <div className="about-creator__photo-wrap">
-                  {/* Replace /aayush.png with your actual photo — update in public/ folder */}
+            <div className="about-section-v2">
+              <div className="about-card">
+                <div className="about-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/aayush.png"
                     alt="Aayush — Tech Creator & Developer"
-                    className="about-creator__photo"
-                    width={300}
-                    height={300}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "20px",
+                      display: "block",
+                    }}
                   />
-                  <div className="about-creator__photo-glow" aria-hidden="true" />
                 </div>
-                <div className="about-creator__socials">
+
+                <div className="about-profile">
+                  <div>
+                    <h3>@aayushxverse ✓</h3>
+                    <p>Tech Creator • Full Stack Developer</p>
+                  </div>
                   <a
                     href="https://www.instagram.com/aayushxverse"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="about-creator__social-link"
-                    aria-label="Instagram @aayushxverse"
+                    className="about-follow"
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                    @aayushxverse
+                    Follow
                   </a>
                 </div>
-                <div className="about-creator__stats">
-                  <div className="about-creator__stat">
-                    <div className="about-creator__stat-value">50+</div>
-                    <div className="about-creator__stat-label">Projects Built</div>
-                  </div>
-                  <div className="about-creator__stat">
-                    <div className="about-creator__stat-value">100%</div>
-                    <div className="about-creator__stat-label">Success Rate</div>
-                  </div>
-                  <div className="about-creator__stat">
-                    <div className="about-creator__stat-value">24h</div>
-                    <div className="about-creator__stat-label">Avg. Response</div>
-                  </div>
+
+                <div className="about-stats">
+                  <div><h3>10K+</h3><span>Followers</span></div>
+                  <div><h3>150+</h3><span>Posts</span></div>
+                  <div><h3>10+</h3><span>Projects</span></div>
+                </div>
+
+                <div className="about-feed">
+                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item"></div>
                 </div>
               </div>
 
-              {/* Right: Content */}
-              <div className="about-creator__content">
-                <p className="section-label">Meet the builder</p>
-                <h2 id="about-title" className="about-creator__name">Hey, I&apos;m Aayush 👋</h2>
-                <p className="about-creator__role">Tech Creator · Full-Stack Developer · BTech Graduate</p>
+              <div className="about-right">
+                <small>MEET THE BUILDER</small>
 
-                <div className="about-creator__bio">
-                  <p>
-                    I&apos;m a developer and tech content creator who builds real, production-grade web applications — not toy CRUD apps. I specialize in the modern web stack: <strong>Next.js, TypeScript, PostgreSQL, Drizzle ORM</strong> — the same tools used at top product companies.
-                  </p>
-                  <p>
-                    After going through the final-year grind myself, I know exactly what examiners look for — clean architecture, defensible tech decisions, and a live deployment. Every project I build is designed to pass viva with confidence.
-                  </p>
-                  <p>
-                    I&apos;ve helped <strong>50+ BTech students</strong> across colleges like VIT, SRM, JIIT, and NMIMS ship projects they&apos;re genuinely proud of. When you book here, you&apos;re working directly with me — no middlemen, no outsourcing.
-                  </p>
-                </div>
+                <h2 id="about-title">Building <span className="about-hl">portfolio-worthy</span><br />projects students are proud to showcase.</h2>
 
-                <div className="about-creator__badges">
-                  <span className="about-creator__badge">⚡ Full-Stack Dev</span>
-                  <span className="about-creator__badge">🎯 BTech Specialist</span>
-                  <span className="about-creator__badge">🔐 Security-first Code</span>
-                  <span className="about-creator__badge">🚀 Vercel Deployments</span>
-                  <span className="about-creator__badge">📹 Tech Creator</span>
-                </div>
+                <p style={{ marginBottom: "24px" }}>
+                  I help B.Tech students build modern full-stack applications using technologies like Next.js, TypeScript, PostgreSQL, and AI. Every project comes with clean code, deployment guidance, documentation, GitHub setup, and viva support so you&apos;re ready to present it with confidence.
+                </p>
 
-                <div className="about-creator__trust">
-                  <div className="about-creator__trust-item">
-                    <span className="check" aria-hidden="true">✓</span>
-                    <span>You speak directly with the developer — no support tickets</span>
+                <div className="about-features">
+                  <div className="about-feature">
+                    <b>⚡ Modern Architecture</b>
+                    Clean, scalable and easy-to-understand project structure.
                   </div>
-                  <div className="about-creator__trust-item">
-                    <span className="check" aria-hidden="true">✓</span>
-                    <span>All code is written fresh for your batch, not recycled</span>
+
+                  <div className="about-feature">
+                    <b>🚀 Modern Tech Stack</b>
+                    Next.js, React, TypeScript, AI and PostgreSQL.
                   </div>
-                  <div className="about-creator__trust-item">
-                    <span className="check" aria-hidden="true">✓</span>
-                    <span>WhatsApp support — even after delivery</span>
+
+                  <div className="about-feature">
+                    <b>🎓 Viva Ready</b>
+                    Project explanation, documentation and deployment support.
+                  </div>
+
+                  <div className="about-feature">
+                    <b>🤝 Personal Guidance</b>
+                    Direct 1:1 support throughout your project journey.
                   </div>
                 </div>
+
+                <div className="about-buttons">
+                  <a className="btn-primary" href="https://www.instagram.com/aayushxverse" target="_blank" rel="noopener noreferrer" style={{ marginTop: 0 }}>View Instagram →</a>
+                  <a className="btn-secondary" href="#projects" style={{ marginTop: 0 }}>Browse Projects</a>
+                </div>
+              </div>
+            </div>
+
+            <div className="about-metrics">
+              <div className="about-metric">
+                <h3>10+</h3>
+                <p>Projects Built</p>
+              </div>
+
+              <div className="about-metric">
+                <h3>10K+</h3>
+                <p>Instagram Community</p>
+              </div>
+
+              <div className="about-metric">
+                <h3>AI</h3>
+                <p>Powered Projects</p>
+              </div>
+
+              <div className="about-metric">
+                <h3>1:1</h3>
+                <p>Project Support</p>
               </div>
             </div>
           </div>
