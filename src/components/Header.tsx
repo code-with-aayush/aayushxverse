@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CartSyncOnLogin } from "./CartSyncOnLogin";
 
 type SessionUser = {
   name?: string | null;
@@ -15,6 +16,9 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const [activeSection, setActiveSection] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Render CartSyncOnLogin for logged-in users
+  const shouldSync = !!user;
 
   useEffect(() => {
     function updateCartCount() {
@@ -76,9 +80,11 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
-    <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
-      <div className="site-header__inner">
-        <Link href="/" className="site-header__brand" onClick={closeMobileMenu}>
+    <>
+      {shouldSync && <CartSyncOnLogin />}
+      <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
+        <div className="site-header__inner">
+          <Link href="/" className="site-header__brand" onClick={closeMobileMenu}>
           <span className="site-header__brand-mark">DP</span>
           <span className="site-header__brand-text">DevProjects</span>
         </Link>
@@ -218,5 +224,6 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </div>
       )}
     </header>
+    </>
   );
 }

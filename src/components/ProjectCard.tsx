@@ -39,7 +39,12 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="project-card__body">
           <div className="project-card__top">
             <div>
-              <span className={`category-pill category-pill--${project.category}`}>{label}</span>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                <span className={`category-pill category-pill--${project.category}`}>{label}</span>
+                <span style={{ fontSize: "10px", padding: "2px 7px", borderRadius: "10px", fontWeight: 700, background: (project.projectType ?? "mini") === "major" ? "rgba(124,58,237,0.15)" : "rgba(56,189,248,0.1)", color: (project.projectType ?? "mini") === "major" ? "#7C3AED" : "#0EA5E9" }}>
+                  {(project.projectType ?? "mini") === "major" ? "Major" : "Mini"}
+                </span>
+              </div>
               <h4 className="project-name" style={{ marginTop: "8px" }}>{project.name}</h4>
             </div>
           </div>

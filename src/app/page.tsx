@@ -280,26 +280,97 @@ export default async function CatalogPage() {
           </div>
         </section>
 
-        {/* ── ABOUT MISSION ── */}
+        {/* ── ABOUT / CREATOR ── */}
         <section id="about" className="section" aria-labelledby="about-title">
-          <div className="container container--narrow">
-            <div className="section-head" style={{ textAlign: "center", marginBottom: "48px" }}>
-              <p className="section-label">Our Mission</p>
-              <h2 id="about-title" className="section-title">Built so you can focus on what matters.</h2>
-            </div>
-            <div className="about-content" style={{ display: "flex", flexDirection: "column", gap: "24px", fontSize: "16px", lineHeight: "1.6", color: "var(--text-soft)", textAlign: "center" }}>
-              <p>
-                As a BTech student in your final year, your calendar is packed with placement training, aptitude tests, DSA grinding, and interview schedules. Yet, colleges demand extensive, full-fledged web applications with complete documentation and perfect viva defensibility.
-              </p>
-              <p>
-                <strong>We bridge this gap.</strong> We build production-ready, clean-code web applications that reflect real-world Indian scenarios (like mandi pricing trackers, clinic queue managers, or local pg finders).
-              </p>
-              <p>
-                Every project comes with <strong>complete source code ownership</strong>, live Vercel deployments, comprehensive system architecture documents, and a dedicated 1-on-1 walkthrough video call. We cover your projects, so you can lock in your placements.
-              </p>
+          <div className="container">
+            <div className="about-creator">
+              {/* Left: Photo + Socials */}
+              <div className="about-creator__photo-col">
+                <div className="about-creator__photo-wrap">
+                  {/* Replace /aayush.png with your actual photo — update in public/ folder */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/aayush.png"
+                    alt="Aayush — Tech Creator & Developer"
+                    className="about-creator__photo"
+                    width={300}
+                    height={300}
+                  />
+                  <div className="about-creator__photo-glow" aria-hidden="true" />
+                </div>
+                <div className="about-creator__socials">
+                  <a
+                    href="https://www.instagram.com/aayushxverse"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="about-creator__social-link"
+                    aria-label="Instagram @aayushxverse"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    @aayushxverse
+                  </a>
+                </div>
+                <div className="about-creator__stats">
+                  <div className="about-creator__stat">
+                    <div className="about-creator__stat-value">50+</div>
+                    <div className="about-creator__stat-label">Projects Built</div>
+                  </div>
+                  <div className="about-creator__stat">
+                    <div className="about-creator__stat-value">100%</div>
+                    <div className="about-creator__stat-label">Success Rate</div>
+                  </div>
+                  <div className="about-creator__stat">
+                    <div className="about-creator__stat-value">24h</div>
+                    <div className="about-creator__stat-label">Avg. Response</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Content */}
+              <div className="about-creator__content">
+                <p className="section-label">Meet the builder</p>
+                <h2 id="about-title" className="about-creator__name">Hey, I&apos;m Aayush 👋</h2>
+                <p className="about-creator__role">Tech Creator · Full-Stack Developer · BTech Graduate</p>
+
+                <div className="about-creator__bio">
+                  <p>
+                    I&apos;m a developer and tech content creator who builds real, production-grade web applications — not toy CRUD apps. I specialize in the modern web stack: <strong>Next.js, TypeScript, PostgreSQL, Drizzle ORM</strong> — the same tools used at top product companies.
+                  </p>
+                  <p>
+                    After going through the final-year grind myself, I know exactly what examiners look for — clean architecture, defensible tech decisions, and a live deployment. Every project I build is designed to pass viva with confidence.
+                  </p>
+                  <p>
+                    I&apos;ve helped <strong>50+ BTech students</strong> across colleges like VIT, SRM, JIIT, and NMIMS ship projects they&apos;re genuinely proud of. When you book here, you&apos;re working directly with me — no middlemen, no outsourcing.
+                  </p>
+                </div>
+
+                <div className="about-creator__badges">
+                  <span className="about-creator__badge">⚡ Full-Stack Dev</span>
+                  <span className="about-creator__badge">🎯 BTech Specialist</span>
+                  <span className="about-creator__badge">🔐 Security-first Code</span>
+                  <span className="about-creator__badge">🚀 Vercel Deployments</span>
+                  <span className="about-creator__badge">📹 Tech Creator</span>
+                </div>
+
+                <div className="about-creator__trust">
+                  <div className="about-creator__trust-item">
+                    <span className="check" aria-hidden="true">✓</span>
+                    <span>You speak directly with the developer — no support tickets</span>
+                  </div>
+                  <div className="about-creator__trust-item">
+                    <span className="check" aria-hidden="true">✓</span>
+                    <span>All code is written fresh for your batch, not recycled</span>
+                  </div>
+                  <div className="about-creator__trust-item">
+                    <span className="check" aria-hidden="true">✓</span>
+                    <span>WhatsApp support — even after delivery</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
+
 
         {/* ── WHAT YOU GET ── */}
         <section id="wug" className="section section--soft" aria-labelledby="wug-title">

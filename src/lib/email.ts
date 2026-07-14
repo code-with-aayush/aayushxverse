@@ -145,6 +145,63 @@ export async function sendCancellationEmail(args: {
   });
 }
 
+export async function sendBookingConfirmedEmail(args: {
+  userName: string | null;
+  userEmail: string;
+  projectName: string;
+  dashboardUrl?: string;
+}): Promise<void> {
+  const resend = getClient();
+  if (!resend) return;
+
+  const dashboard = args.dashboardUrl ?? "https://devprojects.in/dashboard";
+
+  await resend.emails.send({
+    from: FROM,
+    to: args.userEmail,
+    subject: `✅ Booking confirmed — ${args.projectName}`,
+    html: `
+      <h2>Your booking is confirmed!</h2>
+      <p>Hi ${escape(args.userName ?? "there")},</p>
+      <p>Great news — your booking for <strong>${escape(args.projectName)}</strong> has been <strong>confirmed</strong>.</p>
+      <p>I’ll start working on your build shortly and will reach out on WhatsApp once the demo is ready (usually within a few days).</p>
+      <p><a href="${dashboard}" style="display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500">Track your booking →</a></p>
+      <p>— Aayush</p>
+    `,
+  });
+}
+
+export async function sendBookingRejectedEmail(args: {
+  userName: string | null;
+  userEmail: string;
+  projectName: string;
+  reason?: string;
+  dashboardUrl?: string;
+}): Promise<void> {
+  const resend = getClient();
+  if (!resend) return;
+
+  const dashboard = args.dashboardUrl ?? "https://devprojects.in/dashboard";
+  const reasonHtml = args.reason
+    ? `<p><strong>Reason:</strong> ${escape(args.reason)}</p>`
+    : "<p>Unfortunately no slots are available right now for this project.</p>";
+
+  await resend.emails.send({
+    from: FROM,
+    to: args.userEmail,
+    subject: `Re: Your booking request for ${args.projectName}`,
+    html: `
+      <h2>Booking not confirmed</h2>
+      <p>Hi ${escape(args.userName ?? "there")},</p>
+      <p>Thank you for your interest in <strong>${escape(args.projectName)}</strong>. Unfortunately I’m unable to confirm this booking at this time.</p>
+      ${reasonHtml}
+      <p>Your booking has been cancelled. You’re welcome to browse other available projects or reach out to discuss alternatives.</p>
+      <p><a href="${dashboard}" style="display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500">View dashboard →</a></p>
+      <p>— Aayush</p>
+    `,
+  });
+}
+
 function escape(s: string): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

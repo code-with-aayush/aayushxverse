@@ -3,10 +3,12 @@
 import { db } from "@/db";
 import { bookings, projects, users, reviews, contactDms, coupons } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { eq, desc, and, or } from "drizzle-orm";
+import { eq, desc, and, or, sql } from "drizzle-orm";
 import { updateBookingStatus } from "@/app/book/actions";
-import { sendDemoReadyEmail } from "@/lib/email";
+import { sendDemoReadyEmail, sendBookingConfirmedEmail, sendBookingRejectedEmail } from "@/lib/email";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { stripHtml } from "@/lib/security";
 
 async function requireAdmin() {
   const session = await auth();
@@ -27,12 +29,82 @@ export async function getAllBookings() {
     .orderBy(desc(bookings.createdAt));
 }
 
+// ============================================================
+// Booking Confirmation
+// ============================================================
+
+export async function confirmBooking(bookingId: string) {
+  await requireAdmin();
+
+  const [row] = await db
+    .select({ booking: bookings, project: projects, user: users })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .innerJoin(users, eq(bookings.userId, users.id))
+    .where(eq(bookings.id, bookingId))
+    .limit(1);
+
+  if (!row) return { ok: false as const, error: "Booking not found" };
+  if (row.booking.status !== "confirmation_pending") {
+    return { ok: false as const, error: "Booking is not awaiting confirmation" };
+  }
+
+  await db
+    .update(bookings)
+    .set({ status: "pending" })
+    .where(eq(bookings.id, bookingId));
+
+  sendBookingConfirmedEmail({
+    userName: row.user.name,
+    userEmail: row.user.email ?? "",
+    projectName: row.project.name,
+  }).catch((e) => console.error("[email] booking-confirmed failed:", e));
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
+}
+
+export async function rejectBooking(bookingId: string, reason?: string) {
+  await requireAdmin();
+
+  const [row] = await db
+    .select({ booking: bookings, project: projects, user: users })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .innerJoin(users, eq(bookings.userId, users.id))
+    .where(eq(bookings.id, bookingId))
+    .limit(1);
+
+  if (!row) return { ok: false as const, error: "Booking not found" };
+
+  await db
+    .update(bookings)
+    .set({ status: "cancelled" })
+    .where(eq(bookings.id, bookingId));
+
+  sendBookingRejectedEmail({
+    userName: row.user.name,
+    userEmail: row.user.email ?? "",
+    projectName: row.project.name,
+    reason,
+  }).catch((e) => console.error("[email] booking-rejected failed:", e));
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
+}
+
+// ============================================================
+// Demo Ready
+// ============================================================
+
 export async function markDemoReady(formData: FormData) {
   await requireAdmin();
   const bookingId = String(formData.get("bookingId") ?? "");
   const demoUrl = String(formData.get("demoUrl") ?? "");
-  const { z } = await import("zod");
-  const urlSchema = z.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
+  const { z: zz } = await import("zod");
+  const urlSchema = zz.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
     message: "Demo URL must start with https://",
   });
   const urlParsed = urlSchema.safeParse(demoUrl);
@@ -74,6 +146,10 @@ export async function setStatus(formData: FormData) {
   return result;
 }
 
+// ============================================================
+// Reviews
+// ============================================================
+
 export async function toggleReviewApproval(reviewId: string) {
   await requireAdmin();
   const [review] = await db.select().from(reviews).where(eq(reviews.id, reviewId)).limit(1);
@@ -97,6 +173,10 @@ export async function deleteReview(reviewId: string) {
   return { ok: true as const };
 }
 
+// ============================================================
+// Inquiries
+// ============================================================
+
 export async function deleteInquiry(inquiryId: string) {
   await requireAdmin();
   await db.delete(contactDms).where(eq(contactDms.id, inquiryId));
@@ -104,17 +184,31 @@ export async function deleteInquiry(inquiryId: string) {
   return { ok: true as const };
 }
 
+// ============================================================
+// Coupons (with usage limits + expiry)
+// ============================================================
+
 export async function createCoupon(formData: FormData) {
   await requireAdmin();
   const code = String(formData.get("code") ?? "").trim().toUpperCase();
   const discountPercent = Number(formData.get("discountPercent") ?? "0");
   const minProjects = Number(formData.get("minProjects") ?? "2");
+  const maxUsagesRaw = formData.get("maxUsages");
+  const maxUsages = maxUsagesRaw && maxUsagesRaw !== "" ? Number(maxUsagesRaw) : null;
+  const expiresAtRaw = formData.get("expiresAt");
+  const expiresAt = expiresAtRaw && expiresAtRaw !== "" ? new Date(String(expiresAtRaw)) : null;
 
   if (!code || code.length < 2) {
     return { ok: false as const, error: "Coupon code must be at least 2 characters" };
   }
   if (isNaN(discountPercent) || discountPercent < 1 || discountPercent > 100) {
     return { ok: false as const, error: "Discount percent must be between 1 and 100" };
+  }
+  if (maxUsages !== null && (isNaN(maxUsages) || maxUsages < 1)) {
+    return { ok: false as const, error: "Max usages must be at least 1" };
+  }
+  if (expiresAt && isNaN(expiresAt.getTime())) {
+    return { ok: false as const, error: "Invalid expiry date" };
   }
 
   try {
@@ -123,17 +217,16 @@ export async function createCoupon(formData: FormData) {
       discountPercent,
       minProjects,
       active: true,
+      maxUsages,
+      usageCount: 0,
+      expiresAt,
     });
     revalidatePath("/admin");
     return { ok: true as const };
   } catch (e: unknown) {
-    if (
-      e instanceof Error &&
-      (e as { code?: string }).code === "23505"
-    ) {
+    if (e instanceof Error && (e as { code?: string }).code === "23505") {
       return { ok: false as const, error: "Coupon code already exists" };
     }
-    // Fallback for adapters / drivers that throw a plain string with "unique" in it.
     if (typeof e === "string" && e.includes("unique")) {
       return { ok: false as const, error: "Coupon code already exists" };
     }
@@ -180,7 +273,16 @@ export async function validateCouponCode(code: string, cartCount: number = 1) {
     return { ok: false as const, error: "Invalid or inactive coupon code" };
   }
 
-  // Count active project bookings (non-cancelled)
+  // Check expiry
+  if (coupon.expiresAt && new Date() > coupon.expiresAt) {
+    return { ok: false as const, error: "This coupon has expired" };
+  }
+
+  // Check usage limit
+  if (coupon.maxUsages !== null && coupon.usageCount >= coupon.maxUsages) {
+    return { ok: false as const, error: "This coupon has reached its usage limit" };
+  }
+
   const userBookings = await db
     .select({ id: bookings.id })
     .from(bookings)
@@ -198,7 +300,6 @@ export async function validateCouponCode(code: string, cartCount: number = 1) {
       )
     );
 
-  // Requirement: buys min of 2 projects. Since they are booking this one, total projects will be userBookings.length + cartCount
   const projectedTotal = userBookings.length + cartCount;
   if (projectedTotal < coupon.minProjects) {
     return {
@@ -212,4 +313,166 @@ export async function validateCouponCode(code: string, cartCount: number = 1) {
     discountPercent: coupon.discountPercent,
     code: coupon.code,
   };
+}
+
+// Call after a successful booking to increment usage count
+export async function incrementCouponUsage(couponCode: string) {
+  await db
+    .update(coupons)
+    .set({ usageCount: sql`${coupons.usageCount} + 1` })
+    .where(eq(coupons.code, couponCode));
+}
+
+// ============================================================
+// Project CRUD
+// ============================================================
+
+const projectSchema = z.object({
+  name: z.string().min(2).max(100).transform(stripHtml),
+  slug: z.string().min(2).max(80).regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, and dashes only").transform(stripHtml),
+  tagline: z.string().min(5).max(200).transform(stripHtml),
+  category: z.enum(["agri", "realestate", "health", "finance", "legal"]),
+  price: z.string().min(1).max(50).transform(stripHtml),
+  priceAmountPaise: z.coerce.number().min(0),
+  problem: z.string().min(10).max(2000).transform(stripHtml),
+  features: z.string().min(1).max(3000), // comma-separated
+  tech: z.string().min(1).max(1000),     // comma-separated
+  interviewNote: z.string().min(5).max(2000).transform(stripHtml),
+  projectType: z.enum(["mini", "major"]).default("mini"),
+  maxSlots: z.coerce.number().min(1).optional().nullable(),
+});
+
+export async function createProject(formData: FormData) {
+  await requireAdmin();
+
+  const raw = {
+    name: formData.get("name"),
+    slug: formData.get("slug"),
+    tagline: formData.get("tagline"),
+    category: formData.get("category"),
+    price: formData.get("price"),
+    priceAmountPaise: formData.get("priceAmountPaise"),
+    problem: formData.get("problem"),
+    features: formData.get("features"),
+    tech: formData.get("tech"),
+    interviewNote: formData.get("interviewNote"),
+    projectType: formData.get("projectType") ?? "mini",
+    maxSlots: formData.get("maxSlots") || null,
+  };
+
+  const parsed = projectSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const data = parsed.data;
+  const featuresArr = data.features.split(",").map((f) => f.trim()).filter(Boolean);
+  const techArr = data.tech.split(",").map((t) => t.trim()).filter(Boolean);
+
+  try {
+    await db.insert(projects).values({
+      slug: data.slug,
+      name: data.name,
+      tagline: data.tagline,
+      category: data.category,
+      price: data.price,
+      priceAmountPaise: data.priceAmountPaise,
+      problem: data.problem,
+      features: featuresArr,
+      tech: techArr,
+      interviewNote: data.interviewNote,
+      status: "active",
+      projectType: data.projectType,
+      maxSlots: data.maxSlots ?? null,
+    });
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { ok: true as const };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg.includes("unique") || msg.includes("23505")) {
+      return { ok: false as const, error: "A project with this slug already exists" };
+    }
+    console.error("[createProject]", e);
+    return { ok: false as const, error: "Failed to create project" };
+  }
+}
+
+export async function updateProject(formData: FormData) {
+  await requireAdmin();
+
+  const projectId = String(formData.get("projectId") ?? "");
+  if (!projectId) return { ok: false as const, error: "Project ID required" };
+
+  const raw = {
+    name: formData.get("name"),
+    slug: formData.get("slug"),
+    tagline: formData.get("tagline"),
+    category: formData.get("category"),
+    price: formData.get("price"),
+    priceAmountPaise: formData.get("priceAmountPaise"),
+    problem: formData.get("problem"),
+    features: formData.get("features"),
+    tech: formData.get("tech"),
+    interviewNote: formData.get("interviewNote"),
+    projectType: formData.get("projectType") ?? "mini",
+    maxSlots: formData.get("maxSlots") || null,
+  };
+
+  const parsed = projectSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const data = parsed.data;
+  const featuresArr = data.features.split(",").map((f) => f.trim()).filter(Boolean);
+  const techArr = data.tech.split(",").map((t) => t.trim()).filter(Boolean);
+
+  try {
+    await db.update(projects).set({
+      slug: data.slug,
+      name: data.name,
+      tagline: data.tagline,
+      category: data.category,
+      price: data.price,
+      priceAmountPaise: data.priceAmountPaise,
+      problem: data.problem,
+      features: featuresArr,
+      tech: techArr,
+      interviewNote: data.interviewNote,
+      projectType: data.projectType,
+      maxSlots: data.maxSlots ?? null,
+    }).where(eq(projects.id, projectId));
+    revalidatePath("/");
+    revalidatePath("/admin");
+    return { ok: true as const };
+  } catch (e: unknown) {
+    console.error("[updateProject]", e);
+    return { ok: false as const, error: "Failed to update project" };
+  }
+}
+
+export async function updateProjectStatus(projectId: string, status: "active" | "paused" | "archived") {
+  await requireAdmin();
+  await db.update(projects).set({ status }).where(eq(projects.id, projectId));
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { ok: true as const };
+}
+
+export async function updateProjectType(projectId: string, projectType: "mini" | "major") {
+  await requireAdmin();
+  await db.update(projects).set({ projectType }).where(eq(projects.id, projectId));
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { ok: true as const };
+}
+
+export async function deleteProject(projectId: string) {
+  await requireAdmin();
+  // Soft-delete: set to archived
+  await db.update(projects).set({ status: "archived" }).where(eq(projects.id, projectId));
+  revalidatePath("/");
+  revalidatePath("/admin");
+  return { ok: true as const };
 }

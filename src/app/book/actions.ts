@@ -123,7 +123,7 @@ export async function createBooking(formData: FormData) {
     .values({
       userId: session.user.id,
       projectId: data.projectId,
-      status: isSecurity ? "awaiting_security_payment" : "pending",
+      status: isSecurity ? "awaiting_security_payment" : "confirmation_pending",
       totalAmount: finalTotal,
       notes: data.notes || null,
       bookingType: data.bookingType,
@@ -138,6 +138,7 @@ export async function createBooking(formData: FormData) {
       supportPlan: data.supportPlan,
     })
     .returning();
+
 
   let razorpayOrderId = null;
 

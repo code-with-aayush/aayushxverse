@@ -31,19 +31,20 @@ export const projectStatusEnum = pgEnum("project_status", [
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 
 export const bookingStatusEnum = pgEnum("booking_status", [
-  "pending",        // just booked, awaiting your build
-  "building",       // you started work
-  "demo_ready",     // you sent a demo URL
-  "awaiting_payment",// buyer is in Razorpay checkout
-  "paid",           // payment captured
-  "delivered",      // you marked the source code delivered
-  "cancelled",      // terminal: buyer ghosted or you cancelled
+  "confirmation_pending", // awaiting admin approval before slot is confirmed
+  "pending",              // admin confirmed — awaiting build start
+  "building",             // build in progress
+  "demo_ready",           // demo URL sent to buyer
+  "awaiting_payment",     // buyer is in Razorpay checkout
+  "paid",                 // payment captured
+  "delivered",            // source code delivered
+  "cancelled",            // terminal: rejected or cancelled
   "awaiting_security_payment", // unpaid security deposit booking
 ]);
 
 export const paymentStatusEnum = pgEnum("payment_status", [
-  "not_required",   // default for pending/building/demo_ready
-  "pending",        // Razorpay order created, awaiting payment.captured
+  "not_required",
+  "pending",
   "paid",
   "failed",
   "refunded",
@@ -121,13 +122,15 @@ export const projects = pgTable("project", {
   name: text("name").notNull(),
   tagline: text("tagline").notNull(),
   category: projectCategoryEnum("category").notNull(),
-  price: text("price").notNull(), // e.g. "Starts ₹1,600" - keep string to match current UI
+  price: text("price").notNull(),
   priceAmountPaise: integer("price_amount_paise").notNull().default(0),
   problem: text("problem").notNull(),
   features: text("features").array().notNull(),
   tech: text("tech").array().notNull(),
   interviewNote: text("interview_note").notNull(),
   status: projectStatusEnum("status").notNull().default("active"),
+  projectType: text("project_type").notNull().default("mini"), // 'mini' | 'major'
+  maxSlots: integer("max_slots"), // null = unlimited
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -143,29 +146,29 @@ export const bookings = pgTable(
     projectId: text("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "restrict" }),
-    status: bookingStatusEnum("status").notNull().default("pending"),
+    status: bookingStatusEnum("status").notNull().default("confirmation_pending"),
     demoUrl: text("demo_url"),
     demoSentAt: timestamp("demo_sent_at", { mode: "date" }),
     demoApprovedAt: timestamp("demo_approved_at", { mode: "date" }),
     paymentStatus: paymentStatusEnum("payment_status")
       .notNull()
       .default("not_required"),
-    totalAmount: integer("total_amount"), // paise (Razorpay uses smallest unit)
+    totalAmount: integer("total_amount"),
     razorpayOrderId: text("razorpay_order_id"),
     razorpayPaymentId: text("razorpay_payment_id"),
     notes: text("notes"),
-    bookingType: text("booking_type").notNull().default("standard"), // 'standard' or 'security'
+    bookingType: text("booking_type").notNull().default("standard"),
     securityPaid: boolean("security_paid").notNull().default(false),
-    securityAmount: integer("security_amount").notNull().default(0), // paise (e.g. 19900)
+    securityAmount: integer("security_amount").notNull().default(0),
     securityRazorpayOrderId: text("security_razorpay_order_id"),
     securityRazorpayPaymentId: text("security_razorpay_payment_id"),
-    deliveryDays: integer("delivery_days").notNull().default(6), // 2, 4, 6
-    deliveryFee: integer("delivery_fee").notNull().default(0), // paise
-    discountAppliedPercent: integer("discount_applied_percent").notNull().default(0), // 15
+    deliveryDays: integer("delivery_days").notNull().default(6),
+    deliveryFee: integer("delivery_fee").notNull().default(0),
+    discountAppliedPercent: integer("discount_applied_percent").notNull().default(0),
     couponCode: text("coupon_code"),
-    couponDiscountPercent: integer("coupon_discount_percent").notNull().default(0), // e.g. 15
+    couponDiscountPercent: integer("coupon_discount_percent").notNull().default(0),
     buyerName: text("buyer_name"),
-    supportPlan: text("support_plan").notNull().default("complete"), // 'basic' | 'complete' | 'complete_call'
+    supportPlan: text("support_plan").notNull().default("complete"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (booking) => [
@@ -182,6 +185,9 @@ export const coupons = pgTable("coupon", {
   discountPercent: integer("discount_percent").notNull(),
   minProjects: integer("min_projects").notNull().default(2),
   active: boolean("active").notNull().default(true),
+  maxUsages: integer("max_usages"),      // null = unlimited
+  usageCount: integer("usage_count").notNull().default(0),
+  expiresAt: timestamp("expires_at", { mode: "date" }), // null = never expires
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -209,7 +215,24 @@ export const reviews = pgTable("review", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-// Type exports for use across the app
+// Cart items table for cross-device cart synchronisation
+export const cartItems = pgTable("cart_item", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  projectId: text("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  projectSlug: text("project_slug").notNull(),
+  projectName: text("project_name").notNull(),
+  package: text("package").notNull().default("complete"),
+  addedAt: timestamp("added_at").notNull().defaultNow(),
+});
+
+// Type exports
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
 export type Booking = typeof bookings.$inferSelect;
@@ -219,3 +242,5 @@ export type Review = typeof reviews.$inferSelect;
 export type NewReview = typeof reviews.$inferInsert;
 export type Coupon = typeof coupons.$inferSelect;
 export type NewCoupon = typeof coupons.$inferInsert;
+export type CartItem = typeof cartItems.$inferSelect;
+export type NewCartItem = typeof cartItems.$inferInsert;

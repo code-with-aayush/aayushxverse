@@ -21,6 +21,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "data.gov.in API", "MongoDB", "Recharts", "Nodemailer", "Google Maps", "Vercel"],
     interviewNote: "Government API integration, real social impact story — interviewers love this one for its purpose.",
     status: "active",
+    projectType: "major",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -43,6 +45,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB Atlas", "Cloudinary", "Google Maps API", "Clerk Auth", "Vercel"],
     interviewNote: "Marketplace architecture, geolocation, media uploads — solid system design discussion material.",
     status: "active",
+    projectType: "major",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -64,6 +68,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB Atlas", "Twilio SMS", "Nodemailer", "Clerk Auth", "Vercel"],
     interviewNote: "Slot conflict logic, role-based access (admin vs patient), real healthcare problem.",
     status: "active",
+    projectType: "major",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -85,6 +91,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB", "Clerk Auth", "Nodemailer", "Web Push", "Recharts", "Vercel"],
     interviewNote: "Notification system design, multi-user data model, real-world healthcare utility.",
     status: "active",
+    projectType: "mini",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -106,6 +114,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB", "Clerk Auth", "jsPDF", "UPI Deep Links", "Vercel"],
     interviewNote: "Complex split logic, UPI integration, a product interviewers actually relate to.",
     status: "active",
+    projectType: "major",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -127,6 +137,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB", "jsPDF", "Nodemailer", "Clerk Auth", "Vercel"],
     interviewNote: "PDF generation, e-signature flow, a real problem most students face personally.",
     status: "active",
+    projectType: "mini",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -148,6 +160,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     tech: ["Next.js 14", "MongoDB", "Clerk Auth", "Recharts", "Nodemailer", "Vercel"],
     interviewNote: "Financial calculations, data visualization, a product with real personal value.",
     status: "active",
+    projectType: "mini",
+    maxSlots: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   }
 ];

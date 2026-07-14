@@ -128,6 +128,8 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
   const handleRemoveItem = (projectId: string) => {
     const updated = cart.filter((item) => item.projectId !== projectId);
     saveCart(updated);
+    // Sync removal to DB
+    fetch(`/api/cart?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => {});
   };
 
   const handleUpdatePackage = (projectId: string, plan: "basic" | "complete" | "complete_call") => {

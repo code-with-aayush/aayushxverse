@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { bookings, projects, users, contactDms, reviews, coupons } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, asc } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AdminDashboard } from "./AdminDashboard";
@@ -57,6 +57,12 @@ export default async function AdminPage() {
     .from(coupons)
     .orderBy(desc(coupons.createdAt));
 
+  // 5. Fetch all projects (all statuses for admin management)
+  const projectsData = await db
+    .select()
+    .from(projects)
+    .orderBy(asc(projects.name));
+
   return (
     <>
       <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image, role: "admin" }} />
@@ -67,10 +73,16 @@ export default async function AdminPage() {
             Management Portal
           </h1>
           <p style={{ color: "var(--text-soft)", fontSize: "15.5px", marginBottom: "32px" }}>
-            Track bookings, manage customer feedback, check statistics, and reply to client inquiries.
+            Manage bookings, projects, coupons, and customer feedback.
           </p>
 
-          <AdminDashboard bookings={rows} inquiries={inquiries} reviews={reviewsData} coupons={couponsData} />
+          <AdminDashboard
+            bookings={rows}
+            inquiries={inquiries}
+            reviews={reviewsData}
+            coupons={couponsData}
+            projects={projectsData}
+          />
         </div>
       </main>
       <Footer />

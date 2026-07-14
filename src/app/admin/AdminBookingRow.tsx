@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { markDemoReady, setStatus } from "./actions";
+import { markDemoReady, setStatus, confirmBooking, rejectBooking } from "./actions";
 
 type Props = {
   bookingId: string;
@@ -23,12 +23,36 @@ export function AdminBookingRow(p: Props) {
   const [expanded, setExpanded] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [demoUrl, setDemoUrl] = useState(p.demoUrl ?? "");
 
   const rupees = p.totalAmount ? Math.round(p.totalAmount / 100) : 0;
+  const isAwaitingConfirmation = p.status === "confirmation_pending";
+
+  function handleConfirm() {
+    setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      const r = await confirmBooking(p.bookingId);
+      if (!r.ok) setError(r.error);
+      else setSuccess("Booking confirmed! Confirmation email sent to student.");
+    });
+  }
+
+  function handleReject() {
+    setError(null);
+    setSuccess(null);
+    const reason = window.prompt("Optional: Enter rejection reason (shown in email to student)") ?? undefined;
+    startTransition(async () => {
+      const r = await rejectBooking(p.bookingId, reason || undefined);
+      if (!r.ok) setError(r.error);
+      else setSuccess("Booking rejected. Student has been notified.");
+    });
+  }
 
   function handleMarkDemo() {
     setError(null);
+    setSuccess(null);
     const fd = new FormData();
     fd.set("bookingId", p.bookingId);
     fd.set("demoUrl", demoUrl);
@@ -40,6 +64,7 @@ export function AdminBookingRow(p: Props) {
 
   function handleStatus(status: string) {
     setError(null);
+    setSuccess(null);
     const fd = new FormData();
     fd.set("bookingId", p.bookingId);
     fd.set("status", status);
@@ -51,7 +76,7 @@ export function AdminBookingRow(p: Props) {
   }
 
   return (
-    <div style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: "12px", padding: "16px 20px" }}>
+    <div style={{ background: "var(--card)", border: `1px solid ${isAwaitingConfirmation ? "rgba(251,191,36,0.4)" : "var(--line)"}`, borderRadius: "12px", padding: "16px 20px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "var(--display)", fontWeight: 600, fontSize: "15px" }}>{p.projectName}</div>
@@ -59,19 +84,45 @@ export function AdminBookingRow(p: Props) {
             {p.userName ?? p.userEmail} · {p.userPhone ?? "—"} · {p.college ?? "—"}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           <span className={`status-pill status-${p.status}`}>{p.statusLabel}</span>
           <span style={{ fontFamily: "var(--mono)", fontSize: "13px", color: "var(--text-soft)" }}>₹{rupees.toLocaleString("en-IN")}</span>
+
+          {/* Quick Confirm / Reject for confirmation_pending */}
+          {isAwaitingConfirmation && (
+            <>
+              <button
+                onClick={handleConfirm}
+                disabled={isPending}
+                style={{ marginTop: 0, padding: "6px 14px", fontSize: "13px", background: "#047857", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 600 }}
+              >
+                ✓ Confirm
+              </button>
+              <button
+                onClick={handleReject}
+                disabled={isPending}
+                style={{ marginTop: 0, padding: "6px 14px", fontSize: "13px", background: "#B91C1C", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 600 }}
+              >
+                ✗ Reject
+              </button>
+            </>
+          )}
+
           <button onClick={() => setExpanded((x) => !x)} className="btn-secondary" style={{ marginTop: 0, padding: "6px 12px", fontSize: "13px" }}>
             {expanded ? "Hide" : "Manage"}
           </button>
         </div>
       </div>
 
+      {(error || success) && (
+        <div style={{ marginTop: "10px" }}>
+          {error && <div className="alert alert-error" style={{ padding: "8px 12px", fontSize: "13px" }}>{error}</div>}
+          {success && <div className="alert alert-success" style={{ padding: "8px 12px", fontSize: "13px" }}>{success}</div>}
+        </div>
+      )}
+
       {expanded && (
         <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid var(--line)" }}>
-          {error && <div className="alert alert-error">{error}</div>}
-
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px", fontSize: "13.5px" }}>
             <div>
               <div style={{ fontFamily: "var(--mono)", fontSize: "11px", color: "var(--text-mute)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "4px" }}>Email</div>
@@ -91,24 +142,38 @@ export function AdminBookingRow(p: Props) {
             </div>
           </div>
 
-          <label className="input-label" htmlFor={`demo-${p.bookingId}`}>Demo URL (paste Vercel preview / live link)</label>
-          <input
-            id={`demo-${p.bookingId}`}
-            className="input-field"
-            type="url"
-            placeholder="https://project-slug-xyz.vercel.app"
-            value={demoUrl}
-            onChange={(e) => setDemoUrl(e.target.value)}
-          />
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "12px" }}>
-            <button onClick={handleMarkDemo} disabled={isPending || !demoUrl.startsWith("https://")} className="btn-primary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>
-              Mark demo ready & email buyer
-            </button>
-            <button onClick={() => handleStatus("building")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>Mark building</button>
-            <button onClick={() => handleStatus("paid")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>Mark paid</button>
-            <button onClick={() => handleStatus("delivered")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>Mark delivered</button>
-            <button onClick={() => handleStatus("cancelled")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px", color: "#B91C1C" }}>Cancel</button>
-          </div>
+          {!isAwaitingConfirmation && (
+            <>
+              <label className="input-label" htmlFor={`demo-${p.bookingId}`}>Demo URL (paste Vercel preview / live link)</label>
+              <input
+                id={`demo-${p.bookingId}`}
+                className="input-field"
+                type="url"
+                placeholder="https://project-slug-xyz.vercel.app"
+                value={demoUrl}
+                onChange={(e) => setDemoUrl(e.target.value)}
+              />
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "12px" }}>
+                <button onClick={handleMarkDemo} disabled={isPending || !demoUrl.startsWith("https://")} className="btn-primary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>
+                  Mark demo ready & email buyer
+                </button>
+                <button onClick={() => handleStatus("building")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>Mark building</button>
+                <button onClick={() => handleStatus("delivered")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px" }}>Mark delivered</button>
+                <button onClick={() => handleStatus("cancelled")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px", color: "#B91C1C" }}>Cancel</button>
+              </div>
+            </>
+          )}
+
+          {isAwaitingConfirmation && (
+            <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+              <button onClick={handleConfirm} disabled={isPending} style={{ padding: "8px 20px", fontSize: "14px", background: "#047857", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 600 }}>
+                ✓ Confirm Booking
+              </button>
+              <button onClick={handleReject} disabled={isPending} style={{ padding: "8px 20px", fontSize: "14px", background: "#B91C1C", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 600 }}>
+                ✗ Reject Booking
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

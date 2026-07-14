@@ -59,11 +59,19 @@ export function PackageSelectorModal({ project, isOpen, onClose }: Props) {
       localStorage.setItem("devprojects_cart", JSON.stringify(cart));
       window.dispatchEvent(new Event("cart-updated"));
       setAdded(true);
+
+      // Sync to DB for cross-device cart (fire-and-forget — no await needed)
+      fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, projectSlug: project.slug, projectName: project.name, package: plan }),
+      }).catch(() => {/* silently ignore if not logged in or network error */});
     } catch (e) {
       console.error("Cart storage failed:", e);
       window.alert("Failed to add to cart.");
     }
   };
+
 
   return (
     <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>

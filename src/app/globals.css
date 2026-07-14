@@ -2295,3 +2295,223 @@ tr:hover td { background: var(--card-soft); }
   }
 }
 
+/* ── About Creator Section ── */
+.about-creator {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.about-creator__photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  position: sticky;
+  top: 100px;
+}
+
+.about-creator__photo-wrap {
+  position: relative;
+  width: 260px;
+  height: 260px;
+}
+
+.about-creator__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 24px;
+  border: 2px solid var(--line);
+  position: relative;
+  z-index: 1;
+}
+
+.about-creator__photo-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 32px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.2), transparent 70%);
+  pointer-events: none;
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.about-creator__socials {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.about-creator__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.about-creator__social-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.about-creator__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.about-creator__stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.about-creator__stat-value {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.about-creator__stat-label {
+  font-size: 10.5px;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: 4px;
+}
+
+.about-creator__content {
+  padding-top: 8px;
+}
+
+.about-creator__name {
+  font-family: var(--display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+  margin-top: 8px;
+}
+
+.about-creator__role {
+  font-size: 14.5px;
+  color: var(--text-mute);
+  margin-bottom: 28px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.about-creator__bio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-soft);
+  margin-bottom: 28px;
+}
+
+.about-creator__bio strong {
+  color: var(--text);
+}
+
+.about-creator__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.about-creator__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.about-creator__badge:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.about-creator__trust {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-creator__trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--text-soft);
+}
+
+.about-creator__trust-item .check {
+  color: #22C55E;
+  font-size: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@media (max-width: 900px) {
+  .about-creator {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .about-creator__photo-col {
+    position: static;
+    align-items: center;
+  }
+  .about-creator__photo-wrap {
+    width: 200px;
+    height: 200px;
+  }
+  .about-creator__name {
+    font-size: 1.7rem;
+  }
+}
+
+/* ── Status Pill: confirmation_pending ── */
+.status-confirmation_pending {
+  background: rgba(251, 191, 36, 0.15);
+  color: #CA8A04;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+/* ── Alert: success ── */
+.alert-success {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  color: #16A34A;
+}
+

@@ -21,15 +21,15 @@ export default async function BookingSuccess() {
       <Header user={user} />
       <main style={{ padding: "80px 0", minHeight: "60vh" }}>
         <div className="container container--narrow" style={{ textAlign: "center" }}>
-          <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#ECFDF5", color: "#047857", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 28, margin: "0 auto 20px" }}>✓</div>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(56,189,248,0.1)", color: "var(--accent)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 28, margin: "0 auto 20px" }}>📬</div>
           <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "12px" }}>
-            Booking received
+            Booking request sent!
           </h1>
-          <p style={{ color: "var(--text-soft)", fontSize: "16px", lineHeight: 1.55, maxWidth: 460, margin: "0 auto 28px" }}>
-            I&apos;ve got your project slot. I&apos;ll start the build and text you on WhatsApp when the demo is ready — usually within a few days.
+          <p style={{ color: "var(--text-soft)", fontSize: "16px", lineHeight: 1.55, maxWidth: 480, margin: "0 auto 20px" }}>
+            Your booking request has been received. I&apos;ll review the slot availability and confirm within <strong>24 hours</strong>. You&apos;ll get an email the moment it&apos;s confirmed.
           </p>
           <p style={{ color: "var(--text-mute)", fontSize: "13.5px", marginBottom: "32px" }}>
-            You can track the build status from your dashboard.
+            Track the status anytime from your dashboard.
           </p>
           <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/dashboard" className="btn-primary">Go to dashboard →</Link>

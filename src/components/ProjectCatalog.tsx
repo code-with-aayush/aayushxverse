@@ -1,4 +1,3 @@
-// src/components/ProjectCatalog.tsx
 "use client";
 
 import { useState } from "react";
@@ -7,12 +6,14 @@ import type { Project } from "@/db/schema";
 import { ProjectCard } from "./ProjectCard";
 
 const CATEGORIES = [
-  { id: "all", label: "All Projects" },
+  { id: "all", label: "All" },
+  { id: "mini", label: "Mini Projects" },
+  { id: "major", label: "Major Projects" },
   { id: "agri", label: "Agriculture" },
   { id: "health", label: "Health" },
   { id: "finance", label: "Finance" },
   { id: "realestate", label: "Real Estate" },
-  { id: "legal", label: "Legal" }
+  { id: "legal", label: "Legal" },
 ] as const;
 
 type CategoryId = typeof CATEGORIES[number]["id"];
@@ -20,9 +21,12 @@ type CategoryId = typeof CATEGORIES[number]["id"];
 export function ProjectCatalog({ projects }: { projects: Project[] }) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
 
-  const filteredProjects = activeCategory === "all"
-    ? projects
-    : projects.filter((p) => p.category === activeCategory);
+  const filteredProjects = (() => {
+    if (activeCategory === "all") return projects;
+    if (activeCategory === "mini") return projects.filter((p) => p.projectType === "mini");
+    if (activeCategory === "major") return projects.filter((p) => p.projectType === "major");
+    return projects.filter((p) => p.category === activeCategory);
+  })();
 
   return (
     <div style={{ width: "100%" }}>
@@ -36,6 +40,16 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
             onClick={() => setActiveCategory(cat.id)}
           >
             {cat.label}
+            {cat.id === "mini" && (
+              <span style={{ marginLeft: "5px", fontSize: "10px", background: "rgba(56,189,248,0.15)", color: "#0EA5E9", borderRadius: "10px", padding: "1px 6px", fontWeight: 600 }}>
+                {projects.filter((p) => p.projectType === "mini").length}
+              </span>
+            )}
+            {cat.id === "major" && (
+              <span style={{ marginLeft: "5px", fontSize: "10px", background: "rgba(124,58,237,0.15)", color: "#7C3AED", borderRadius: "10px", padding: "1px 6px", fontWeight: 600 }}>
+                {projects.filter((p) => p.projectType === "major").length}
+              </span>
+            )}
           </button>
         ))}
       </div>

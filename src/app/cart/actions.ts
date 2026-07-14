@@ -180,7 +180,7 @@ export async function createBatchBookings(formData: FormData) {
       .values({
         userId: userId,
         projectId: item.projectId,
-        status: isSecurity ? "awaiting_security_payment" : "pending",
+        status: isSecurity ? "awaiting_security_payment" : "confirmation_pending",
         totalAmount: allocatedAmount,
         notes: data.notes || null,
         bookingType: data.bookingType,

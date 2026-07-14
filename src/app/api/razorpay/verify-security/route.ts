@@ -114,11 +114,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // Update bookings to mark security payment paid and status as pending (active)
+  // Update bookings to mark security payment paid and status as confirmation_pending (awaiting admin approval)
   const updatedBookings = await db
     .update(bookings)
     .set({
-      status: "pending",
+      status: "confirmation_pending",
       securityPaid: true,
       securityRazorpayPaymentId: body.razorpayPaymentId,
     })
@@ -129,6 +129,7 @@ export async function POST(req: Request) {
       )
     )
     .returning({ id: bookings.id });
+
 
   if (updatedBookings.length === 0) {
     return NextResponse.json({ ok: true, alreadyProcessed: true });

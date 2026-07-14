@@ -12,6 +12,7 @@ import { CancelButton } from "./CancelButton";
 export const metadata: Metadata = { title: "Dashboard · DevProjects" };
 
 const STATUS_LABELS: Record<string, string> = {
+  confirmation_pending: "Request Received",
   pending: "Booked",
   building: "Building",
   demo_ready: "Demo ready",
@@ -82,6 +83,12 @@ export default async function DashboardPage() {
                         <span className={`status-pill status-${booking.status}`}>{STATUS_LABELS[booking.status] ?? booking.status}</span>
                       </div>
                     </div>
+
+                    {booking.status === "confirmation_pending" && (
+                      <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
+                        <strong>📬 Booking request received!</strong> Your request is being reviewed. You&apos;ll receive a confirmation email once your slot is confirmed (usually within 24 hours).
+                      </div>
+                    )}
 
                     {booking.status === "awaiting_security_payment" && (
                       <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
