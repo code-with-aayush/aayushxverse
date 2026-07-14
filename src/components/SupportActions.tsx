@@ -17,94 +17,104 @@ export function SupportActions() {
     { ok: false, error: "" }
   );
 
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
   return (
-    <section 
-      style={{
-        padding: "80px 24px",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        width: "100%",
-        background: "var(--surface)",
-        position: "relative",
-      }}
-    >
-      <div 
-        style={{
-          background: "var(--card)",
-          border: "1px solid var(--line)",
-          borderRadius: "20px",
-          boxShadow: "var(--shadow-lg)",
-          width: "100%",
-          maxWidth: "480px",
-          padding: "40px 32px",
-          textAlign: "center",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
+    <>
+      {/* ── FLOATING ACTION BUTTON ── */}
+      <button 
+        onClick={() => setPopoverOpen(!popoverOpen)}
+        className="support-fab"
+        aria-label="Support and Questions"
+        title="Still Have Questions?"
       >
-        <h3 
-          style={{
-            fontFamily: "var(--display)",
-            fontSize: "24px",
-            fontWeight: 700,
-            color: "var(--ink)",
-            marginBottom: "12px",
-            letterSpacing: "-0.025em",
-          }}
-        >
-          Still Have Questions?
-        </h3>
-        <p 
-          style={{
-            color: "var(--text-soft)",
-            fontSize: "14.5px",
-            lineHeight: 1.55,
-            marginBottom: "28px",
-            maxWidth: "360px",
-          }}
-        >
-          I am here to help you choose the right plan for your college project and Viva preparation needs.
-        </p>
+        {popoverOpen ? "✕" : "❓"}
+      </button>
 
-        <button 
-          onClick={() => setSupportOpen(true)}
-          className="btn-primary"
-          style={{
-            padding: "13px 24px",
-            fontWeight: 600,
-            fontSize: "14.5px",
-            width: "100%",
-            cursor: "pointer",
-            marginBottom: "12px",
-            marginTop: 0,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          Contact Support
-        </button>
+      {/* ── FLOATING POPOVER CARD ── */}
+      {popoverOpen && (
+        <div className="support-popover">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <h4 
+              style={{
+                fontFamily: "var(--display)",
+                fontSize: "16px",
+                fontWeight: 700,
+                color: "var(--text)",
+                margin: 0,
+                letterSpacing: "-0.01em",
+              }}
+            >
+              Still Have Questions?
+            </h4>
+            <button 
+              onClick={() => setPopoverOpen(false)}
+              style={{
+                background: "none",
+                border: "none",
+                color: "var(--text-mute)",
+                cursor: "pointer",
+                fontSize: "14px",
+                padding: "2px",
+              }}
+            >
+              ✕
+            </button>
+          </div>
+          <p 
+            style={{
+              color: "var(--text-soft)",
+              fontSize: "12.5px",
+              lineHeight: 1.45,
+              margin: "4px 0 12px 0",
+            }}
+          >
+            I am here to help you choose the right plan for your college project and Viva preparation needs.
+          </p>
 
-        <button 
-          onClick={() => setDemoOpen(true)}
-          className="btn-secondary"
-          style={{
-            padding: "13px 24px",
-            fontWeight: 600,
-            fontSize: "14.5px",
-            width: "100%",
-            cursor: "pointer",
-            marginTop: 0,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          Schedule Demo Call
-        </button>
-      </div>
+          <button 
+            onClick={() => {
+              setSupportOpen(true);
+              setPopoverOpen(false);
+            }}
+            className="btn-primary"
+            style={{
+              padding: "10px 16px",
+              fontWeight: 600,
+              fontSize: "13px",
+              width: "100%",
+              cursor: "pointer",
+              marginTop: 0,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            Contact Support
+          </button>
+
+          <button 
+            onClick={() => {
+              setDemoOpen(true);
+              setPopoverOpen(false);
+            }}
+            className="btn-secondary"
+            style={{
+              padding: "10px 16px",
+              fontWeight: 600,
+              fontSize: "13px",
+              width: "100%",
+              cursor: "pointer",
+              marginTop: 0,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            Schedule Demo Call
+          </button>
+        </div>
+      )}
 
       {/* ── MODAL: CONTACT SUPPORT ── */}
       {supportOpen && (
@@ -329,6 +339,6 @@ export function SupportActions() {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

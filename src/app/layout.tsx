@@ -1,5 +1,6 @@
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { SupportActions } from "@/components/SupportActions";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
@@ -51,6 +52,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         {children}
+        <SupportActions />
       </body>
     </html>
   );

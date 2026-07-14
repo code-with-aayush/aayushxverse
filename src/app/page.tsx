@@ -9,7 +9,6 @@ import { HeroTyping } from "@/components/HeroTyping";
 import { HeroVisual } from "@/components/HeroVisual";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
-import { SupportActions } from "@/components/SupportActions";
 
 import { auth } from "@/lib/auth";
 
@@ -121,7 +120,7 @@ export default async function CatalogPage() {
       {/* ── HERO ── */}
       <section className="hero" aria-label="Introduction">
         <div className="hero__inner">
-          <div className="hero-content">
+          <div className="hero-content animate-fade-in-up">
             <h1>
               We&apos;ll cover your Resume Projects.<br />
               <span className="hero-typing-line">You till then focus on your <HeroTyping /></span>
@@ -134,7 +133,9 @@ export default async function CatalogPage() {
               <a href="#custom-build" className="btn-secondary">Custom Build</a>
             </div>
           </div>
-          <HeroVisual />
+          <div className="animate-scale-in delay-200">
+            <HeroVisual />
+          </div>
         </div>
       </section>
 
@@ -142,7 +143,7 @@ export default async function CatalogPage() {
         {/* ── PROJECTS ── */}
         <section id="projects" className="section" aria-labelledby="catalog-title">
           <div className="container">
-            <div className="section-head">
+            <div className="section-head scroll-reveal">
               <p className="section-label">Project catalog</p>
               <h2 id="catalog-title" className="section-title">Projects. Pick yours.</h2>
               <p className="section-desc">Each project solves a real-world problem with clean, production-level code. Build-ready, vetted, and fully defendable.</p>
@@ -165,7 +166,7 @@ export default async function CatalogPage() {
               <p className="section-desc">All plans include the full source code. Pay only for the support you need on top.</p>
             </div>
 
-            <div className="plans-grid">
+            <div className="plans-grid scroll-reveal">
               <div className="plan-card">
                 <div>
                   <div className="plan-name">Code only</div>
@@ -484,7 +485,7 @@ export default async function CatalogPage() {
           </div>
         </section>
 
-        <SupportActions />
+
       </main>
 
       <Footer />
