@@ -289,7 +289,7 @@ strong { font-weight: 600; color: var(--text); }
     radial-gradient(circle at 15% 15%, rgba(71, 120, 255, 0.12), transparent 40%),
     radial-gradient(circle at 90% 20%, rgba(120, 80, 255, 0.1), transparent 40%);
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
 }
 
 .hero__inner {

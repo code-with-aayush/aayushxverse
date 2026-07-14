@@ -78,10 +78,10 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
 
     // Create material
     const material = new THREE.PointsMaterial({
-      size: 6,
+      size: 8,
       vertexColors: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.8,
       sizeAttenuation: true,
     });
 
@@ -95,6 +95,18 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
     // Animation function
     const animate = () => {
       animationId = requestAnimationFrame(animate);
+
+      // Dynamically sync WebGL canvas resolution to layout container size
+      const currentWidth = container.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200);
+      const currentHeight = container.clientHeight || 750;
+      if (
+        currentWidth !== renderer.domElement.width ||
+        currentHeight !== renderer.domElement.height
+      ) {
+        camera.aspect = currentWidth / currentHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(currentWidth, currentHeight);
+      }
 
       const positionAttribute = geometry.attributes.position;
       const posArray = positionAttribute.array as Float32Array;
@@ -179,8 +191,8 @@ export function DottedSurface({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       ref={containerRef}
-      className={`pointer-events-none absolute inset-0 -z-1 overflow-hidden ${className || ""}`}
-      style={{ opacity: 0.7 }}
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className || ""}`}
+      style={{ opacity: 0.8, zIndex: 1 }}
       {...props}
     />
   );
