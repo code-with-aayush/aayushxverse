@@ -68,15 +68,19 @@ export default async function PaySecurityPage({ params, searchParams }: Props) {
       <Header user={user} />
       <main style={{ padding: "64px 0 96px" }}>
         <div className="container container--narrow">
-          <p className="eyebrow" style={{ marginBottom: "8px" }}>Security Deposit</p>
+          <p className="eyebrow" style={{ marginBottom: "8px" }}>Upfront Deposit</p>
           <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "8px" }}>
             {project.name}
           </h1>
           <p style={{ color: "var(--text-soft)", fontSize: "15.5px", marginBottom: "32px", lineHeight: 1.6 }}>
-            Pay the **₹199 non-refundable security deposit** to confirm your slot, start the build, and lock in your **15% discount**.
+            {booking.bookingType === "security" ? (
+              <>Pay the **₹{booking.securityAmount / 100} security deposit** to confirm your slot, start the build, and lock in your **15% discount**.</>
+            ) : (
+              <>Pay the **₹{booking.securityAmount / 100} booking charge** to confirm your slot and start the build.</>
+            )}
             <br />
-            <span style={{ fontSize: "13px", color: "var(--text-mute)" }}>
-              *Note: This security deposit is non-refundable unless we are unable to deliver the project.
+            <span style={{ fontSize: "13px", color: "var(--text-mute)", display: "block", marginTop: "8px" }}>
+              🛡️ **Refund Guarantee:** This upfront charge is non-refundable if you cancel. If we fail to deliver the project, it will be fully refunded to your UPI ID (**{booking.upiId}**).
             </span>
           </p>
 
@@ -88,7 +92,7 @@ export default async function PaySecurityPage({ params, searchParams }: Props) {
             <div className="form-card" style={{ marginTop: 0, textAlign: "center" }}>
               <div style={{ marginBottom: "20px" }}>
                 <span style={{ fontSize: "13px", color: "var(--text-soft)", display: "block" }}>Amount Due Now</span>
-                <span style={{ fontSize: "2.2rem", fontWeight: 700, color: "var(--accent)" }}>₹199</span>
+                <span style={{ fontSize: "2.2rem", fontWeight: 700, color: "var(--accent)" }}>₹{booking.securityAmount / 100}</span>
               </div>
               <PaySecurityButton
                 bookingId={booking.id}

@@ -81,7 +81,7 @@ export async function POST(req: Request) {
   }
 
   const isSecurity = row.booking.securityRazorpayOrderId === payment.order_id;
-  const expectedAmount = isSecurity ? 19900 : row.booking.totalAmount;
+  const expectedAmount = isSecurity ? row.booking.securityAmount : row.booking.totalAmount;
 
   if (payment.amount !== expectedAmount) {
     return NextResponse.json({ error: "Payment amount mismatch" }, { status: 400 });
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
     const updatedBookings = await db
       .update(bookings)
       .set({
-        status: "pending",
+        status: "confirmation_pending",
         securityPaid: true,
         securityRazorpayPaymentId: payment.id,
       })

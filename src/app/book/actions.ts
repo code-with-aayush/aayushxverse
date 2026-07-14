@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, projects, users, coupons } from "@/db/schema";
+import { bookings, projects, users, coupons, globalSettings } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { bookingSchema } from "@/lib/validators";
 import { onBookingCreated } from "@/lib/notify";
@@ -32,6 +32,22 @@ export async function createBooking(formData: FormData) {
   const limitRes = await rateLimit(ip, 5, 3600, "booking");
   if (!limitRes.success) {
     redirect(`/book/${projectSlug}?err=Too+many+booking+requests.+Please+try+again+later.`);
+  }
+
+  // 2.5 Check if bookings are paused globally
+  const [bookingsPausedSetting] = await db
+    .select()
+    .from(globalSettings)
+    .where(eq(globalSettings.key, "stop_bookings"))
+    .limit(1);
+  if (bookingsPausedSetting?.value === "true") {
+    redirect(`/book/${projectSlug}?err=Bookings+are+temporarily+paused.`);
+  }
+
+  // UPI ID validation
+  const upiId = String(formData.get("upiId") ?? "").trim();
+  if (!upiId || !upiId.includes("@")) {
+    redirect(`/book/${projectSlug}?err=Invalid+UPI+ID.+Please+provide+a+valid+UPI+ID+for+refund+guarantees.`);
   }
 
   // 3. Validation
@@ -118,17 +134,19 @@ export async function createBooking(formData: FormData) {
 
   // 6. Create booking row
   const isSecurity = data.bookingType === "security";
+  const securityAmount = isSecurity ? 49900 : 9900;
+
   const [created] = await db
     .insert(bookings)
     .values({
       userId: session.user.id,
       projectId: data.projectId,
-      status: isSecurity ? "awaiting_security_payment" : "confirmation_pending",
+      status: "awaiting_security_payment",
       totalAmount: finalTotal,
       notes: data.notes || null,
       bookingType: data.bookingType,
       securityPaid: false,
-      securityAmount: isSecurity ? 19900 : 0, // ₹199 in paise
+      securityAmount,
       deliveryDays,
       deliveryFee,
       discountAppliedPercent,
@@ -136,56 +154,29 @@ export async function createBooking(formData: FormData) {
       couponDiscountPercent,
       buyerName: data.buyerName,
       supportPlan: data.supportPlan,
+      upiId,
     })
     .returning();
 
-
-  let razorpayOrderId = null;
-
-  if (isSecurity) {
-    // Generate a Razorpay order for the ₹199 security deposit
-    const order = await createRazorpayOrder({
-      amountPaise: 19900,
-      receipt: created.id,
-      notes: {
-        isSecurityDeposit: "true",
-        bookingId: created.id,
-        projectSlug: project.slug,
-      },
-    });
-
-    razorpayOrderId = order.id;
-
-    await db
-      .update(bookings)
-      .set({ securityRazorpayOrderId: order.id })
-      .where(eq(bookings.id, created.id));
-  }
-
-  if (isSecurity && razorpayOrderId) {
-    revalidatePath("/dashboard");
-    revalidatePath("/admin");
-    redirect(`/book/${project.slug}/pay-security?bookingId=${created.id}`);
-  } else {
-    // Notify admin & Sync to Google Sheets immediately for standard bookings
-    await onBookingCreated({
+  // Generate a Razorpay order for the security deposit/booking charge
+  const order = await createRazorpayOrder({
+    amountPaise: securityAmount,
+    receipt: created.id,
+    notes: {
+      isSecurityDeposit: "true",
       bookingId: created.id,
-      userName: data.buyerName,
-      userEmail: session.user.email,
-      projectName: project.name,
-      projectPrice: data.supportPlan === "basic" ? "₹999" : data.supportPlan === "complete" ? "₹1,499" : "₹1,999",
-      phone: data.phone,
-      college: data.college,
-      year: data.year,
-      branch: data.branch,
-      notes: data.notes || undefined,
-      createdAt: created.createdAt,
-    }).catch((e) => console.error("[notify] sync failed:", e));
+      projectSlug: project.slug,
+    },
+  });
 
-    revalidatePath("/dashboard");
-    revalidatePath("/admin");
-    redirect("/book/success");
-  }
+  await db
+    .update(bookings)
+    .set({ securityRazorpayOrderId: order.id })
+    .where(eq(bookings.id, created.id));
+
+  revalidatePath("/dashboard");
+  revalidatePath("/admin");
+  redirect(`/book/${project.slug}/pay-security?bookingId=${created.id}`);
 }
 
 export async function handleBookingCancellationRecalculation(userId: string, couponCode: string | null) {

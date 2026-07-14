@@ -16,6 +16,7 @@ type DbUser = {
 type Props = {
   dbUser: DbUser;
   defaultName: string;
+  bookingsPaused?: boolean;
 };
 
 type CartItem = {
@@ -81,7 +82,7 @@ function getServerSnapshot(): CartItem[] {
   return EMPTY_CART;
 }
 
-export function CartCheckoutForm({ dbUser, defaultName }: Props) {
+export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }: Props) {
   // useSyncExternalStore avoids the "setState in effect" anti-pattern that
   // React 19's new lint rule flags. Server snapshot is EMPTY_CART (same
   // identity both on the server and on first client render), so hydration
@@ -102,6 +103,7 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
   const [branch, setBranch] = useState(dbUser?.branch || "");
   const [deliveryDays, setDeliveryDays] = useState("6");
   const [bookingType, setBookingType] = useState<"standard" | "security">("standard");
+  const [upiId, setUpiId] = useState("");
   const [notes, setNotes] = useState("");
 
   // Coupon state
@@ -190,17 +192,25 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
     finalTotal = discountedAfterSecurity - couponDiscountAmount;
   }
 
-  const dueNow = bookingType === "security" ? 199 : 0;
-  const remainingDueLater = bookingType === "security" ? Math.max(0, finalTotal - 199) : finalTotal;
+  const dueNow = bookingType === "security" ? 499 : 99;
+  const remainingDueLater = Math.max(0, finalTotal - dueNow);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (bookingsPaused) {
+      window.alert("Bookings are temporarily paused.");
+      return;
+    }
     if (cart.length === 0) {
       window.alert("Your cart is empty.");
       return;
     }
-    if (!buyerName.trim() || !phone.trim() || !college.trim() || !year || !branch.trim()) {
+    if (!buyerName.trim() || !phone.trim() || !college.trim() || !year || !branch.trim() || !upiId.trim()) {
       window.alert("Please fill out all required fields.");
+      return;
+    }
+    if (!upiId.includes("@")) {
+      window.alert("Please enter a valid UPI ID (e.g. name@okaxis) for refund guarantees.");
       return;
     }
     setShowModal(true);
@@ -219,6 +229,7 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
     fd.append("couponCode", couponCode);
     fd.append("notes", notes);
     fd.append("cartItems", JSON.stringify(cart));
+    fd.append("upiId", upiId);
 
     try {
       await createBatchBookings(fd);
@@ -307,6 +318,17 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
         {/* Right Side: Details Form & Breakdown */}
         <form onSubmit={handleSubmit} className="form-card" style={{ marginTop: 0 }}>
           <h2 style={{ fontSize: "1.15rem", fontWeight: 600, marginBottom: "16px" }}>Booking Details</h2>
+
+          {bookingsPaused && (
+            <div className="alert alert-warning" style={{ marginBottom: "24px", padding: "16px 20px", display: "flex", flexDirection: "column", gap: "8px" }}>
+              <strong style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--warn)" }}>
+                ⚠️ Bookings Paused
+              </strong>
+              <p style={{ margin: 0, fontSize: "14px" }}>
+                Slots for this batch are currently full. No new bookings can be submitted. Please check back later or contact support.
+              </p>
+            </div>
+          )}
 
           {/* Name */}
           <div>
@@ -427,11 +449,12 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
                   checked={bookingType === "standard"}
                   onChange={() => setBookingType("standard")}
                   style={{ marginTop: "4px" }}
+                  disabled={bookingsPaused}
                 />
                 <div>
-                  <span style={{ fontWeight: 600, display: "block", fontSize: "14px" }}>Standard Booking (₹0 Upfront)</span>
+                  <span style={{ fontWeight: 600, display: "block", fontSize: "14px" }}>Standard Booking (Pay ₹99 Now)</span>
                   <span style={{ fontSize: "12.5px", color: "var(--text-soft)" }}>
-                    No payment now. You pay full price only after approving the live demo.
+                    Pay a ₹99 minimum booking charge upfront to secure your slot. Remaining amount due after live demo approval.
                   </span>
                 </div>
               </label>
@@ -454,17 +477,38 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
                   checked={bookingType === "security"}
                   onChange={() => setBookingType("security")}
                   style={{ marginTop: "4px" }}
+                  disabled={bookingsPaused}
                 />
                 <div>
                   <span style={{ fontWeight: 600, display: "block", fontSize: "14px", color: "var(--accent)" }}>
-                    Discount Security Booking (Pay ₹199 Now) — Save 15%
+                    Discount Security Booking (Pay ₹499 Now) — Save 15%
                   </span>
                   <span style={{ fontSize: "12.5px", color: "var(--text-soft)" }}>
-                    Pay a ₹199 non-refundable security deposit today and get 15% discount off the total price.
+                    Pay a ₹499 upfront security deposit today to unlock a 15% discount on the total price.
                   </span>
                 </div>
               </label>
             </div>
+          </div>
+
+          {/* UPI ID for Refund */}
+          <div>
+            <label className="input-label" htmlFor="upiInput">
+              UPI ID for Refund <span style={{ color: "var(--bad)" }}>*</span>
+            </label>
+            <input
+              id="upiInput"
+              type="text"
+              required
+              className="input-field"
+              placeholder="e.g. rahul@okaxis"
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value)}
+              disabled={bookingsPaused}
+            />
+            <p style={{ fontSize: "12.5px", color: "var(--text-soft)", marginTop: "4px" }}>
+              🛡️ <strong>Refund Guarantee:</strong> If by any chance we are unable to deliver your projects, your security deposit/booking charge will be fully refunded to this UPI ID.
+            </p>
           </div>
 
           {/* Coupon */}
@@ -554,8 +598,8 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
             </div>
           </div>
 
-          <button type="submit" className="btn-primary btn-primary--accent" style={{ marginTop: "20px", width: "100%" }}>
-            Book {cart.length} Projects
+          <button type="submit" disabled={bookingsPaused} className="btn-primary btn-primary--accent" style={{ marginTop: "20px", width: "100%" }}>
+            {bookingsPaused ? "Bookings paused" : `Book ${cart.length} Projects`}
           </button>
         </form>
       </div>
@@ -617,11 +661,9 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
               </div>
             </div>
 
-            {bookingType === "security" && (
-              <div style={{ background: "rgba(239, 68, 68, 0.04)", border: "1px solid rgba(239, 68, 68, 0.15)", borderRadius: "8px", padding: "12px", fontSize: "12px", color: "var(--text-soft)", lineHeight: "1.5", marginBottom: "20px" }}>
-                ⚠️ <strong>Cancellation Terms:</strong> The upfront ₹199 security deposit is non-refundable if you cancel the booking. It is fully refundable only if we fail to deliver the projects.
-              </div>
-            )}
+            <div style={{ background: "rgba(239, 68, 68, 0.04)", border: "1px solid rgba(239, 68, 68, 0.15)", borderRadius: "8px", padding: "12px", fontSize: "12px", color: "var(--text-soft)", lineHeight: "1.5", marginBottom: "20px" }}>
+              ⚠️ <strong>Cancellation Terms:</strong> The upfront ₹{dueNow} booking charge is non-refundable if you cancel. It is fully refunded to your UPI ID <strong>{upiId}</strong> only if we fail to deliver the projects.
+            </div>
 
             <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
               <button
@@ -640,7 +682,7 @@ export function CartCheckoutForm({ dbUser, defaultName }: Props) {
                 className="btn-primary btn-primary--accent"
                 style={{ marginTop: 0 }}
               >
-                {isSubmitting ? "Processing..." : bookingType === "security" ? "Confirm & Pay ₹199" : "Confirm Booking"}
+                {isSubmitting ? "Processing..." : `Confirm & Pay ₹${dueNow}`}
               </button>
             </div>
           </div>

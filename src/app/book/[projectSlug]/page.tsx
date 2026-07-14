@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
-import { projects, users } from "@/db/schema";
+import { projects, users, globalSettings } from "@/db/schema";
 import { stripHtml } from "@/lib/security";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
@@ -44,17 +44,24 @@ export default async function BookPage({ params, searchParams }: Props) {
     .where(eq(users.id, session.user.id))
     .limit(1);
 
+  const [bookingsPausedSetting] = await db
+    .select()
+    .from(globalSettings)
+    .where(eq(globalSettings.key, "stop_bookings"))
+    .limit(1);
+  const bookingsPaused = bookingsPausedSetting?.value === "true";
+
   return (
     <>
       <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image, role: (session.user as { role?: "user" | "admin" }).role || "user" }} />
       <main style={{ padding: "64px 0 96px" }}>
         <div className="container container--narrow">
-          <p className="eyebrow" style={{ marginBottom: "8px" }}>Booking · No advance payment</p>
+          <p className="eyebrow" style={{ marginBottom: "8px" }}>Booking · Upfront Deposit</p>
           <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "8px" }}>
             Book {project.name}
           </h1>
           <p style={{ color: "var(--text-soft)", fontSize: "15.5px", marginBottom: "32px", lineHeight: 1.55 }}>
-            Share your details so I can build the project for you. You only pay after you approve the live demo.
+            Share your details and secure your slot with an upfront deposit. Refund guaranteed if we fail to deliver.
           </p>
 
           {err && <div className="alert alert-error" style={{ marginBottom: "16px" }}>{err}</div>}
@@ -68,7 +75,7 @@ export default async function BookPage({ params, searchParams }: Props) {
             <span className="price-badge">{project.price}</span>
           </div>
 
-          <BookingForm project={project} dbUser={dbUser} defaultName={session.user.name || ""} />
+          <BookingForm project={project} dbUser={dbUser} defaultName={session.user.name || ""} bookingsPaused={bookingsPaused} />
         </div>
       </main>
       <Footer />

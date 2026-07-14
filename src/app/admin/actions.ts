@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, projects, users, reviews, contactDms, coupons } from "@/db/schema";
+import { bookings, projects, users, reviews, contactDms, coupons, globalSettings } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq, desc, and, or, sql } from "drizzle-orm";
 import { updateBookingStatus } from "@/app/book/actions";
@@ -519,4 +519,24 @@ export async function deleteProject(projectId: string) {
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true as const };
+}
+
+export async function toggleBookingsPaused(paused: boolean) {
+  await requireAdmin();
+  const value = paused ? "true" : "false";
+
+  // Upsert the stop_bookings setting
+  await db
+    .insert(globalSettings)
+    .values({ key: "stop_bookings", value })
+    .onConflictDoUpdate({
+      target: globalSettings.key,
+      set: { value, updatedAt: new Date() },
+    });
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/cart");
+  revalidatePath("/book/[projectSlug]", "layout");
+  return { ok: true as const, paused };
 }

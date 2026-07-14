@@ -16,6 +16,31 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const [activeSection, setActiveSection] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const isDarkStored = localStorage.getItem("theme") === "dark";
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (isDarkStored || (localStorage.getItem("theme") === null && systemDark)) {
+      document.documentElement.classList.add("dark");
+      setIsDark(true);
+    } else {
+      document.documentElement.classList.remove("dark");
+      setIsDark(false);
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    if (document.documentElement.classList.contains("dark")) {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+      setIsDark(false);
+    } else {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+      setIsDark(true);
+    }
+  };
 
   // Render CartSyncOnLogin for logged-in users
   const shouldSync = !!user;
@@ -99,7 +124,36 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </nav>
 
         {/* Desktop Actions - visible on desktop, hidden on mobile/tablet via CSS */}
-        <div className="site-header__actions--desktop">
+        <div className="site-header__actions--desktop" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <button
+            onClick={toggleDarkMode}
+            className="theme-toggle-btn"
+            aria-label="Toggle dark mode"
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--ink)",
+              cursor: "pointer",
+              padding: "6px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "50%",
+              width: "36px",
+              height: "36px",
+            }}
+          >
+            {isDark ? (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+          </button>
+
           {user ? (
             <div className="site-header__user">
               <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`}>
@@ -144,7 +198,36 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
         </div>
 
         {/* Mobile Controls - visible on mobile/tablet, hidden on desktop via CSS */}
-        <div className="site-header__mobile-controls">
+        <div className="site-header__mobile-controls" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            onClick={toggleDarkMode}
+            className="theme-toggle-btn"
+            aria-label="Toggle dark mode"
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--ink)",
+              cursor: "pointer",
+              padding: "6px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "50%",
+              width: "36px",
+              height: "36px",
+            }}
+          >
+            {isDark ? (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+          </button>
+
           {user && (
             <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`} onClick={closeMobileMenu}>
               <svg

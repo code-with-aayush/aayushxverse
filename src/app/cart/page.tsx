@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { users, globalSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { Header } from "@/components/Header";
@@ -27,6 +27,13 @@ export default async function CartPage() {
     .where(eq(users.id, session.user.id))
     .limit(1);
 
+  const [bookingsPausedSetting] = await db
+    .select()
+    .from(globalSettings)
+    .where(eq(globalSettings.key, "stop_bookings"))
+    .limit(1);
+  const bookingsPaused = bookingsPausedSetting?.value === "true";
+
   const user = {
     name: session.user.name,
     email: session.user.email,
@@ -47,6 +54,7 @@ export default async function CartPage() {
           <CartCheckoutForm
             dbUser={dbUser || null}
             defaultName={session.user.name || ""}
+            bookingsPaused={bookingsPaused}
           />
         </div>
       </main>

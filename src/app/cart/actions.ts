@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, users, cartItems, type Booking } from "@/db/schema";
+import { bookings, users, cartItems, globalSettings, type Booking } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -68,6 +68,22 @@ export async function createBatchBookings(formData: FormData) {
   const limitRes = await rateLimit(ip, 5, 3600, "batch_booking");
   if (!limitRes.success) {
     redirect("/cart?err=Too+many+booking+requests.+Please+try+again+later.");
+  }
+
+  // 2.5 Check if bookings are paused globally
+  const [bookingsPausedSetting] = await db
+    .select()
+    .from(globalSettings)
+    .where(eq(globalSettings.key, "stop_bookings"))
+    .limit(1);
+  if (bookingsPausedSetting?.value === "true") {
+    redirect("/cart?err=Bookings+are+temporarily+paused.");
+  }
+
+  // UPI ID validation
+  const upiId = String(formData.get("upiId") ?? "").trim();
+  if (!upiId || !upiId.includes("@")) {
+    redirect("/cart?err=Invalid+UPI+ID.+Please+provide+a+valid+UPI+ID+for+refund+guarantees.");
   }
 
   // 3. Validation
@@ -172,15 +188,15 @@ export async function createBatchBookings(formData: FormData) {
       allocatedSum += allocatedAmount;
     }
 
-    // First project carries the ₹199 securityAmount flag
-    const itemSecurityAmount = isSecurity && i === 0 ? 19900 : 0;
+    // Upfront charge: ₹499 for security, ₹99 for standard (only set on the first project for order sync)
+    const itemSecurityAmount = i === 0 ? (isSecurity ? 49900 : 9900) : 0;
 
     const [created] = await db
       .insert(bookings)
       .values({
         userId: userId,
         projectId: item.projectId,
-        status: isSecurity ? "awaiting_security_payment" : "confirmation_pending",
+        status: "awaiting_security_payment",
         totalAmount: allocatedAmount,
         notes: data.notes || null,
         bookingType: data.bookingType,
@@ -193,6 +209,7 @@ export async function createBatchBookings(formData: FormData) {
         couponDiscountPercent,
         buyerName: data.buyerName,
         supportPlan: item.package,
+        upiId,
       })
       .returning();
 
@@ -202,54 +219,29 @@ export async function createBatchBookings(formData: FormData) {
   // Clear database cart for the user
   await db.delete(cartItems).where(eq(cartItems.userId, userId));
 
-  if (isSecurity) {
-    // Create a single Razorpay order for the ₹199 deposit
-    const firstBooking = createdBookings[0];
-    const rzpOrder = await createRazorpayOrder({
-      amountPaise: 19900,
-      receipt: firstBooking.id,
-      notes: {
-        isSecurityDeposit: "true",
-        bookingIds: createdBookings.map((b) => b.id).join(","),
-      },
-    });
+  // Create a single Razorpay order for the upfront batch deposit
+  const batchSecurityAmount = isSecurity ? 49900 : 9900;
+  const firstBooking = createdBookings[0];
+  const rzpOrder = await createRazorpayOrder({
+    amountPaise: batchSecurityAmount,
+    receipt: firstBooking.id,
+    notes: {
+      isSecurityDeposit: "true",
+      bookingIds: createdBookings.map((b) => b.id).join(","),
+    },
+  });
 
-    razorpayOrderId = rzpOrder.id;
+  razorpayOrderId = rzpOrder.id;
 
-    // Update all bookings with the shared Razorpay security order id
-    for (const b of createdBookings) {
-      await db
-        .update(bookings)
-        .set({ securityRazorpayOrderId: rzpOrder.id })
-        .where(eq(bookings.id, b.id));
-    }
+  // Update all bookings with the shared Razorpay security order id
+  for (const b of createdBookings) {
+    await db
+      .update(bookings)
+      .set({ securityRazorpayOrderId: rzpOrder.id })
+      .where(eq(bookings.id, b.id));
   }
 
-  if (isSecurity && razorpayOrderId) {
-    revalidatePath("/dashboard");
-    revalidatePath("/admin");
-    redirect(`/cart/pay-security?orderId=${razorpayOrderId}`);
-  } else {
-    // Notify admin & sync with Google sheets for all standard bookings immediately
-    for (const b of createdBookings) {
-      const matchedItem = items.find((it) => it.projectId === b.projectId);
-      await onBookingCreated({
-        bookingId: b.id,
-        userName: data.buyerName,
-        userEmail: userEmail,
-        projectName: matchedItem?.projectName ?? "DevProject",
-        projectPrice: matchedItem?.package === "basic" ? "₹999" : matchedItem?.package === "complete" ? "₹1,499" : "₹1,999",
-        phone: data.phone,
-        college: data.college,
-        year: data.year,
-        branch: data.branch,
-        notes: data.notes || undefined,
-        createdAt: b.createdAt,
-      }).catch((e) => console.error("[notify] batch sync failed:", e));
-    }
-
-    revalidatePath("/dashboard");
-    revalidatePath("/admin");
-    redirect("/book/success");
-  }
+  revalidatePath("/dashboard");
+  revalidatePath("/admin");
+  redirect(`/cart/pay-security?orderId=${razorpayOrderId}`);
 }

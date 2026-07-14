@@ -58,6 +58,9 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
   }
 
   const configured = isRazorpayConfigured();
+  const isSecurity = rows.some((r) => r.booking.bookingType === "security");
+  const batchSecurityAmount = rows.reduce((acc, r) => acc + r.booking.securityAmount, 0) / 100;
+  const upiId = rows[0]?.booking.upiId || "";
 
   return (
     <>
@@ -65,12 +68,16 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
       <Header user={user} />
       <main style={{ padding: "64px 0 96px" }}>
         <div className="container container--narrow">
-          <p className="eyebrow" style={{ marginBottom: "8px" }}>Security Deposit Checkout</p>
+          <p className="eyebrow" style={{ marginBottom: "8px" }}>Upfront Deposit Checkout</p>
           <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "16px" }}>
             Confirm Your Slots
           </h1>
           <p style={{ color: "var(--text-soft)", fontSize: "15px", marginBottom: "32px", lineHeight: 1.6 }}>
-            Pay a single **₹199 non-refundable security deposit** to activate the following project bookings and lock in your **15% discount** on all of them.
+            {isSecurity ? (
+              <>Pay a single **₹{batchSecurityAmount} security deposit** to activate the following project bookings and lock in your **15% discount** on all of them.</>
+            ) : (
+              <>Pay a single **₹{batchSecurityAmount} booking charge** to activate the following project bookings.</>
+            )}
           </p>
 
           <div style={{ background: "var(--card-soft)", border: "1px solid var(--line)", borderRadius: "12px", padding: "20px", marginBottom: "28px" }}>
@@ -87,7 +94,7 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
             </ul>
             <div style={{ borderTop: "1px dashed var(--line)", margin: "14px 0" }}></div>
             <p style={{ fontSize: "12px", color: "var(--text-mute)", margin: 0, lineHeight: 1.5 }}>
-              *Note: The upfront ₹199 security deposit is non-refundable if you cancel any of the bookings or choose to build the project yourself.
+              🛡️ **Refund Guarantee:** This upfront charge is non-refundable if you cancel. If we fail to deliver the projects, it will be fully refunded to your UPI ID (**{upiId}**).
             </p>
           </div>
 
@@ -99,7 +106,7 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
             <div className="form-card" style={{ marginTop: 0, textAlign: "center" }}>
               <div style={{ marginBottom: "20px" }}>
                 <span style={{ fontSize: "13px", color: "var(--text-soft)", display: "block" }}>Amount Due Now</span>
-                <span style={{ fontSize: "2.2rem", fontWeight: 700, color: "var(--accent)" }}>₹199</span>
+                <span style={{ fontSize: "2.2rem", fontWeight: 700, color: "var(--accent)" }}>₹{batchSecurityAmount}</span>
               </div>
               <PaySecurityButton
                 securityOrderId={orderId}

@@ -169,6 +169,7 @@ export const bookings = pgTable(
     couponDiscountPercent: integer("coupon_discount_percent").notNull().default(0),
     buyerName: text("buyer_name"),
     supportPlan: text("support_plan").notNull().default("complete"),
+    upiId: text("upi_id"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (booking) => [
@@ -245,3 +246,12 @@ export type Coupon = typeof coupons.$inferSelect;
 export type NewCoupon = typeof coupons.$inferInsert;
 export type CartItem = typeof cartItems.$inferSelect;
 export type NewCartItem = typeof cartItems.$inferInsert;
+
+export const globalSettings = pgTable("global_setting", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export type GlobalSetting = typeof globalSettings.$inferSelect;
+

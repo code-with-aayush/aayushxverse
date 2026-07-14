@@ -8,6 +8,7 @@ import {
   createCoupon, deleteCoupon, toggleCouponActive,
   createProject, updateProject, deleteProject,
   updateProjectStatus, updateProjectType,
+  toggleBookingsPaused,
 } from "./actions";
 
 type BookingRow = {
@@ -49,6 +50,7 @@ type Props = {
   reviews: ReviewRow[];
   coupons: CouponRow[];
   projects: ProjectRow[];
+  bookingsPaused: boolean;
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -63,11 +65,20 @@ const STATUS_LABELS: Record<string, string> = {
   awaiting_security_payment: "Pending Security Deposit",
 };
 
-export function AdminDashboard({ bookings: initialBookings, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects }: Props) {
-  const [activeTab, setActiveTab] = useState<"bookings" | "projects" | "inquiries" | "reviews" | "analytics" | "coupons">("bookings");
+export function AdminDashboard({ bookings: initialBookings, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects, bookingsPaused }: Props) {
+  const [activeTab, setActiveTab] = useState<"bookings" | "projects" | "inquiries" | "reviews" | "analytics" | "coupons" | "settings">("bookings");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [, startTransition] = useTransition();
+  const [isBookingsPaused, setIsBookingsPaused] = useState(bookingsPaused);
+
+  const handleToggleBookingsPaused = () => {
+    const nextVal = !isBookingsPaused;
+    setIsBookingsPaused(nextVal);
+    startTransition(async () => {
+      await toggleBookingsPaused(nextVal);
+    });
+  };
 
   const [couponError, setCouponError] = useState("");
   const [projectError, setProjectError] = useState("");
@@ -171,6 +182,7 @@ export function AdminDashboard({ bookings: initialBookings, inquiries: initialIn
           ["reviews", `Reviews (${initialReviews.length})`],
           ["coupons", `Coupons (${initialCoupons.length})`],
           ["analytics", "Analytics"],
+          ["settings", "Settings"],
         ] as [string, string, string?][]).map(([key, label, badge]) => (
           <button key={key} className={`admin-tab ${activeTab === key ? "active" : ""}`} onClick={() => setActiveTab(key as typeof activeTab)}>
             {label}{badge ? <span style={{ marginLeft: "6px", background: "#EF4444", color: "#fff", borderRadius: "10px", padding: "2px 7px", fontSize: "11px" }}>{badge}</span> : null}
@@ -555,6 +567,30 @@ export function AdminDashboard({ bookings: initialBookings, inquiries: initialIn
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ── tab: Settings ── */}
+      {activeTab === "settings" && (
+        <div className="form-card" style={{ marginTop: 0 }}>
+          <h3 style={{ fontFamily: "var(--display)", fontSize: "1.25rem", fontWeight: 600, marginBottom: "8px" }}>Global Settings</h3>
+          <p style={{ color: "var(--text-soft)", fontSize: "13.5px", marginBottom: "24px" }}>
+            Configure global website behavior such as pausing new booking slots.
+          </p>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "12px" }}>
+            <div>
+              <strong style={{ fontSize: "14.5px", display: "block" }}>Pause Bookings</strong>
+              <span style={{ fontSize: "13px", color: "var(--text-soft)" }}>Stop users from creating new bookings when capacity is full.</span>
+            </div>
+            <button
+              onClick={handleToggleBookingsPaused}
+              className={isBookingsPaused ? "btn-primary btn-primary--accent" : "btn-secondary"}
+              style={{ marginTop: 0, background: isBookingsPaused ? "#EF4444" : "var(--card)", borderColor: isBookingsPaused ? "#EF4444" : "var(--line-2)", color: isBookingsPaused ? "#FFF" : "var(--ink)", width: "120px" }}
+            >
+              {isBookingsPaused ? "Paused" : "Active"}
+            </button>
           </div>
         </div>
       )}

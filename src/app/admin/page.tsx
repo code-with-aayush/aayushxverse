@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { bookings, projects, users, contactDms, reviews, coupons } from "@/db/schema";
+import { bookings, projects, users, contactDms, reviews, coupons, globalSettings } from "@/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -63,6 +63,13 @@ export default async function AdminPage() {
     .from(projects)
     .orderBy(asc(projects.name));
 
+  const [bookingsPausedSetting] = await db
+    .select()
+    .from(globalSettings)
+    .where(eq(globalSettings.key, "stop_bookings"))
+    .limit(1);
+  const bookingsPaused = bookingsPausedSetting?.value === "true";
+
   return (
     <>
       <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image, role: "admin" }} />
@@ -82,6 +89,7 @@ export default async function AdminPage() {
             reviews={reviewsData}
             coupons={couponsData}
             projects={projectsData}
+            bookingsPaused={bookingsPaused}
           />
         </div>
       </main>
