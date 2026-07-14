@@ -292,12 +292,30 @@ export default async function CatalogPage() {
                 </div>
 
                 <div className="about-feed">
-                  <div className="about-feed-item"></div>
-                  <div className="about-feed-item"></div>
-                  <div className="about-feed-item"></div>
-                  <div className="about-feed-item"></div>
-                  <div className="about-feed-item"></div>
-                  <div className="about-feed-item"></div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig1.png" alt="Instagram Post 1" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig2.png" alt="Instagram Post 2" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig3.png" alt="Instagram Post 3" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig4.png" alt="Instagram Post 4" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig5.png" alt="Instagram Post 5" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
+                  <div className="about-feed-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/instagram/ig6.png" alt="Instagram Post 6" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
+                  </div>
                 </div>
               </div>
 
