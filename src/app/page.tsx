@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroTyping } from "@/components/HeroTyping";
 import { HeroVisual } from "@/components/HeroVisual";
+import { DottedSurface } from "@/components/DottedSurface";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
 
@@ -119,6 +120,7 @@ export default async function CatalogPage() {
 
       {/* ── HERO ── */}
       <section className="hero" aria-label="Introduction">
+        <DottedSurface />
         <div className="hero__inner">
           <div className="hero-content animate-fade-in-up">
             <h1>

@@ -4,10 +4,10 @@
 import { useEffect, useState } from "react";
 
 const STRINGS = [
-  "Data Structures & Algorithms",
-  "Technical Interview Prep",
+  "DSA ",
+  "Technical Interview Prep ",
   "Placement Preparation ",
-  "Core CS Subjects"
+  "Core CS Subjects "
 ];
 
 const TYPE_SPEED_MS = 60;
