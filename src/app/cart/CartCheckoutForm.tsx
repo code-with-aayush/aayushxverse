@@ -192,7 +192,7 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
     finalTotal = discountedAfterSecurity - couponDiscountAmount;
   }
 
-  const dueNow = bookingType === "security" ? 499 : 99;
+  const dueNow = bookingType === "security" ? 299 : 99;
   const remainingDueLater = Math.max(0, finalTotal - dueNow);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -481,10 +481,10 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
                 />
                 <div>
                   <span style={{ fontWeight: 600, display: "block", fontSize: "14px", color: "var(--accent)" }}>
-                    Discount Security Booking (Pay ₹499 Now) — Save 15%
+                    Discount Security Booking (Pay ₹299 Now) — Save 15%
                   </span>
                   <span style={{ fontSize: "12.5px", color: "var(--text-soft)" }}>
-                    Pay a ₹499 upfront security deposit today to unlock a 15% discount on the total price.
+                    Pay a ₹299 upfront security deposit today to unlock a 15% discount on the total price.
                   </span>
                 </div>
               </label>

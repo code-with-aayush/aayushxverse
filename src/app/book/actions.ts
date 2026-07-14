@@ -134,7 +134,7 @@ export async function createBooking(formData: FormData) {
 
   // 6. Create booking row
   const isSecurity = data.bookingType === "security";
-  const securityAmount = isSecurity ? 49900 : 9900;
+  const securityAmount = isSecurity ? 29900 : 9900;
 
   const [created] = await db
     .insert(bookings)

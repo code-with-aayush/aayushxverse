@@ -92,9 +92,9 @@ export default async function DashboardPage() {
 
                     {booking.status === "awaiting_security_payment" && (
                       <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
-                        <strong>Security deposit pending.</strong> Pay ₹199 to activate this booking and unlock your 15% discount.
+                        <strong>Security deposit pending.</strong> Pay ₹{booking.securityAmount ? Math.round(booking.securityAmount / 100) : 99} to activate this booking{booking.bookingType === "security" ? " and unlock your 15% discount" : ""}.
                         <div style={{ marginTop: "10px" }}>
-                          <Link href={`/book/${project.slug}/pay-security?bookingId=${booking.id}`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹199 now</Link>
+                          <Link href={`/book/${project.slug}/pay-security?bookingId=${booking.id}`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹{booking.securityAmount ? Math.round(booking.securityAmount / 100) : 99} now</Link>
                         </div>
                       </div>
                     )}
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
                         <strong>Your demo is ready.</strong> Open the link to review it, then come back here to pay.
                         <div style={{ marginTop: "10px" }}>
                           <a href={booking.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ marginTop: 0, marginRight: "8px" }}>View demo →</a>
-                          <Link href={`/book/${project.slug}/pay`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹{rupees?.toLocaleString("en-IN")}</Link>
+                          <Link href={`/book/${project.slug}/pay`} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Pay ₹{Math.round(Math.max(0, (booking.totalAmount || 0) - (booking.securityAmount || 0)) / 100).toLocaleString("en-IN")}</Link>
                         </div>
                       </div>
                     )}

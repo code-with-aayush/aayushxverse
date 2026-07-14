@@ -61,13 +61,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Booking has no total amount" }, { status: 400 });
   }
 
+  const finalAmountPaise = Math.max(0, row.booking.totalAmount - (row.booking.securityAmount || 0));
+
   let orderId = row.booking.razorpayOrderId;
-  let amount = row.booking.totalAmount;
+  let amount = finalAmountPaise;
   let currency = "INR";
 
   if (!orderId) {
     const order = await createRazorpayOrder({
-      amountPaise: row.booking.totalAmount,
+      amountPaise: finalAmountPaise,
       receipt: row.booking.id,
       notes: { bookingId: row.booking.id, projectSlug: row.project.slug },
     });

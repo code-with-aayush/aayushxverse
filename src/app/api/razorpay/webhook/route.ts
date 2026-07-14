@@ -81,8 +81,10 @@ export async function POST(req: Request) {
   }
 
   const isSecurity = row.booking.securityRazorpayOrderId === payment.order_id;
-  const expectedAmount = isSecurity ? row.booking.securityAmount : row.booking.totalAmount;
-
+  const expectedAmount = isSecurity 
+    ? row.booking.securityAmount 
+    : Math.max(0, (row.booking.totalAmount || 0) - (row.booking.securityAmount || 0));
+  
   if (payment.amount !== expectedAmount) {
     return NextResponse.json({ error: "Payment amount mismatch" }, { status: 400 });
   }

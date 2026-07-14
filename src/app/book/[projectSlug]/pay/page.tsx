@@ -58,7 +58,8 @@ export default async function PayPage({ params }: { params: Promise<{ projectSlu
     );
   }
 
-  const rupees = row.booking.totalAmount ? Math.round(row.booking.totalAmount / 100) : 0;
+  const finalAmountPaise = Math.max(0, (row.booking.totalAmount || 0) - (row.booking.securityAmount || 0));
+  const rupees = Math.round(finalAmountPaise / 100);
   const ready = row.booking.status === "demo_ready" || row.booking.status === "awaiting_payment";
   const configured = isRazorpayConfigured();
 
@@ -86,7 +87,7 @@ export default async function PayPage({ params }: { params: Promise<{ projectSlu
               Payment is not configured on this site. Please contact the admin.
             </div>
           ) : (
-            <PayButton bookingId={row.booking.id} amountPaise={row.booking.totalAmount!} rupees={rupees} razorpayKeyId={env.NEXT_PUBLIC_RAZORPAY_KEY_ID} />
+            <PayButton bookingId={row.booking.id} amountPaise={finalAmountPaise} rupees={rupees} razorpayKeyId={env.NEXT_PUBLIC_RAZORPAY_KEY_ID} />
           )}
         </div>
       </main>

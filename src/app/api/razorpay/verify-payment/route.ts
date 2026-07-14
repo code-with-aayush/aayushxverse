@@ -89,7 +89,8 @@ export async function POST(req: Request) {
   }
 
   const rzpOrder = await fetchRazorpayOrder(body.razorpayOrderId);
-  if (rzpOrder && rzpOrder.amount !== row.booking.totalAmount) {
+  const finalAmountPaise = Math.max(0, (row.booking.totalAmount || 0) - (row.booking.securityAmount || 0));
+  if (rzpOrder && rzpOrder.amount !== finalAmountPaise) {
     return NextResponse.json({ error: "Payment amount mismatch" }, { status: 400 });
   }
 

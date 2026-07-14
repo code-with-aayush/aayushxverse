@@ -188,8 +188,8 @@ export async function createBatchBookings(formData: FormData) {
       allocatedSum += allocatedAmount;
     }
 
-    // Upfront charge: ₹499 for security, ₹99 for standard (only set on the first project for order sync)
-    const itemSecurityAmount = i === 0 ? (isSecurity ? 49900 : 9900) : 0;
+    // Upfront charge: ₹299 for security, ₹99 for standard (only set on the first project for order sync)
+    const itemSecurityAmount = i === 0 ? (isSecurity ? 29900 : 9900) : 0;
 
     const [created] = await db
       .insert(bookings)
@@ -220,7 +220,7 @@ export async function createBatchBookings(formData: FormData) {
   await db.delete(cartItems).where(eq(cartItems.userId, userId));
 
   // Create a single Razorpay order for the upfront batch deposit
-  const batchSecurityAmount = isSecurity ? 49900 : 9900;
+  const batchSecurityAmount = isSecurity ? 29900 : 9900;
   const firstBooking = createdBookings[0];
   const rzpOrder = await createRazorpayOrder({
     amountPaise: batchSecurityAmount,

@@ -98,6 +98,7 @@ export default async function PaySecurityPage({ params, searchParams }: Props) {
                 bookingId={booking.id}
                 securityOrderId={booking.securityRazorpayOrderId!}
                 razorpayKeyId={env.NEXT_PUBLIC_RAZORPAY_KEY_ID}
+                amountPaise={booking.securityAmount!}
               />
             </div>
           )}

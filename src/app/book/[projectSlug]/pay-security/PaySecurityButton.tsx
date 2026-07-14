@@ -6,9 +6,10 @@ type Props = {
   bookingId: string;
   securityOrderId: string;
   razorpayKeyId: string;
+  amountPaise: number;
 };
 
-export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId }: Props) {
+export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId, amountPaise }: Props) {
   const [loading, setLoading] = useState(false);
 
   async function handlePay() {
@@ -22,10 +23,10 @@ export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId }:
     const checkout = new R({
       key: razorpayKeyId,
       order_id: securityOrderId,
-      amount: 19900,
+      amount: amountPaise,
       currency: "INR",
       name: "DevProjects",
-      description: "Non-refundable Security Deposit (₹199)",
+      description: `Non-refundable Security Deposit (₹${Math.round(amountPaise / 100)})`,
       handler: async (response: {
         razorpay_payment_id: string;
         razorpay_order_id: string;
@@ -60,7 +61,7 @@ export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId }:
 
   return (
     <button onClick={handlePay} disabled={loading} className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>
-      {loading ? "Opening checkout..." : "Pay ₹199 Security Deposit →"}
+      {loading ? "Opening checkout..." : `Pay ₹${Math.round(amountPaise / 100)} Security Deposit →`}
     </button>
   );
 }

@@ -117,13 +117,16 @@ function renderInvoiceHtml(args: {
   const totalAmount = booking.totalAmount ? (booking.totalAmount / 100) : (subtotal - securityDiscount - couponDiscount);
   
   let amountPaid = 0;
+  const upfrontRupees = (booking.securityAmount || 0) / 100;
   if (isReceipt || booking.status === "paid" || booking.status === "delivered") {
     amountPaid = totalAmount;
-  } else if (booking.bookingType === "security" && booking.securityPaid) {
-    amountPaid = 199;
+  } else if (booking.securityPaid) {
+    amountPaid = upfrontRupees;
   }
   
-  const remainingDue = Math.max(0, totalAmount - amountPaid);
+  const remainingDue = (isReceipt || booking.status === "paid" || booking.status === "delivered")
+    ? 0
+    : (totalAmount - (booking.securityPaid ? upfrontRupees : 0));
   
   const formattedDate = new Date(booking.createdAt).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -307,8 +310,8 @@ export async function sendBookingConfirmationToBuyerEmail(bookingId: string): Pr
       <h2>Booking Request Received</h2>
       <p>Hi ${escape(row.booking.buyerName ?? row.user.name ?? "there")},</p>
       <p>We've received your booking request for <strong>${escape(row.project.name)}</strong>.</p>
-      ${isSecurity 
-        ? `<p>Your slot is secured (security deposit of <strong>₹199</strong> paid)! I'll review the details and confirm shortly.</p>` 
+      ${row.booking.securityPaid 
+        ? `<p>Your slot is secured (upfront booking payment of <strong>₹${Math.round(row.booking.securityAmount / 100)}</strong> paid)! I'll review the details and confirm shortly.</p>` 
         : `<p>This is a standard booking request. I'll review availability and confirm your slot within 24 hours.</p>`
       }
       <p>You can track the status of your build anytime in your <a href="https://devprojects.in/dashboard">dashboard</a>.</p>

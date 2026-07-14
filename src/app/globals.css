@@ -70,6 +70,15 @@ html.dark {
   --accent-bg:  #172554;
   --accent-ink: #E0F2FE;
 
+  --ok:         #34D399;
+  --ok-bg:      rgba(16, 185, 129, 0.12);
+  --warn:       #FBBF24;
+  --warn-bg:    rgba(245, 158, 11, 0.12);
+  --bad:        #F87171;
+  --bad-bg:     rgba(239, 68, 68, 0.12);
+  --info:       #60A5FA;
+  --info-bg:    rgba(59, 130, 246, 0.12);
+
   --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.6);
   --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.5);
@@ -1043,7 +1052,7 @@ main { display: block; }
 }
 .catalog-filter-btn--active {
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
   border-color: var(--ink);
   box-shadow: 0 4px 12px rgba(10, 10, 11, 0.15);
 }
@@ -1575,7 +1584,7 @@ tr:hover td { background: var(--card-soft); }
    Project detail page
    ──────────────────────────────────────────────────────────── */
 .project-detail__hero {
-  background: var(--ink);
+  background: #0A0A0B;
   color: #fff;
   padding: 56px 24px 48px;
   position: relative;
@@ -1637,7 +1646,7 @@ tr:hover td { background: var(--card-soft); }
   align-items: center;
   gap: 8px;
   background: #fff;
-  color: var(--ink);
+  color: #0A0A0B;
   padding: 12px 22px;
   border-radius: 9px;
   font-size: 14.5px;
@@ -2179,7 +2188,9 @@ tr:hover td { background: var(--card-soft); }
   display: flex;
 }
 .site-header__actions--desktop {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 .site-header__mobile-controls {
   display: none;
@@ -2577,4 +2588,19 @@ html.dark .custom-plan .plan-cta:hover {
 html.dark .site-header__mobile-menu {
   background: rgba(9, 9, 11, 0.98);
 }
+html.dark .wug-card {
+  background: rgba(24, 24, 27, 0.7);
+}
+html.dark .alert-success { border-color: rgba(16, 185, 129, 0.2); }
+html.dark .alert-warning { border-color: rgba(245, 158, 11, 0.2); }
+html.dark .alert-error   { border-color: rgba(239, 68, 68, 0.2); }
+html.dark .alert-info    { border-color: rgba(59, 130, 246, 0.2); }
+
+html.dark .status-demo_ready  { border-color: rgba(16, 185, 129, 0.2); }
+html.dark .status-awaiting_payment { background: rgba(217, 70, 239, 0.12); color: #F472B6; border-color: rgba(217, 70, 239, 0.2); }
+html.dark .status-paid        { border-color: rgba(16, 185, 129, 0.2); }
+html.dark .status-delivered   { border-color: rgba(59, 130, 246, 0.2); }
+html.dark .status-cancelled   { border-color: rgba(239, 68, 68, 0.2); }
+html.dark .status-accepted    { border-color: rgba(16, 185, 129, 0.2); }
+html.dark .status-declined    { border-color: rgba(239, 68, 68, 0.2); }
 

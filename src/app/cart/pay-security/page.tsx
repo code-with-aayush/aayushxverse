@@ -59,7 +59,8 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
 
   const configured = isRazorpayConfigured();
   const isSecurity = rows.some((r) => r.booking.bookingType === "security");
-  const batchSecurityAmount = rows.reduce((acc, r) => acc + r.booking.securityAmount, 0) / 100;
+  const batchSecurityAmountPaise = rows.reduce((acc, r) => acc + r.booking.securityAmount, 0);
+  const batchSecurityAmount = batchSecurityAmountPaise / 100;
   const upiId = rows[0]?.booking.upiId || "";
 
   return (
@@ -111,6 +112,7 @@ export default async function BatchPaySecurityPage({ searchParams }: Props) {
               <PaySecurityButton
                 securityOrderId={orderId}
                 razorpayKeyId={env.NEXT_PUBLIC_RAZORPAY_KEY_ID}
+                amountPaise={batchSecurityAmountPaise}
               />
             </div>
           )}
