@@ -123,6 +123,7 @@ export default async function CatalogPage() {
         <DottedSurface />
         <div className="hero__inner">
           <div className="hero-content animate-fade-in-up">
+            <span className="hero-badge eyebrow">🚀 1:1 Viva Ready Projects</span>
             <h1>
               Build Your Resume.<br />
               We&apos;ll Handle<br />

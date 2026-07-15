@@ -15,7 +15,15 @@ const CATEGORY_LABELS: Record<Project["category"], { label: string }> = {
   legal: { label: "Legal" },
 };
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  isDetailsOpen,
+  onToggleDetails,
+}: {
+  project: Project;
+  isDetailsOpen: boolean;
+  onToggleDetails: () => void;
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { label } = CATEGORY_LABELS[project.category];
 
@@ -53,6 +61,62 @@ export function ProjectCard({ project }: { project: Project }) {
 
           <div className="project-problem">
             <strong>Problem:</strong> {project.problem}
+          </div>
+        </div>
+
+        <button
+          className="project-card__details-toggle"
+          aria-expanded={isDetailsOpen}
+          onClick={onToggleDetails}
+        >
+          <span>Project details</span>
+          <svg
+            className={`project-card__details-chevron ${isDetailsOpen ? "project-card__details-chevron--open" : ""}`}
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        <div className={`project-card__details-content ${isDetailsOpen ? "project-card__details-content--open" : ""}`}>
+          <div className="project-card__details-inner">
+            {project.features && project.features.length > 0 && (
+              <div>
+                <h5>Key Features</h5>
+                <div className="features-list">
+                  {project.features.map((feat, idx) => (
+                    <div key={idx} className="feature-item">{feat}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.tech && project.tech.length > 0 && (
+              <div>
+                <h5>Tech Stack</h5>
+                <div className="tech-row">
+                  {project.tech.map((t, idx) => (
+                    <span key={idx} className="tech-tag">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.interviewNote && (
+              <div>
+                <h5>Viva / Interview Focus</h5>
+                <div className="interview-note">
+                  <strong>Expect:</strong> {project.interviewNote}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

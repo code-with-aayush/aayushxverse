@@ -21,6 +21,8 @@ type CategoryId = typeof CATEGORIES[number]["id"];
 export function ProjectCatalog({ projects }: { projects: Project[] }) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
 
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
+
   const filteredProjects = (() => {
     if (activeCategory === "all") return projects;
     if (activeCategory === "mini") return projects.filter((p) => p.projectType === "mini");
@@ -56,7 +58,12 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
 
       <div className="projects-grid">
         {filteredProjects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectCard
+            key={project.id}
+            project={project}
+            isDetailsOpen={expandedProjectId === project.id}
+            onToggleDetails={() => setExpandedProjectId(expandedProjectId === project.id ? null : project.id)}
+          />
         ))}
 
         <CustomRequestCard />
