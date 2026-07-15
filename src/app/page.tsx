@@ -139,17 +139,39 @@ export default async function CatalogPage() {
 
       {/* ── HERO ── */}
       <section className="hero" aria-label="Introduction">
-        <DottedSurface />
-        <div className="hero__inner">
+        {/* Decorative right-side glow */}
+        <div style={{
+          position: "absolute",
+          bottom: "25%",
+          right: "25%",
+          width: 400,
+          height: 400,
+          borderRadius: "50%",
+          background: "rgba(96, 94, 94, 0.03)",
+          filter: "blur(100px)",
+          pointerEvents: "none",
+          zIndex: 0,
+        }} />
+        <div className="hero__inner" style={{ position: "relative", zIndex: 1 }}>
           <div className="hero-content animate-fade-in-up">
-            <span className="hero-badge eyebrow">
-              <span className="hero-badge__dot" aria-hidden="true" />
+            <span className="hero-badge eyebrow" style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "6px 14px",
+              borderRadius: 9999,
+              background: "rgba(147, 138, 135, 0.1)",
+              border: "1px solid rgba(147, 138, 135, 0.15)",
+              color: "var(--storm)",
+              marginBottom: 20,
+            }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--storm)", animation: "pulse 2s ease-in-out infinite", display: "block" }} aria-hidden="true" />
               1:1 Viva Ready Projects
             </span>
             <h1>
               Build Your Resume.<br />
-              <span className="text-gradient">We&apos;ll Handle</span><br />
-              <span className="text-gradient">the Projects.</span>
+              We&apos;ll Handle<br />
+              the Projects.
             </h1>
             <p className="desc">
               Modern full-stack projects with deployment, documentation and setup support—so you can spend your time preparing for placements.
@@ -161,8 +183,23 @@ export default async function CatalogPage() {
             </div>
 
             <div className="actions" style={{ display: "flex", gap: "12px", marginTop: "24px" }}>
-              <Button variant="primary" size="lg" href="#projects">Browse Projects</Button>
-              <Button variant="secondary" size="lg" href="#custom-build">Custom Build</Button>
+              <a href="#projects" className="btn primary" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 28px", height: 52, borderRadius: 14, fontWeight: 600, fontSize: 15, textDecoration: "none", background: "linear-gradient(135deg, #938A87, #605E5E)", color: "#0A0A0A" }}>Browse Projects</a>
+              <a href="#custom-build" className="btn secondary" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 28px", height: 52, borderRadius: 14, fontWeight: 500, fontSize: 15, textDecoration: "none", background: "transparent", border: "1px solid var(--dgrey)", color: "var(--rhine)" }}>Custom Build</a>
+            </div>
+
+            {/* Social proof */}
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 32 }}>
+              <div style={{ display: "flex", marginLeft: -4 }}>
+                {["face1","face2","face3","face4"].map((seed) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={seed} src={`https://picsum.photos/seed/${seed}/80/80.jpg`} alt="" style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid var(--angst)", objectFit: "cover", marginLeft: -8 }} />
+                ))}
+                <div style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid var(--angst)", background: "var(--theend)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: "var(--storm)", marginLeft: -8 }}>+50</div>
+              </div>
+              <div>
+                <p style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>50+ students</p>
+                <p style={{ color: "var(--rhine)", fontSize: 12 }}>built their resumes with us</p>
+              </div>
             </div>
           </div>
           <div className="hero-visual-wrap animate-scale-in delay-200">
@@ -177,8 +214,8 @@ export default async function CatalogPage() {
           <div className="container">
             <div className="section-head scroll-reveal">
               <p className="section-label">Project catalog</p>
-              <h2 id="catalog-title" className="section-title">Projects. Pick yours.</h2>
-              <p className="section-desc">Each project solves a real-world problem with clean, production-level code. Build-ready, vetted, and fully defendable.</p>
+              <h2 id="catalog-title" className="section-title">Projects. <span className="text-gradient">Pick yours.</span></h2>
+              <p className="section-desc">Each project solves a real-world problem with clean, production-level code. Build-ready, vetted, and fully defensible.</p>
             </div>
 
             <ProjectCatalog projects={activeProjects} />
@@ -190,22 +227,22 @@ export default async function CatalogPage() {
         <section id="pricing" className="section" aria-labelledby="pricing-title">
           <div className="container">
             <div className="section-head section-head--center" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "48px" }}>
-              <h2 id="pricing-title" className="section-title" style={{ fontSize: "clamp(2rem, 5vw, 2.75rem)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: "8px" }}>Simple Pricing</h2>
-              <p className="section-desc" style={{ color: "var(--text-soft)" }}>Choose the best plan for your needs</p>
-              
-              {/* Premium toggle decorative element */}
-              <div style={{ display: "inline-flex", background: "#19191A", border: "1px solid #363636", borderRadius: "999px", padding: "4px", marginTop: "24px", gap: "4px" }}>
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "#FAFAF7", background: "#2A2A2A", padding: "6px 16px", borderRadius: "999px", cursor: "default" }}>One-off</span>
-                <span style={{ fontSize: "12px", fontWeight: 500, color: "#938A87", padding: "6px 16px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "6px", cursor: "default" }}>
-                  Bulk License <span style={{ fontSize: "9px", background: "rgba(250, 250, 247, 0.1)", color: "#FAFAF7", padding: "1px 6px", borderRadius: "10px", fontWeight: 600 }}>Save 35%</span>
+              <p className="section-label">Pricing</p>
+              <h2 id="pricing-title" className="section-title" style={{ textAlign: "center" }}>Simple <span className="text-gradient">Pricing</span></h2>
+              <p className="section-desc" style={{ textAlign: "center" }}>No hidden fees. Pick a plan, get your project, and start building.</p>
+              {/* Toggle decorative */}
+              <div style={{ display: "inline-flex", background: "var(--thamar)", border: "1px solid var(--dgrey)", borderRadius: "999px", padding: "4px", marginTop: "24px", gap: "4px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "#E8E4E2", background: "var(--theend)", padding: "6px 16px", borderRadius: "999px", cursor: "default" }}>One-off</span>
+                <span style={{ fontSize: "12px", fontWeight: 500, color: "var(--storm)", padding: "6px 16px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "6px", cursor: "default" }}>
+                  Bulk License <span style={{ fontSize: "9px", background: "rgba(232, 228, 226, 0.1)", color: "#E8E4E2", padding: "1px 6px", borderRadius: "10px", fontWeight: 600 }}>Save 35%</span>
                 </span>
               </div>
             </div>
 
             <div className="plans-grid scroll-reveal">
-              <div className="plan-card">
+              <div className="plan-card" style={{ display: "flex", flexDirection: "column" }}>
                 <div>
-                  <div className="plan-name">Code only</div>
+                  <div className="plan-name">Code Only</div>
                   <div className="plan-tagline">For self-starters</div>
                 </div>
                 <div className="plan-price">
@@ -214,8 +251,8 @@ export default async function CatalogPage() {
                   <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> README with setup instructions</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> README with setup instructions</li>
                 </ul>
                 <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
@@ -224,7 +261,7 @@ export default async function CatalogPage() {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: "8px" }}>
                     <div className="plan-name">Complete</div>
-                    <span style={{ fontSize: "10px", fontWeight: 700, color: "#FAFAF7", background: "#2A2A2A", padding: "4px 10px", borderRadius: "999px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>🔥 Most Popular</span>
+                    <span style={{ fontSize: "10px", fontWeight: 700, color: "#E8E4E2", background: "rgba(147,138,135,0.15)", padding: "4px 10px", borderRadius: "999px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>🔥 Most Popular</span>
                   </div>
                   <div className="plan-tagline" style={{ marginTop: "4px" }}>Code + setup + deploy</div>
                 </div>
@@ -234,11 +271,11 @@ export default async function CatalogPage() {
                   <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
                 </ul>
                 <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
@@ -254,12 +291,12 @@ export default async function CatalogPage() {
                   <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
-                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Google Meet walkthrough Q&A</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--rhine)", lineHeight: 1.5 }}><PlanCheck /> Google Meet walkthrough Q&A</li>
                 </ul>
                 <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
@@ -295,7 +332,7 @@ export default async function CatalogPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/aayush.png"
-                    alt="Aayush — Tech Creator & Developer"
+                    alt="Aayush — Tech Creator &amp; Developer"
                     className="about-avatar-img"
                   />
                 </div>
@@ -350,11 +387,11 @@ export default async function CatalogPage() {
               </div>
 
               <div className="about-right">
-                <small>MEET THE BUILDER</small>
+                <small style={{ color: "var(--storm)", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase" }}>MEET THE BUILDER</small>
 
-                <h2 id="about-title">Building <span className="text-gradient">portfolio-worthy</span><br />projects students are proud to showcase.</h2>
+                <h2 id="about-title" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.5rem)", fontWeight: 700, letterSpacing: "-0.025em", lineHeight: 1.15, margin: "12px 0 20px", color: "#fff" }}>Building <span className="text-gradient">portfolio-worthy</span><br />projects students are proud to showcase.</h2>
 
-                <p style={{ marginBottom: "24px" }}>
+                <p style={{ marginBottom: "24px", color: "var(--rhine)", lineHeight: 1.65 }}>
                   I help B.Tech students build modern full-stack applications using technologies like Next.js, TypeScript, PostgreSQL, and AI. Every project comes with clean code, deployment guidance, documentation, GitHub setup, and viva support so you&apos;re ready to present it with confidence.
                 </p>
 
@@ -424,15 +461,13 @@ export default async function CatalogPage() {
         </section>
 
 
-
-
         {/* ── REVIEWS / FEEDBACK ── */}
         {approvedReviews.length > 0 && (
           <section id="reviews" className="section section--soft" aria-labelledby="reviews-title">
             <div className="container">
               <div className="section-head section-head--center">
                 <p className="section-label">Testimonials</p>
-                <h2 id="reviews-title" className="section-title">What students say</h2>
+                <h2 id="reviews-title" className="section-title">What students <span className="text-gradient">are saying</span></h2>
                 <p className="section-desc">Real reviews from B.Tech students who defended these projects in their final-year viva.</p>
               </div>
               <div className="reviews-grid">
@@ -460,7 +495,7 @@ export default async function CatalogPage() {
           <div className="container" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div className="section-head section-head--center" style={{ textAlign: "center", margin: "0 auto 32px", display: "flex", flexDirection: "column", alignItems: "center" }}>
               <p className="section-label">Feedback</p>
-              <h2 id="feedback-title" className="section-title">Share Your Experience</h2>
+              <h2 id="feedback-title" className="section-title">Share Your <span className="text-gradient">Experience</span></h2>
             </div>
             <FeedbackForm />
           </div>
@@ -471,7 +506,7 @@ export default async function CatalogPage() {
           <div className="container container--narrow">
             <div className="section-head section-head--center">
               <p className="section-label">Custom Build</p>
-              <h2 id="custom-build-title" className="section-title">Request a custom build</h2>
+              <h2 id="custom-build-title" className="section-title">Request a <span className="text-gradient">custom build</span></h2>
               <p className="section-desc">Tell me what you need. I&apos;ll reply within a few hours with a tailored quote and timeline.</p>
             </div>
             <CustomBuildForm />

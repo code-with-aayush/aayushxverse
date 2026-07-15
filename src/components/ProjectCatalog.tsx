@@ -5,12 +5,10 @@ import Link from "next/link";
 import type { Project } from "@/db/schema";
 import { ProjectCard } from "./ProjectCard";
 
-import { Button } from "./ui/Button";
-
 const CATEGORIES = [
   { id: "all", label: "All" },
   { id: "mini", label: "Mini Projects" },
-  { id: "major", label: "Major Projects" },
+  { id: "major", label: "Full Stack" },
   { id: "agri", label: "Agriculture" },
   { id: "health", label: "Health" },
   { id: "finance", label: "Finance" },
@@ -32,12 +30,11 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
 
   return (
     <div style={{ width: "100%" }}>
+      {/* Filter pills — Storm/Rhine underline style */}
       <div className="catalog-filters" role="tablist" aria-label="Project categories">
         {CATEGORIES.map((cat) => (
-          <Button
+          <button
             key={cat.id}
-            variant={activeCategory === cat.id ? "primary" : "secondary"}
-            size="sm"
             role="tab"
             aria-selected={activeCategory === cat.id}
             className={`catalog-filter-btn ${activeCategory === cat.id ? "catalog-filter-btn--active" : ""}`}
@@ -54,10 +51,11 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
                 {projects.filter((p) => p.projectType === "major").length}
               </span>
             )}
-          </Button>
+          </button>
         ))}
       </div>
 
+      {/* Projects Grid */}
       <div className="projects-grid">
         {filteredProjects.map((project) => (
           <ProjectCard
@@ -68,6 +66,21 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
 
         <CustomRequestCard />
       </div>
+
+      {/* Empty state */}
+      {filteredProjects.length === 0 && (
+        <div style={{ textAlign: "center", padding: "80px 0" }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: 16,
+            background: "var(--theend)", border: "1px solid rgba(54,54,54,0.3)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            margin: "0 auto 16px",
+            fontSize: 28,
+          }}>🔍</div>
+          <h3 style={{ color: "#fff", fontSize: "1.1rem", fontWeight: 600, marginBottom: 8 }}>No projects found</h3>
+          <p style={{ color: "var(--rhine)", fontSize: 14 }}>Try adjusting your filters.</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -93,7 +106,7 @@ function CustomRequestCard() {
         </div>
       </div>
       <div className="project-card__actions">
-        <Link href="/#custom-build" className="btn-primary" style={{ flex: 1, marginLeft: 0 }}>
+        <Link href="/#custom-build" className="btn-primary" style={{ flex: 1, marginLeft: 0, textAlign: "center" }}>
           Request custom project →
         </Link>
       </div>
