@@ -148,8 +148,8 @@ export default async function CatalogPage() {
             </span>
             <h1>
               Build Your Resume.<br />
-              We&apos;ll Handle<br />
-              the Projects.
+              <span className="text-gradient">We&apos;ll Handle</span><br />
+              <span className="text-gradient">the Projects.</span>
             </h1>
             <p className="desc">
               Modern full-stack projects with deployment, documentation and setup support—so you can spend your time preparing for placements.
@@ -352,7 +352,7 @@ export default async function CatalogPage() {
               <div className="about-right">
                 <small>MEET THE BUILDER</small>
 
-                <h2 id="about-title">Building <span className="about-hl">portfolio-worthy</span><br />projects students are proud to showcase.</h2>
+                <h2 id="about-title">Building <span className="text-gradient">portfolio-worthy</span><br />projects students are proud to showcase.</h2>
 
                 <p style={{ marginBottom: "24px" }}>
                   I help B.Tech students build modern full-stack applications using technologies like Next.js, TypeScript, PostgreSQL, and AI. Every project comes with clean code, deployment guidance, documentation, GitHub setup, and viva support so you&apos;re ready to present it with confidence.
