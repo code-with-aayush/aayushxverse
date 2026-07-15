@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { submitCustomRequest, type CustomRequestResult } from "./actions";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 const initial: CustomRequestResult = { ok: false, error: "" } as CustomRequestResult;
 
@@ -10,13 +12,15 @@ export function CustomBuildForm() {
     async (_prev, fd) => submitCustomRequest(fd),
     initial
   );
+  const [ideaLength, setIdeaLength] = useState(0);
+  const [reqLength, setReqLength] = useState(0);
 
   if (state.ok) {
     return (
-      <div className="form-card" style={{ marginTop: 0, textAlign: "center" }}>
-        <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#ECFDF5", color: "#047857", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: "12px" }}>✓</div>
-        <h2 style={{ fontFamily: "var(--display)", fontSize: "1.2rem", fontWeight: 600, marginBottom: "8px" }}>Custom Request Submitted</h2>
-        <p style={{ color: "var(--text-soft)", fontSize: "14.5px" }}>
+      <div className="form-card form-card--light form-card--success">
+        <div className="form-card__check" aria-hidden="true">✓</div>
+        <h2 className="form-card__success-title">Custom request submitted</h2>
+        <p className="form-card__success-desc">
           I will review your project requirements and reach out with a custom quote within a few hours.
         </p>
       </div>
@@ -27,8 +31,8 @@ export function CustomBuildForm() {
   const errorMsg = state.ok ? "" : state.error;
 
   return (
-    <form action={formAction} className="form-card" style={{ marginTop: 0, display: "flex", flexDirection: "column", gap: "20px" }}>
-      {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
+    <form action={formAction} className="form-card form-card--light" noValidate>
+      {errorMsg && <div className="form-card__alert">{errorMsg}</div>}
 
       {/* Honeypot field for bot protection */}
       <div style={{ display: "none" }} aria-hidden="true">
@@ -36,66 +40,108 @@ export function CustomBuildForm() {
         <input id="confirm_email" name="confirm_email" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-        <div>
-          <label className="input-label" htmlFor="cb-name">Your Name</label>
-          <input id="cb-name" name="name" className="input-field" type="text" required maxLength={100} placeholder="e.g. Rahul Kumar" />
-          {fe.name && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.name}</div>}
+      <fieldset className="form-group">
+        <legend className="form-group__legend">About you</legend>
+        <div className="form-group__grid">
+          <div className="form-field">
+            <label className="form-label" htmlFor="cb-name">Your Name</label>
+            <input id="cb-name" name="name" className="form-input" type="text" required maxLength={100} placeholder="e.g. Rahul Kumar" />
+            {fe.name && <p className="form-error">{fe.name}</p>}
+          </div>
+
+          <div className="form-field">
+            <label className="form-label" htmlFor="cb-email">Your Email ID</label>
+            <input id="cb-email" name="email" className="form-input" type="email" required maxLength={254} placeholder="e.g. rahul@example.com" />
+            {fe.email && <p className="form-error">{fe.email}</p>}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="form-group">
+        <legend className="form-group__legend">Your project</legend>
+
+        <div className="form-field">
+          <label className="form-label" htmlFor="cb-project">Project name</label>
+          <input id="cb-project" name="project" className="form-input" type="text" required maxLength={100} placeholder="e.g. Mandi Price Tracker / Patient Registry" />
+          <p className="form-help">A short title I can use to refer to your project.</p>
+          {fe.project && <p className="form-error">{fe.project}</p>}
         </div>
 
-        <div>
-          <label className="input-label" htmlFor="cb-email">Your Email ID</label>
-          <input id="cb-email" name="email" className="input-field" type="email" required maxLength={254} placeholder="e.g. rahul@example.com" />
-          {fe.email && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.email}</div>}
+        <div className="form-group__grid">
+          <div className="form-field">
+            <label className="form-label" htmlFor="cb-domain">Project domain</label>
+            <input id="cb-domain" name="domain" className="form-input" type="text" required maxLength={100} placeholder="e.g. Web App / ML / Mobile App" />
+            {fe.domain && <p className="form-error">{fe.domain}</p>}
+          </div>
+
+          <div className="form-field">
+            <label className="form-label" htmlFor="cb-builtBefore">Your experience</label>
+            <div className="form-select-wrap">
+              <select id="cb-builtBefore" name="builtBefore" className="form-input form-select" required defaultValue="">
+                <option value="" disabled>Select your level</option>
+                <option value="No, this is my first project">No, this is my first project</option>
+                <option value="Yes, I have basic experience">Yes, I have basic experience</option>
+                <option value="Yes, I am experienced">Yes, I am experienced</option>
+              </select>
+              <ChevronDown className="form-select__chevron" size={18} strokeWidth={1.8} aria-hidden="true" />
+            </div>
+            {fe.builtBefore && <p className="form-error">{fe.builtBefore}</p>}
+          </div>
         </div>
-      </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-        <div>
-          <label className="input-label" htmlFor="cb-domain">Project Domain</label>
-          <input id="cb-domain" name="domain" className="input-field" type="text" required maxLength={100} placeholder="e.g. Web App / ML / Mobile App" />
-          {fe.domain && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.domain}</div>}
+        <div className="form-field">
+          <label className="form-label" htmlFor="cb-projectIdea">What is the project idea / core features?</label>
+          <textarea
+            id="cb-projectIdea"
+            name="projectIdea"
+            className="form-input form-textarea"
+            rows={4}
+            required
+            maxLength={2000}
+            placeholder="Explain what the project should do, what roles are there (e.g. admin, buyer, seller), any key screens, and the data you want to track."
+            onChange={(e) => setIdeaLength(e.currentTarget.value.length)}
+            style={{ resize: "vertical" }}
+          />
+          <div className="form-meta">
+            <p className="form-help">Tip: 2-3 sentences on the core idea is enough — we will refine the rest together.</p>
+            <span className="form-counter">{ideaLength}/2000</span>
+          </div>
+          {fe.projectIdea && <p className="form-error">{fe.projectIdea}</p>}
         </div>
 
-        <div>
-          <label className="input-label" htmlFor="cb-builtBefore">Have you built any project earlier?</label>
-          <select id="cb-builtBefore" name="builtBefore" className="input-field" required style={{ background: "var(--card)", color: "var(--text)" }}>
-            <option value="">Select option</option>
-            <option value="No, this is my first project">No, this is my first project</option>
-            <option value="Yes, I have basic experience">Yes, I have basic experience</option>
-            <option value="Yes, I am experienced">Yes, I am experienced</option>
-          </select>
-          {fe.builtBefore && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.builtBefore}</div>}
+        <div className="form-field">
+          <label className="form-label" htmlFor="cb-requirements">Any other requirements? <span className="form-label__opt">Optional</span></label>
+          <textarea
+            id="cb-requirements"
+            name="requirements"
+            className="form-input form-textarea"
+            rows={3}
+            maxLength={2000}
+            placeholder="Add any special constraints, technology preferences (e.g. MongoDB/Supabase), or college rules..."
+            onChange={(e) => setReqLength(e.currentTarget.value.length)}
+            style={{ resize: "vertical" }}
+          />
+          <div className="form-meta">
+            <p className="form-help">&nbsp;</p>
+            <span className="form-counter">{reqLength}/2000</span>
+          </div>
+          {fe.requirements && <p className="form-error">{fe.requirements}</p>}
         </div>
-      </div>
+      </fieldset>
 
-      <div>
-        <label className="input-label" htmlFor="cb-project">What is the project?</label>
-        <input id="cb-project" name="project" className="input-field" type="text" required maxLength={100} placeholder="e.g. Mandi Price Tracker / Patient Registry" />
-        {fe.project && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.project}</div>}
-      </div>
+      <fieldset className="form-group">
+        <legend className="form-group__legend">Timeline</legend>
+        <div className="form-field">
+          <label className="form-label" htmlFor="cb-deadline">When do you need the project?</label>
+          <input id="cb-deadline" name="deadline" className="form-input" type="text" required maxLength={100} placeholder="e.g. End of this month / 15th August" />
+          <p className="form-help">A rough deadline is fine — I&apos;ll confirm what&apos;s realistic after I review the scope.</p>
+          {fe.deadline && <p className="form-error">{fe.deadline}</p>}
+        </div>
+      </fieldset>
 
-      <div>
-        <label className="input-label" htmlFor="cb-projectIdea">What is the project idea / core features?</label>
-        <textarea id="cb-projectIdea" name="projectIdea" className="input-field" rows={4} required maxLength={2000} placeholder="Explain what the project should do, what roles are there (e.g. admin, buyer, seller), etc." style={{ resize: "vertical" }} />
-        {fe.projectIdea && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.projectIdea}</div>}
-      </div>
-
-      <div>
-        <label className="input-label" htmlFor="cb-requirements">Any other requirement or description?</label>
-        <textarea id="cb-requirements" name="requirements" className="input-field" rows={3} maxLength={2000} placeholder="Add any special constraints, technology preferences (e.g. MongoDB/Supabase), or college rules..." style={{ resize: "vertical" }} />
-        {fe.requirements && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.requirements}</div>}
-      </div>
-
-      <div>
-        <label className="input-label" htmlFor="cb-deadline">Till when you need the project?</label>
-        <input id="cb-deadline" name="deadline" className="input-field" type="text" required maxLength={100} placeholder="e.g. End of this month / 15th August" />
-        {fe.deadline && <div className="alert alert-error" style={{ marginTop: "6px" }}>{fe.deadline}</div>}
-      </div>
-
-      <button type="submit" disabled={pending} className="btn-primary btn-primary--accent" style={{ marginTop: "8px" }}>
-        {pending ? "Submitting Custom Request..." : "Submit Custom Build Request →"}
-      </button>
+      <Button type="submit" disabled={pending} className="form-submit" style={{ width: "100%" }}>
+        {pending ? "Submitting Custom Request..." : "Submit Custom Build Request"}
+      </Button>
     </form>
   );
 }

@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { Project } from "@/db/schema";
 import { ProjectCard } from "./ProjectCard";
 
+import { Button } from "./ui/Button";
+
 const CATEGORIES = [
   { id: "all", label: "All" },
   { id: "mini", label: "Mini Projects" },
@@ -21,8 +23,6 @@ type CategoryId = typeof CATEGORIES[number]["id"];
 export function ProjectCatalog({ projects }: { projects: Project[] }) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
 
-  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
-
   const filteredProjects = (() => {
     if (activeCategory === "all") return projects;
     if (activeCategory === "mini") return projects.filter((p) => p.projectType === "mini");
@@ -34,8 +34,10 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
     <div style={{ width: "100%" }}>
       <div className="catalog-filters" role="tablist" aria-label="Project categories">
         {CATEGORIES.map((cat) => (
-          <button
+          <Button
             key={cat.id}
+            variant={activeCategory === cat.id ? "primary" : "secondary"}
+            size="sm"
             role="tab"
             aria-selected={activeCategory === cat.id}
             className={`catalog-filter-btn ${activeCategory === cat.id ? "catalog-filter-btn--active" : ""}`}
@@ -43,16 +45,16 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
           >
             {cat.label}
             {cat.id === "mini" && (
-              <span style={{ marginLeft: "5px", fontSize: "10px", background: "rgba(56,189,248,0.15)", color: "#0EA5E9", borderRadius: "10px", padding: "1px 6px", fontWeight: 600 }}>
+              <span className="catalog-filter-count">
                 {projects.filter((p) => p.projectType === "mini").length}
               </span>
             )}
             {cat.id === "major" && (
-              <span style={{ marginLeft: "5px", fontSize: "10px", background: "rgba(124,58,237,0.15)", color: "#7C3AED", borderRadius: "10px", padding: "1px 6px", fontWeight: 600 }}>
+              <span className="catalog-filter-count">
                 {projects.filter((p) => p.projectType === "major").length}
               </span>
             )}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -61,8 +63,6 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
           <ProjectCard
             key={project.id}
             project={project}
-            isDetailsOpen={expandedProjectId === project.id}
-            onToggleDetails={() => setExpandedProjectId(expandedProjectId === project.id ? null : project.id)}
           />
         ))}
 

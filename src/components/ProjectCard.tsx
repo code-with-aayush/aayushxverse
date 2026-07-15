@@ -2,10 +2,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type { Project } from "@/db/schema";
 import { ProjectVisual } from "./ProjectVisual";
 import { PackageSelectorModal } from "./PackageSelectorModal";
+import { Button } from "./ui/Button";
 
 const CATEGORY_LABELS: Record<Project["category"], { label: string }> = {
   agri: { label: "Agriculture" },
@@ -15,15 +15,7 @@ const CATEGORY_LABELS: Record<Project["category"], { label: string }> = {
   legal: { label: "Legal" },
 };
 
-export function ProjectCard({
-  project,
-  isDetailsOpen,
-  onToggleDetails,
-}: {
-  project: Project;
-  isDetailsOpen: boolean;
-  onToggleDetails: () => void;
-}) {
+export function ProjectCard({ project }: { project: Project }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { label } = CATEGORY_LABELS[project.category];
 
@@ -49,7 +41,7 @@ export function ProjectCard({
             <div>
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
                 <span className={`category-pill category-pill--${project.category}`}>{label}</span>
-                <span style={{ fontSize: "10px", padding: "2px 7px", borderRadius: "10px", fontWeight: 700, background: (project.projectType ?? "mini") === "major" ? "rgba(124,58,237,0.15)" : "rgba(56,189,248,0.1)", color: (project.projectType ?? "mini") === "major" ? "#7C3AED" : "#0EA5E9" }}>
+                <span className="project-type-pill">
                   {(project.projectType ?? "mini") === "major" ? "Major" : "Mini"}
                 </span>
               </div>
@@ -64,69 +56,13 @@ export function ProjectCard({
           </div>
         </div>
 
-        <button
-          className="project-card__details-toggle"
-          aria-expanded={isDetailsOpen}
-          onClick={onToggleDetails}
-        >
-          <span>Project details</span>
-          <svg
-            className={`project-card__details-chevron ${isDetailsOpen ? "project-card__details-chevron--open" : ""}`}
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-
-        <div className={`project-card__details-content ${isDetailsOpen ? "project-card__details-content--open" : ""}`}>
-          <div className="project-card__details-inner">
-            {project.features && project.features.length > 0 && (
-              <div>
-                <h5>Key Features</h5>
-                <div className="features-list">
-                  {project.features.map((feat, idx) => (
-                    <div key={idx} className="feature-item">{feat}</div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {project.tech && project.tech.length > 0 && (
-              <div>
-                <h5>Tech Stack</h5>
-                <div className="tech-row">
-                  {project.tech.map((t, idx) => (
-                    <span key={idx} className="tech-tag">{t}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {project.interviewNote && (
-              <div>
-                <h5>Viva / Interview Focus</h5>
-                <div className="interview-note">
-                  <strong>Expect:</strong> {project.interviewNote}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
         <div className="project-card__actions">
-          <Link href={`/projects/${project.slug}`} className="btn-secondary">
+          <Button variant="secondary" size="md" href={`/projects/${project.slug}`} style={{ flex: 1 }}>
             Project page
-          </Link>
-          <button onClick={() => setIsModalOpen(true)} className="btn-primary" style={{ marginTop: 0 }}>
+          </Button>
+          <Button variant="primary" size="md" onClick={() => setIsModalOpen(true)} style={{ flex: 1, marginTop: 0 }}>
             Book this project →
-          </button>
+          </Button>
         </div>
       </article>
 

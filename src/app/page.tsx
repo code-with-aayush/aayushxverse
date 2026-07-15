@@ -4,6 +4,7 @@ import { projects, type Project, reviews } from "@/db/schema";
 import { asc, eq, desc } from "drizzle-orm";
 import { ProjectCatalog } from "@/components/ProjectCatalog";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
 import { HeroTyping } from "@/components/HeroTyping";
 import { HeroVisual } from "@/components/HeroVisual";
@@ -123,7 +124,10 @@ export default async function CatalogPage() {
         <DottedSurface />
         <div className="hero__inner">
           <div className="hero-content animate-fade-in-up">
-            <span className="hero-badge eyebrow">🚀 1:1 Viva Ready Projects</span>
+            <span className="hero-badge eyebrow">
+              <span className="hero-badge__dot" aria-hidden="true" />
+              1:1 Viva Ready Projects
+            </span>
             <h1>
               Build Your Resume.<br />
               We&apos;ll Handle<br />
@@ -138,12 +142,12 @@ export default async function CatalogPage() {
               <HeroTyping />
             </div>
 
-            <div className="actions">
-              <a href="#projects" className="btn primary">Browse Projects →</a>
-              <a href="#custom-build" className="btn secondary">Custom Build</a>
+            <div className="actions" style={{ display: "flex", gap: "12px", marginTop: "24px" }}>
+              <Button variant="primary" size="lg" href="#projects">Browse Projects</Button>
+              <Button variant="secondary" size="lg" href="#custom-build">Custom Build</Button>
             </div>
           </div>
-          <div className="animate-scale-in delay-200">
+          <div className="hero-visual-wrap animate-scale-in delay-200">
             <HeroVisual />
           </div>
         </div>
@@ -167,13 +171,10 @@ export default async function CatalogPage() {
         {/* ── PRICING ── */}
         <section id="pricing" className="section" aria-labelledby="pricing-title">
           <div className="container">
-            <div className="section-head section-head--center" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div className="section-head section-head--center">
               <p className="section-label">Pricing</p>
-              <div className="discount-badge" style={{ display: "inline-block", background: "rgba(56, 189, 248, 0.1)", color: "var(--accent)", border: "1px solid rgba(56, 189, 248, 0.2)", borderRadius: "20px", padding: "6px 14px", fontSize: "12px", fontWeight: 600, marginBottom: "16px" }}>
-                ⚡ Limited Time Stunt: Discount applied for this Batch
-              </div>
-              <h2 id="pricing-title" className="section-title">One price. Pick the support level you want.</h2>
-              <p className="section-desc">All plans include the full source code. Pay only for the support you need on top.</p>
+              <h2 id="pricing-title" className="section-title">Pay only for the support you need.</h2>
+              <p className="section-desc">All plans include the full source code. You only pay extra for the support level you want on top.</p>
             </div>
 
             <div className="plans-grid scroll-reveal">
@@ -183,8 +184,9 @@ export default async function CatalogPage() {
                   <div className="plan-tagline">For self-starters</div>
                 </div>
                 <div className="plan-price">
-                  <span className="plan-price__original" style={{ textDecoration: "line-through", color: "var(--text-mute)", fontSize: "14px", marginRight: "6px", fontWeight: 400 }}>₹1,999</span>
-                  ₹999<span>/ project</span>
+                  <span className="plan-price__strike">₹1,999</span>
+                  <span className="plan-price__amount">₹999</span>
+                  <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks">
                   <li><span className="check">✓</span> Full source code via GitHub</li>
@@ -194,7 +196,7 @@ export default async function CatalogPage() {
                   <li className="disabled"><span className="cross">✕</span> Project documentation</li>
                   <li className="disabled"><span className="cross">✕</span> Live walkthrough call</li>
                 </ul>
-                <a href="#projects" className="plan-cta">Pick a project</a>
+                <Button variant="secondary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
               </div>
 
               <div className="plan-card featured">
@@ -203,8 +205,9 @@ export default async function CatalogPage() {
                   <div className="plan-tagline">Code + setup + deploy</div>
                 </div>
                 <div className="plan-price">
-                  <span className="plan-price__original" style={{ textDecoration: "line-through", color: "var(--text-mute)", fontSize: "14px", marginRight: "6px", fontWeight: 400 }}>₹2,499</span>
-                  ₹1,499<span>/ project</span>
+                  <span className="plan-price__strike">₹2,499</span>
+                  <span className="plan-price__amount">₹1,499</span>
+                  <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks">
                   <li><span className="check">✓</span> Full source code via GitHub</li>
@@ -214,7 +217,7 @@ export default async function CatalogPage() {
                   <li><span className="check">✓</span> Written project documentation</li>
                   <li className="disabled"><span className="cross">✕</span> Live walkthrough call</li>
                 </ul>
-                <a href="#projects" className="plan-cta">Pick a project</a>
+                <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
               </div>
 
               <div className="plan-card">
@@ -223,8 +226,9 @@ export default async function CatalogPage() {
                   <div className="plan-tagline">Everything, with a tutor</div>
                 </div>
                 <div className="plan-price">
-                  <span className="plan-price__original" style={{ textDecoration: "line-through", color: "var(--text-mute)", fontSize: "14px", marginRight: "6px", fontWeight: 400 }}>₹2,999</span>
-                  ₹1,999<span>/ project</span>
+                  <span className="plan-price__strike">₹2,999</span>
+                  <span className="plan-price__amount">₹1,999</span>
+                  <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks">
                   <li><span className="check">✓</span> Full source code via GitHub</li>
@@ -234,17 +238,18 @@ export default async function CatalogPage() {
                   <li><span className="check">✓</span> Written project documentation</li>
                   <li><span className="check">✓</span> <strong>Google Meet walkthrough</strong> — explain everything live + Q&A</li>
                 </ul>
-                <a href="#projects" className="plan-cta">Pick a project</a>
+                <Button variant="secondary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
               </div>
 
               <div className="plan-card custom-plan">
                 <div>
                   <div className="plan-name">Custom build</div>
-                  <div className="plan-tagline" style={{ color: "#71717A" }}>Your idea, built for you</div>
+                  <div className="plan-tagline custom-plan__tagline">Your idea, built for you</div>
                 </div>
                 <div className="plan-price">
-                  <span className="plan-price__original" style={{ textDecoration: "line-through", color: "var(--text-mute)", fontSize: "14px", marginRight: "6px", fontWeight: 400 }}>₹3,499</span>
-                  ₹2,499<span>/ project</span>
+                  <span className="plan-price__strike">₹3,499</span>
+                  <span className="plan-price__amount">₹2,499</span>
+                  <span className="plan-price__unit">/ project</span>
                 </div>
                 <ul className="plan-perks">
                   <li><span className="check">✓</span> Built to your specifications</li>
@@ -254,7 +259,7 @@ export default async function CatalogPage() {
                   <li><span className="check">✓</span> Google Meet walkthrough + Q&A</li>
                   <li><span className="check">✓</span> Custom documentation for your project</li>
                 </ul>
-                <a href="#custom-build" className="plan-cta">Tell me your idea</a>
+                <Button variant="primary" href="#custom-build" className="plan-cta" style={{ width: "100%", padding: 0 }}>Tell me your idea</Button>
               </div>
             </div>
           </div>
@@ -404,16 +409,17 @@ export default async function CatalogPage() {
         {approvedReviews.length > 0 && (
           <section id="reviews" className="section section--soft" aria-labelledby="reviews-title">
             <div className="container">
-              <div className="section-head" style={{ textAlign: "center", margin: "0 auto 48px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <div className="section-head section-head--center">
                 <p className="section-label">Testimonials</p>
-                <h2 id="reviews-title" className="section-title">Trusted by BTech Students Across Batches</h2>
+                <h2 id="reviews-title" className="section-title">What students say</h2>
+                <p className="section-desc">Real reviews from B.Tech students who defended these projects in their final-year viva.</p>
               </div>
               <div className="reviews-grid">
                 {approvedReviews.map((review) => (
                   <div key={review.id} className="review-card">
                     <div className="review-stars" aria-label={`${review.stars} stars`}>
                       {Array.from({ length: review.stars }).map((_, i) => (
-                        <span key={i} className="star">★</span>
+                        <span key={i} className="star" aria-hidden="true">★</span>
                       ))}
                     </div>
                     <p className="review-content">&ldquo;{review.content}&rdquo;</p>
@@ -442,10 +448,10 @@ export default async function CatalogPage() {
         {/* ── CUSTOM BUILD ── */}
         <section id="custom-build" className="section section--soft" aria-labelledby="custom-build-title">
           <div className="container container--narrow">
-            <div className="section-head section-head--center" style={{ textAlign: "center", margin: "0 auto 32px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div className="section-head section-head--center">
               <p className="section-label">Custom Build</p>
-              <h2 id="custom-build-title" className="section-title">Request a Custom Build</h2>
-              <p className="section-desc">Fill out the details below to request a tailored project built specifically to your college Viva and layout specs.</p>
+              <h2 id="custom-build-title" className="section-title">Request a custom build</h2>
+              <p className="section-desc">Tell me what you need. I&apos;ll reply within a few hours with a tailored quote and timeline.</p>
             </div>
             <CustomBuildForm />
           </div>

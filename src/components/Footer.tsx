@@ -4,59 +4,77 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
+        {/* Left Column */}
         <div className="site-footer__brand-block">
-          <div className="site-footer__logo">
-            <span className="site-footer__logo-mark">DP</span>
-            <span>DevProjects</span>
+          <div className="site-footer__logo-container">
+            <span className="site-footer__logo-icon">A</span>
+            <span>Aayushxverse</span>
           </div>
-          <p className="site-footer__tagline">
-            Production-grade BTech final year projects. Built once, used forever, defended confidently.
+          <p className="site-footer__copyright">
+            © copyright Aayushxverse {new Date().getFullYear()}. All rights reserved.
           </p>
         </div>
 
+        {/* Right Columns */}
         <div className="site-footer__col">
-          <h6>Catalog</h6>
+          <h6>Pages</h6>
           <ul>
-            <li><Link href="/">All projects</Link></li>
-            <li><Link href="/#pricing">Pricing plans</Link></li>
-          </ul>
-        </div>
-
-        <div className="site-footer__col">
-          <h6>Account</h6>
-          <ul>
-            <li><Link href="/login">Sign in</Link></li>
-            <li><Link href="/dashboard">Dashboard</Link></li>
+            <li><Link href="/#projects">All Products</Link></li>
+            <li><Link href="/#about">Studio</Link></li>
+            <li><Link href="/#feedback">Clients</Link></li>
+            <li><Link href="/#pricing">Pricing</Link></li>
             <li><Link href="/#custom-build">Custom Build</Link></li>
           </ul>
         </div>
 
         <div className="site-footer__col">
-          <h6>Connect</h6>
-          <div className="site-footer__social" style={{ marginTop: "4px" }}>
-            <a
-              href="https://www.instagram.com/aayushxverse/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              title="Instagram @aayushxverse"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-              </svg>
-            </a>
-          </div>
-          <p style={{ marginTop: "16px", fontSize: "13px", color: "#71717A", lineHeight: "1.5" }}>
-            Replies in under 4 hours during IST business hours.
-          </p>
+          <h6>Socials</h6>
+          <ul>
+            <li>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+                Facebook
+              </a>
+            </li>
+            <li>
+              <a href="https://instagram.com/aayushxverse" target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+                Twitter
+              </a>
+            </li>
+            <li>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div className="site-footer__col">
+          <h6>Legal</h6>
+          <ul>
+            <li><Link href="/login">Privacy Policy</Link></li>
+            <li><Link href="/login">Terms of Service</Link></li>
+            <li><Link href="/login">Cookie Policy</Link></li>
+          </ul>
+        </div>
+
+        <div className="site-footer__col">
+          <h6>Register</h6>
+          <ul>
+            <li><Link href="/login">Sign Up</Link></li>
+            <li><Link href="/login">Login</Link></li>
+            <li><Link href="/login">Forgot Password</Link></li>
+          </ul>
         </div>
       </div>
 
-      <div className="site-footer__bottom">
-        <span>© {new Date().getFullYear()} DevProjects. All projects delivered with source code ownership transferred on payment.</span>
-        <span>Made in India 🇮🇳</span>
+      {/* Giant low-opacity background watermark text */}
+      <div className="site-footer__giant-text" aria-hidden="true">
+        Aayushxverse
       </div>
     </footer>
   );

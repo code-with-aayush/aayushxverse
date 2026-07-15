@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { submitFeedback } from "@/app/actions";
+import { Star } from "lucide-react";
+import { Button } from "./ui/Button";
 
 export function FeedbackForm() {
   const [isPending, startTransition] = useTransition();
@@ -36,15 +38,15 @@ export function FeedbackForm() {
 
   return (
     <div className="form-card" style={{ maxWidth: "600px", margin: "40px auto 0" }}>
-      <h3 style={{ fontSize: "18px", fontWeight: 600, marginBottom: "8px", textAlign: "center" }}>
+      <h3 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "6px", textAlign: "center", color: "var(--text)", fontFamily: "var(--display)", letterSpacing: "-0.01em" }}>
         Share Your Experience
       </h3>
-      <p style={{ color: "var(--text-soft)", fontSize: "14px", marginBottom: "24px", textAlign: "center" }}>
-        Help other students decide. Your feedback will be visible once approved.
+      <p style={{ color: "var(--text-soft)", fontSize: "14px", marginBottom: "24px", textAlign: "center", lineHeight: 1.55 }}>
+        Your review helps future students decide with confidence. We&apos;ll publish it after a quick review.
       </p>
 
       {success && (
-        <div className="alert alert-info" style={{ marginBottom: "20px", background: "rgba(56, 189, 248, 0.08)", border: "1px solid rgba(56, 189, 248, 0.2)", color: "var(--accent)" }}>
+        <div className="alert alert-info" style={{ marginBottom: "20px" }}>
           Thank you! Your testimonial has been submitted for moderation.
         </div>
       )}
@@ -58,39 +60,37 @@ export function FeedbackForm() {
           <input id="feedback_confirm_email" name="confirm_email" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-          <div>
-            <label className="input-label" htmlFor="feedback-name">Your name</label>
-            <input
-              id="feedback-name"
-              className="input-field"
-              name="name"
-              type="text"
-              required
-              maxLength={100}
-              placeholder="e.g. Aman Gupta"
-            />
-            {fieldErrors.name && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.name}</p>}
-          </div>
+        <div>
+          <label className="input-label" htmlFor="feedback-name">Your name</label>
+          <input
+            id="feedback-name"
+            className="input-field"
+            name="name"
+            type="text"
+            required
+            maxLength={100}
+            placeholder="e.g. Aman Gupta"
+          />
+          {fieldErrors.name && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.name}</p>}
+        </div>
 
-          <div>
-            <label className="input-label" htmlFor="feedback-role">Role / College info</label>
-            <input
-              id="feedback-role"
-              className="input-field"
-              name="role"
-              type="text"
-              required
-              maxLength={100}
-              placeholder="e.g. Placed at TCS · VIT BTech"
-            />
-            {fieldErrors.role && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.role}</p>}
-          </div>
+        <div>
+          <label className="input-label" htmlFor="feedback-role">Role / College info</label>
+          <input
+            id="feedback-role"
+            className="input-field"
+            name="role"
+            type="text"
+            required
+            maxLength={100}
+            placeholder="e.g. Placed at TCS · VIT BTech"
+          />
+          {fieldErrors.role && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.role}</p>}
         </div>
 
         <div>
           <label className="input-label" style={{ marginBottom: "8px" }}>Rating</label>
-          <div style={{ display: "flex", gap: "8px", fontSize: "24px", color: "#FBBF24" }}>
+          <div className="feedback-stars">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -98,8 +98,9 @@ export function FeedbackForm() {
                 className={`star-btn ${star <= stars ? "active" : ""}`}
                 onClick={() => setStars(star)}
                 aria-label={`Rate ${star} star`}
+                aria-pressed={star <= stars}
               >
-                ★
+                <Star size={26} strokeWidth={1.5} fill={star <= stars ? "currentColor" : "none"} />
               </button>
             ))}
           </div>
@@ -120,9 +121,9 @@ export function FeedbackForm() {
           {fieldErrors.content && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.content}</p>}
         </div>
 
-        <button type="submit" className="btn-primary" style={{ width: "100%", marginTop: "8px" }} disabled={isPending}>
-          {isPending ? "Submitting..." : "Submit Testimonial →"}
-        </button>
+        <Button type="submit" variant="primary" style={{ width: "100%", marginTop: "8px" }} disabled={isPending}>
+          {isPending ? "Submitting..." : "Submit Testimonial"}
+        </Button>
       </form>
     </div>
   );
