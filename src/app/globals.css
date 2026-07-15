@@ -1176,44 +1176,22 @@ main { display: block; }
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 32px 24px 28px;
+  padding: 40px 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   position: relative;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 @media (hover: hover) {
   .plan-card:hover {
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.4);
+    border-color: var(--line-2);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.6);
   }
 }
 .plan-card.featured {
-  border-color: var(--accent);
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--accent), 0 16px 32px -10px rgba(0, 0, 0, 0.5);
-}
-/* Hide the desktop "Most popular" badge on mobile.
-   The featured card speaks via accent border + glow ring. */
-.plan-card.featured::before {
-  content: 'Most popular';
-  position: absolute;
-  top: -10px; left: 50%;
-  transform: translateX(-50%);
-  background: var(--accent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  font-family: var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-@media (max-width: 768px) {
-  .plan-card.featured::before { display: none; }
+  border: 2px solid #FAFAF7 !important;
+  box-shadow: 0 0 32px rgba(250, 250, 247, 0.03);
 }
 .plan-name {
   font-family: var(--display);
@@ -1305,19 +1283,23 @@ main { display: block; }
 }
 
 .custom-plan {
-  background: var(--card-soft);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: #FAFAF7 !important;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+  border-color: #FAFAF7 !important;
+  color: #0A0A0A !important;
   box-shadow: var(--shadow-md);
 }
-.custom-plan__tagline { color: var(--text-mute); }
+.custom-plan__tagline { color: #605E5E !important; }
 .custom-plan .plan-name,
-.custom-plan .plan-price__amount { color: #fff; }
-.custom-plan .plan-price__strike { color: var(--text-mute); }
-.custom-plan .plan-perks li { color: var(--text-soft); }
-.custom-plan .plan-perks li.disabled { color: var(--text-mute); text-decoration-color: var(--line-2); }
-.custom-plan .check { color: var(--ok); }
-.custom-plan .cross { color: var(--line-2); }
+.custom-plan .plan-price__amount { color: #0A0A0A !important; }
+.custom-plan .plan-price__strike { color: #938A87 !important; }
+.custom-plan .plan-perks li { color: #2A2A2A !important; }
+.custom-plan .plan-perks li.disabled { color: #938A87 !important; text-decoration-color: #FAFAF7; }
+.custom-plan .check { color: #0A0A0A !important; }
+.custom-plan .cross { color: #938A87 !important; }
 .custom-plan .plan-cta {
   background: #fff;
   color: var(--surface);
@@ -1493,7 +1475,7 @@ main { display: block; }
 .input-field:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+  box-shadow: 0 0 0 3px rgba(250, 250, 247, 0.15);
 }
 .input-label {
   display: block;
@@ -2292,9 +2274,9 @@ tr:hover td { background: var(--card-soft); }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(2, 132, 199, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  color: #38BDF8;
+  background: rgba(147, 138, 135, 0.1);
+  border: 1px solid rgba(147, 138, 135, 0.2);
+  color: var(--accent);
   font-weight: 500;
   padding: 14px;
 }
@@ -2321,9 +2303,9 @@ tr:hover td { background: var(--card-soft); }
 }
 .chat-bubble--reply {
   align-self: flex-end;
-  background: rgba(56, 189, 248, 0.1);
-  border-color: rgba(56, 189, 248, 0.2);
-  color: #38BDF8;
+  background: rgba(147, 138, 135, 0.1);
+  border-color: rgba(147, 138, 135, 0.2);
+  color: var(--accent);
   border-radius: 12px 12px 0 12px;
 }
 
@@ -2432,8 +2414,8 @@ tr:hover td { background: var(--card-soft); }
 }
 .admin-tab.active {
   color: var(--accent);
-  background: rgba(56, 189, 248, 0.08);
-  border-color: rgba(56, 189, 248, 0.2);
+  background: rgba(147, 138, 135, 0.08);
+  border-color: rgba(147, 138, 135, 0.2);
 }
 
 /* Star Buttons in public feedback form */
@@ -2660,7 +2642,7 @@ tr:hover td { background: var(--card-soft); }
   position: absolute;
   inset: -8px;
   border-radius: 32px;
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.2), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(147, 138, 135, 0.2), transparent 70%);
   pointer-events: none;
   animation: pulseGlow 3s ease-in-out infinite;
 }
@@ -2695,7 +2677,7 @@ tr:hover td { background: var(--card-soft); }
 .about-creator__social-link:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(56, 189, 248, 0.05);
+  background: rgba(147, 138, 135, 0.05);
 }
 
 .about-creator__stats {
@@ -3457,8 +3439,8 @@ html.dark .status-declined    { border-color: rgba(239, 68, 68, 0.2); }
   .project-card,
   .plan-card,
   .review-card {
-    background: #111522 !important; /* Slightly lighter surface for high-contrast mobile layering */
-    border: 1px solid rgba(255, 255, 255, 0.1) !important; /* Stronger mobile borders */
+    background: #19191A !important; /* Thamar Black for high-contrast mobile layering */
+    border: 1px solid rgba(255, 255, 255, 0.08) !important; /* Stronger mobile borders */
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
   }
 

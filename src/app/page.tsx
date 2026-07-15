@@ -12,6 +12,24 @@ import { DottedSurface } from "@/components/DottedSurface";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
 
+const PlanCheck = () => (
+  <svg
+    className="plan-perk-check"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ flexShrink: 0, marginTop: "3.5px" }}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="16 10 12 14 8 11" />
+  </svg>
+);
+
 import { auth } from "@/lib/auth";
 
 export function generateMetadata(): Metadata {
@@ -171,10 +189,17 @@ export default async function CatalogPage() {
         {/* ── PRICING ── */}
         <section id="pricing" className="section" aria-labelledby="pricing-title">
           <div className="container">
-            <div className="section-head section-head--center">
-              <p className="section-label">Pricing</p>
-              <h2 id="pricing-title" className="section-title">Pay only for the support you need.</h2>
-              <p className="section-desc">All plans include the full source code. You only pay extra for the support level you want on top.</p>
+            <div className="section-head section-head--center" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "48px" }}>
+              <h2 id="pricing-title" className="section-title" style={{ fontSize: "clamp(2rem, 5vw, 2.75rem)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: "8px" }}>Simple Pricing</h2>
+              <p className="section-desc" style={{ color: "var(--text-soft)" }}>Choose the best plan for your needs</p>
+              
+              {/* Premium toggle decorative element */}
+              <div style={{ display: "inline-flex", background: "#19191A", border: "1px solid #363636", borderRadius: "999px", padding: "4px", marginTop: "24px", gap: "4px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "#FAFAF7", background: "#2A2A2A", padding: "6px 16px", borderRadius: "999px", cursor: "default" }}>One-off</span>
+                <span style={{ fontSize: "12px", fontWeight: 500, color: "#938A87", padding: "6px 16px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "6px", cursor: "default" }}>
+                  Bulk License <span style={{ fontSize: "9px", background: "rgba(250, 250, 247, 0.1)", color: "#FAFAF7", padding: "1px 6px", borderRadius: "10px", fontWeight: 600 }}>Save 35%</span>
+                </span>
+              </div>
             </div>
 
             <div className="plans-grid scroll-reveal">
@@ -188,36 +213,34 @@ export default async function CatalogPage() {
                   <span className="plan-price__amount">₹999</span>
                   <span className="plan-price__unit">/ project</span>
                 </div>
-                <ul className="plan-perks">
-                  <li><span className="check">✓</span> Full source code via GitHub</li>
-                  <li><span className="check">✓</span> README with setup instructions</li>
-                  <li className="disabled"><span className="cross">✕</span> Setup assistance</li>
-                  <li className="disabled"><span className="cross">✕</span> Deployment to Vercel</li>
-                  <li className="disabled"><span className="cross">✕</span> Project documentation</li>
-                  <li className="disabled"><span className="cross">✕</span> Live walkthrough call</li>
+                <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> README with setup instructions</li>
                 </ul>
-                <Button variant="secondary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
+                <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
 
               <div className="plan-card featured">
                 <div>
-                  <div className="plan-name">Complete</div>
-                  <div className="plan-tagline">Code + setup + deploy</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: "8px" }}>
+                    <div className="plan-name">Complete</div>
+                    <span style={{ fontSize: "10px", fontWeight: 700, color: "#FAFAF7", background: "#2A2A2A", padding: "4px 10px", borderRadius: "999px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>🔥 Most Popular</span>
+                  </div>
+                  <div className="plan-tagline" style={{ marginTop: "4px" }}>Code + setup + deploy</div>
                 </div>
                 <div className="plan-price">
                   <span className="plan-price__strike">₹2,499</span>
                   <span className="plan-price__amount">₹1,499</span>
                   <span className="plan-price__unit">/ project</span>
                 </div>
-                <ul className="plan-perks">
-                  <li><span className="check">✓</span> Full source code via GitHub</li>
-                  <li><span className="check">✓</span> Local machine setup help</li>
-                  <li><span className="check">✓</span> GitHub repo configuration</li>
-                  <li><span className="check">✓</span> Deployed to your Vercel account</li>
-                  <li><span className="check">✓</span> Written project documentation</li>
-                  <li className="disabled"><span className="cross">✕</span> Live walkthrough call</li>
+                <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
                 </ul>
-                <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
+                <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
 
               <div className="plan-card">
@@ -230,15 +253,15 @@ export default async function CatalogPage() {
                   <span className="plan-price__amount">₹1,999</span>
                   <span className="plan-price__unit">/ project</span>
                 </div>
-                <ul className="plan-perks">
-                  <li><span className="check">✓</span> Full source code via GitHub</li>
-                  <li><span className="check">✓</span> Local machine setup help</li>
-                  <li><span className="check">✓</span> GitHub repo configuration</li>
-                  <li><span className="check">✓</span> Deployed to your Vercel account</li>
-                  <li><span className="check">✓</span> Written project documentation</li>
-                  <li><span className="check">✓</span> <strong>Google Meet walkthrough</strong> — explain everything live + Q&A</li>
+                <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Full source code via GitHub</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Local machine setup help</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> GitHub repo configuration</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Deployed to your Vercel account</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Written project documentation</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "var(--text-soft)", lineHeight: 1.5 }}><PlanCheck /> Google Meet walkthrough Q&A</li>
                 </ul>
-                <Button variant="secondary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0 }}>Pick a project</Button>
+                <Button variant="primary" href="#projects" className="plan-cta" style={{ width: "100%", padding: 0, marginTop: "auto" }}>Get started →</Button>
               </div>
 
               <div className="plan-card custom-plan">
@@ -251,15 +274,13 @@ export default async function CatalogPage() {
                   <span className="plan-price__amount">₹2,499</span>
                   <span className="plan-price__unit">/ project</span>
                 </div>
-                <ul className="plan-perks">
-                  <li><span className="check">✓</span> Built to your specifications</li>
-                  <li><span className="check">✓</span> Aligned to your college&apos;s requirements</li>
-                  <li><span className="check">✓</span> All Complete + Call deliverables</li>
-                  <li><span className="check">✓</span> Local setup + Vercel deployment</li>
-                  <li><span className="check">✓</span> Google Meet walkthrough + Q&A</li>
-                  <li><span className="check">✓</span> Custom documentation for your project</li>
+                <ul className="plan-perks" style={{ display: "flex", flexDirection: "column", gap: "12px", listStyle: "none", padding: 0 }}>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "#2A2A2A", lineHeight: 1.5 }}><PlanCheck /> Built to your specifications</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "#2A2A2A", lineHeight: 1.5 }}><PlanCheck /> Aligned to college requirements</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "#2A2A2A", lineHeight: 1.5 }}><PlanCheck /> All Complete + Call deliverables</li>
+                  <li style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", color: "#2A2A2A", lineHeight: 1.5 }}><PlanCheck /> Custom documentation copy</li>
                 </ul>
-                <Button variant="primary" href="#custom-build" className="plan-cta" style={{ width: "100%", padding: 0 }}>Tell me your idea</Button>
+                <Button variant="primary" href="#custom-build" className="plan-cta bg-[#0A0A0A] text-[#FAFAF7] hover:bg-[#2A2A2A] shadow-none" style={{ width: "100%", padding: 0, marginTop: "auto", border: "none" }}>Tell me your idea →</Button>
               </div>
             </div>
           </div>
