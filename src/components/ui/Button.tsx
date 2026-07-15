@@ -110,9 +110,9 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: "h-9 px-4 text-xs gap-1.5 rounded-full",
-  md: "h-11 px-5 text-sm gap-2 rounded-full",
-  lg: "h-13 px-6 text-base gap-2 rounded-full",
+  sm: "h-9 px-4 text-xs gap-1.5 rounded-lg",
+  md: "h-11 px-5 text-sm gap-2 rounded-xl",
+  lg: "h-13 px-6 text-base gap-2 rounded-2xl",
   icon: "h-9 w-9 rounded-lg",
 };
 
