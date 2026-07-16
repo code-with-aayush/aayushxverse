@@ -193,7 +193,7 @@ export function Hero() {
                 {/* Workspace image */}
                 <div className="relative w-full h-full">
                   <Image
-                    src="/hero_workspace.jpeg"
+                    src="/hero_workspace.png"
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 420px"
                     className="object-cover opacity-60"
