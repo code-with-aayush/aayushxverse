@@ -2,7 +2,32 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ChevronDown, ChevronRight, Code2, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { CartSyncOnLogin } from "./CartSyncOnLogin";
+
+const drawerContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+      delayChildren: 0.05,
+    },
+  },
+} as const;
+
+const drawerItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.4,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+} as const;
 
 type SessionUser = {
   name?: string | null;
@@ -16,6 +41,7 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const [activeSection, setActiveSection] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProjectsExpanded, setIsProjectsExpanded] = useState(true);
 
   const shouldSync = !!user;
 
@@ -80,28 +106,36 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
+  const getLinkClass = (sectionId: string, isTestimonials = false) => {
+    const isActive = isTestimonials ? testimonialsActive : activeSection === sectionId;
+    return `text-sm transition-colors duration-200 text-decoration-none ${isActive ? "text-white font-semibold" : "text-[#605E5E] hover:text-white font-medium"
+      }`;
+  };
+
   return (
     <>
       {shouldSync && <CartSyncOnLogin />}
       <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
         <div className="site-header__inner">
           {/* Logo */}
-          <Link href="/" className="site-header__brand" onClick={closeMobileMenu}>
-            <span className="site-header__brand-mark">DP</span>
-            <span className="site-header__brand-text">DevProjects</span>
+          <Link href="/" className="flex items-center gap-2.5 group text-decoration-none" onClick={closeMobileMenu}>
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#938A87] to-[#605E5E] flex items-center justify-center shrink-0">
+              <Code2 className="w-4 h-4 text-[#0A0A0A]" />
+            </div>
+            <span className="text-lg font-bold text-white">DevProjects</span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="site-header__nav site-header__nav--desktop" aria-label="Primary">
-            <Link href="/#projects" className={`site-header__link ${activeSection === "projects" ? "active" : ""}`}>Projects</Link>
-            <Link href="/#pricing" className={`site-header__link ${activeSection === "pricing" ? "active" : ""}`}>Pricing</Link>
-            <Link href="/#about" className={`site-header__link ${activeSection === "about" ? "active" : ""}`}>About</Link>
-            <Link href={testimonialsHref} className={`site-header__link ${testimonialsActive ? "active" : ""}`}>Testimonials</Link>
-            <Link href={customBuildHref} className={`site-header__link ${activeSection === "custom-build" ? "active" : ""}`}>Custom Build</Link>
+          <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+            <Link href="/#projects" className={getLinkClass("projects")}>Projects</Link>
+            <Link href="/#pricing" className={getLinkClass("pricing")}>Pricing</Link>
+            <Link href="/#about" className={getLinkClass("about")}>About</Link>
+            <Link href={testimonialsHref} className={getLinkClass(hasReviews ? "reviews" : "feedback", true)}>Testimonials</Link>
+            <Link href={customBuildHref} className={getLinkClass("custom-build")}>Custom Build</Link>
           </nav>
 
           {/* Desktop Actions */}
-          <div className="site-header__actions--desktop">
+          <div className="hidden md:flex items-center gap-3">
             {user ? (
               <div className="site-header__user">
                 <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`}>
@@ -126,14 +160,14 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
                 <Link href="/api/auth/signout" className="site-header__link">Logout</Link>
               </div>
             ) : (
-              <Link href="/login" className="site-header__cta">
-                Sign in →
+              <Link href="/login" className="nav-cta-btn">
+                Get Started
               </Link>
             )}
           </div>
 
           {/* Mobile Controls */}
-          <div className="site-header__mobile-controls">
+          <div className="flex items-center gap-3 md:hidden">
             {user && (
               <Link href="/cart" className="site-header__cart" aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`} onClick={closeMobileMenu}>
                 <svg className="site-header__cart-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -146,55 +180,115 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
             )}
 
             <button
-              className="site-header__menu-toggle"
+              className="w-10 h-10 flex items-center justify-center rounded-xl border border-[#363636]/30 text-[#605E5E] hover:text-white transition-colors"
               aria-expanded={isMobileMenuOpen}
               aria-label="Toggle navigation menu"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? (
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                <X className="w-5 h-5" />
               ) : (
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
+                <Menu className="w-5 h-5" />
               )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer menu */}
-        {isMobileMenuOpen && (
-          <div className="site-header__mobile-menu">
-            <nav className="site-header__mobile-nav">
-              <Link href="/#projects" className="site-header__mobile-link" onClick={closeMobileMenu}>Projects</Link>
-              <Link href="/#pricing" className="site-header__mobile-link" onClick={closeMobileMenu}>Pricing</Link>
-              <Link href="/#about" className="site-header__mobile-link" onClick={closeMobileMenu}>About</Link>
-              <Link href={testimonialsHref} className="site-header__mobile-link" onClick={closeMobileMenu}>Testimonials</Link>
-              <Link href={customBuildHref} className="site-header__mobile-link" onClick={closeMobileMenu}>Custom Build</Link>
-
-              <div className="site-header__mobile-divider" />
-
-              {user ? (
-                <div className="site-header__mobile-user-details">
-                  {user.role === "admin" && (
-                    <Link href="/admin" className="site-header__mobile-link" onClick={closeMobileMenu}>Admin Panel</Link>
-                  )}
-                  <Link href="/dashboard" className="site-header__mobile-link" onClick={closeMobileMenu}>Dashboard</Link>
-                  <Link href="/api/auth/signout" className="site-header__mobile-link" onClick={closeMobileMenu} style={{ color: "var(--bad)" }}>Logout</Link>
-                </div>
-              ) : (
-                <Link href="/login" className="btn-primary" onClick={closeMobileMenu} style={{ width: "100%", textAlign: "center", marginTop: "8px" }}>
-                  Sign in
+        {/* Mobile Drawer menu (animated via motion/react) */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="site-header__mobile-menu"
+            >
+              <nav className="site-header__mobile-nav">
+                <Link
+                  href="/#projects"
+                  onClick={closeMobileMenu}
+                  className="site-header__mobile-link text-decoration-none"
+                >
+                  Projects
                 </Link>
-              )}
-            </nav>
-          </div>
-        )}
+
+                <Link
+                  href="/#pricing"
+                  onClick={closeMobileMenu}
+                  className="site-header__mobile-link text-decoration-none"
+                >
+                  Pricing
+                </Link>
+
+                <Link
+                  href="/#about"
+                  onClick={closeMobileMenu}
+                  className="site-header__mobile-link text-decoration-none"
+                >
+                  About
+                </Link>
+
+                <Link
+                  href={testimonialsHref}
+                  onClick={closeMobileMenu}
+                  className="site-header__mobile-link text-decoration-none"
+                >
+                  Testimonials
+                </Link>
+
+                <Link
+                  href={customBuildHref}
+                  onClick={closeMobileMenu}
+                  className="site-header__mobile-link text-decoration-none"
+                >
+                  Custom Build
+                </Link>
+
+                {/* Footer Buttons Group */}
+                <div className="mt-4 flex flex-col gap-3.5 w-full">
+                  {user ? (
+                    <>
+                      {user.role === "admin" && (
+                        <Link
+                          href="/admin"
+                          className="w-full flex items-center justify-center h-[52px] px-5 rounded-xl bg-[#605E5E] hover:bg-[#605E5E]/90 text-[#0A0A0A] text-sm font-semibold transition-colors text-decoration-none"
+                          onClick={closeMobileMenu}
+                        >
+                          Admin Panel
+                        </Link>
+                      )}
+                      <Link
+                        href="/dashboard"
+                        className="w-full flex items-center justify-center h-[52px] px-5 rounded-xl bg-[#605E5E] hover:bg-[#605E5E]/90 text-[#0A0A0A] text-sm font-semibold transition-colors text-decoration-none"
+                        onClick={closeMobileMenu}
+                      >
+                        Dashboard
+                      </Link>
+                      <Link
+                        href="/api/auth/signout"
+                        className="w-full flex items-center justify-center h-[52px] px-5 rounded-xl bg-[#605E5E] hover:bg-[#605E5E]/90 text-[#0A0A0A] text-sm font-semibold transition-colors text-decoration-none"
+                        onClick={closeMobileMenu}
+                      >
+                        Logout
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        className="w-full flex items-center justify-center h-[52px] px-5 rounded-xl bg-[#605E5E] hover:bg-[#605E5E]/90 text-[#0A0A0A] text-sm font-semibold transition-colors text-decoration-none"
+                        onClick={closeMobileMenu}
+                      >
+                        Sign in
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
     </>
   );

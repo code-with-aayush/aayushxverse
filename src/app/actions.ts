@@ -34,6 +34,7 @@ export async function submitFeedback(formData: FormData): Promise<FeedbackResult
   const parsed = reviewSchema.safeParse({
     name: formData.get("name"),
     role: formData.get("role"),
+    projectSlug: formData.get("projectSlug"),
     stars: formData.get("stars"),
     content: formData.get("content"),
   });
@@ -52,6 +53,7 @@ export async function submitFeedback(formData: FormData): Promise<FeedbackResult
     await db.insert(reviews).values({
       name: parsed.data.name,
       role: parsed.data.role,
+      projectSlug: parsed.data.projectSlug || null,
       stars: parsed.data.stars,
       content: parsed.data.content,
       approved: false, // Must be approved by admin!

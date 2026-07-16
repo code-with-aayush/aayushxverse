@@ -68,6 +68,9 @@ export async function confirmBooking(bookingId: string) {
 export async function rejectBooking(bookingId: string, reason?: string) {
   await requireAdmin();
 
+  // Cap reason length to prevent oversized DB writes
+  const sanitizedReason = reason ? stripHtml(reason).slice(0, 500) : undefined;
+
   const [row] = await db
     .select({ booking: bookings, project: projects, user: users })
     .from(bookings)
@@ -87,7 +90,7 @@ export async function rejectBooking(bookingId: string, reason?: string) {
     userName: row.user.name,
     userEmail: row.user.email ?? "",
     projectName: row.project.name,
-    reason,
+    reason: sanitizedReason,
   }).catch((e) => console.error("[email] booking-rejected failed:", e));
 
   revalidatePath("/admin");
@@ -102,15 +105,17 @@ export async function rejectBooking(bookingId: string, reason?: string) {
 export async function markDemoReady(formData: FormData) {
   await requireAdmin();
   const bookingId = String(formData.get("bookingId") ?? "");
-  const demoUrl = String(formData.get("demoUrl") ?? "");
-  const { z: zz } = await import("zod");
-  const urlSchema = zz.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
+  const rawDemoUrl = String(formData.get("demoUrl") ?? "");
+
+  // Validate and enforce https:// to prevent javascript: URL injection in emails
+  const urlSchema = z.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
     message: "Demo URL must start with https://",
   });
-  const urlParsed = urlSchema.safeParse(demoUrl);
+  const urlParsed = urlSchema.safeParse(rawDemoUrl);
   if (!urlParsed.success) {
     return { ok: false as const, error: urlParsed.error.issues[0].message };
   }
+  const demoUrl = urlParsed.data;
 
   const [row] = await db
     .select({ booking: bookings, project: projects, user: users })
@@ -359,12 +364,24 @@ export async function validateCouponCode(code: string, cartCount: number = 1) {
   };
 }
 
-// Call after a successful booking to increment usage count
+// Atomically increment usage count only if the limit has not yet been reached.
+// This prevents the TOCTOU race where two concurrent requests both pass
+// validateCouponCode's limit check and then both call this function,
+// pushing usage_count past max_usages.
 export async function incrementCouponUsage(couponCode: string) {
   await db
     .update(coupons)
     .set({ usageCount: sql`${coupons.usageCount} + 1` })
-    .where(eq(coupons.code, couponCode));
+    .where(
+      and(
+        eq(coupons.code, couponCode),
+        // Only increment if: unlimited (max_usages IS NULL) OR still under the cap
+        or(
+          sql`${coupons.maxUsages} IS NULL`,
+          sql`${coupons.usageCount} < ${coupons.maxUsages}`
+        )
+      )
+    );
 }
 
 // ============================================================

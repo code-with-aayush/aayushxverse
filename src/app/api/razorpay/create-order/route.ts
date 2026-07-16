@@ -14,9 +14,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
 
-  // 2. Rate limit check (100 requests/IP/minute)
+  // 2. Auth check first — don't burn rate limit slots on unauthenticated requests
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // 3. Rate limit check (10 requests/IP/minute — payment order creation)
   const ip = await getClientIp();
-  const limitRes = await rateLimit(ip, 100, 60, "create_order");
+  const limitRes = await rateLimit(ip, 10, 60, "create_order");
   if (!limitRes.success) {
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
@@ -24,10 +30,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
   if (!isRazorpayConfigured()) {
     return NextResponse.json({ error: "Razorpay not configured" }, { status: 503 });
   }
@@ -85,13 +87,13 @@ export async function POST(req: Request) {
 
     if (!updated) {
       const [latest] = await db
-        .select({ razorpayOrderId: bookings.razorpayOrderId, totalAmount: bookings.totalAmount })
+        .select({ razorpayOrderId: bookings.razorpayOrderId, totalAmount: bookings.totalAmount, securityAmount: bookings.securityAmount })
         .from(bookings)
         .where(eq(bookings.id, row.booking.id))
         .limit(1);
       if (latest?.razorpayOrderId) {
         orderId = latest.razorpayOrderId;
-        amount = latest.totalAmount || amount;
+        amount = Math.max(0, (latest.totalAmount || 0) - (latest.securityAmount || 0)) || amount;
       }
     }
   } else {

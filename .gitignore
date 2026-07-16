@@ -200,9 +200,14 @@ temp/
 *.orig
 *.rej
 
-# TestSprite runtime artefacts (keep test plans/reports, ignore tmp outputs)
-testsprite_tests/tmp/
+# TestSprite — removed from project
+testsprite_tests/
 
 # AI IDE local config
 .claude/
+.codex/
 testing.mp4
+
+# Design prototype files (not production code)
+new_desing.html
+about-section-preview*.html

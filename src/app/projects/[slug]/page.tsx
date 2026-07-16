@@ -151,7 +151,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
         <aside className="project-detail__sidebar">
           <h3>Tech stack</h3>
-          <div className="tech-row">
+          <div className="tech-row" style={{marginBottom:"20px"}}>
             {project.tech.map((t, i) => (
               <span key={i} className="tech-tag">{t}</span>
             ))}
@@ -159,7 +159,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           <DetailsBookCTA project={project} className="btn-primary">
             Book this project →
           </DetailsBookCTA>
-          <p style={{ fontSize: "13px", color: "var(--text-mute)", marginTop: "14px", lineHeight: 1.5 }}>
+          <p style={{ fontSize: "13px", color: "var(--text-mute)", marginTop: "14px" , lineHeight: 1.5 }}>
             No advance payment. Pay only after you approve the live demo.
           </p>
         </aside>

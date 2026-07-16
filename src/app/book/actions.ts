@@ -10,8 +10,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { validateCouponCode } from "@/app/admin/actions";
-
 import { getClientIp, rateLimit } from "@/lib/ratelimit";
+import { stripHtml } from "@/lib/security";
 
 export async function createBooking(formData: FormData) {
   const session = await auth();
@@ -45,7 +45,7 @@ export async function createBooking(formData: FormData) {
   }
 
   // UPI ID validation
-  const upiId = String(formData.get("upiId") ?? "").trim();
+  const upiId = stripHtml(String(formData.get("upiId") ?? "").trim());
   if (!upiId || !upiId.includes("@")) {
     redirect(`/book/${projectSlug}?err=Invalid+UPI+ID.+Please+provide+a+valid+UPI+ID+for+refund+guarantees.`);
   }

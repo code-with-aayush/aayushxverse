@@ -6,11 +6,10 @@ import { ProjectCatalog } from "@/components/ProjectCatalog";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/Button";
 import { Footer } from "@/components/Footer";
-import { HeroTyping } from "@/components/HeroTyping";
-import { HeroVisual } from "@/components/HeroVisual";
-import { DottedSurface } from "@/components/DottedSurface";
+import { Hero } from "@/components/Hero";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
+import { Star, Quote, Lightbulb, Code, Rocket, MessageSquare } from "lucide-react";
 
 const PlanCheck = () => (
   <svg
@@ -138,75 +137,7 @@ export default async function CatalogPage() {
       <Header user={user} hasReviews={approvedReviews.length > 0} />
 
       {/* ── HERO ── */}
-      <section className="hero" aria-label="Introduction">
-        {/* Decorative right-side glow */}
-        <div style={{
-          position: "absolute",
-          bottom: "25%",
-          right: "25%",
-          width: 400,
-          height: 400,
-          borderRadius: "50%",
-          background: "rgba(96, 94, 94, 0.03)",
-          filter: "blur(100px)",
-          pointerEvents: "none",
-          zIndex: 0,
-        }} />
-        <div className="hero__inner" style={{ position: "relative", zIndex: 1 }}>
-          <div className="hero-content animate-fade-in-up">
-            <span className="hero-badge eyebrow" style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "6px 14px",
-              borderRadius: 9999,
-              background: "rgba(147, 138, 135, 0.1)",
-              border: "1px solid rgba(147, 138, 135, 0.15)",
-              color: "var(--storm)",
-              marginBottom: 20,
-            }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--storm)", animation: "pulse 2s ease-in-out infinite", display: "block" }} aria-hidden="true" />
-              1:1 Viva Ready Projects
-            </span>
-            <h1>
-              Build Your Resume.<br />
-              We&apos;ll Handle<br />
-              the Projects.
-            </h1>
-            <p className="desc">
-              Modern full-stack projects with deployment, documentation and setup support—so you can spend your time preparing for placements.
-            </p>
-
-            <div className="focus">
-              You focus on
-              <HeroTyping />
-            </div>
-
-            <div className="actions" style={{ display: "flex", gap: "12px", marginTop: "24px" }}>
-              <a href="#projects" className="btn primary" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 28px", height: 52, borderRadius: 14, fontWeight: 600, fontSize: 15, textDecoration: "none", background: "linear-gradient(135deg, #938A87, #605E5E)", color: "#0A0A0A" }}>Browse Projects</a>
-              <a href="#custom-build" className="btn secondary" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "0 28px", height: 52, borderRadius: 14, fontWeight: 500, fontSize: 15, textDecoration: "none", background: "transparent", border: "1px solid var(--dgrey)", color: "var(--rhine)" }}>Custom Build</a>
-            </div>
-
-            {/* Social proof */}
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 32 }}>
-              <div style={{ display: "flex", marginLeft: -4 }}>
-                {["face1","face2","face3","face4"].map((seed) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={seed} src={`https://picsum.photos/seed/${seed}/80/80.jpg`} alt="" style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid var(--angst)", objectFit: "cover", marginLeft: -8 }} />
-                ))}
-                <div style={{ width: 32, height: 32, borderRadius: "50%", border: "2px solid var(--angst)", background: "var(--theend)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: "var(--storm)", marginLeft: -8 }}>+50</div>
-              </div>
-              <div>
-                <p style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>50+ students</p>
-                <p style={{ color: "var(--rhine)", fontSize: 12 }}>built their resumes with us</p>
-              </div>
-            </div>
-          </div>
-          <div className="hero-visual-wrap animate-scale-in delay-200">
-            <HeroVisual />
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       <main id="main-content">
         {/* ── PROJECTS ── */}
@@ -230,13 +161,6 @@ export default async function CatalogPage() {
               <p className="section-label">Pricing</p>
               <h2 id="pricing-title" className="section-title" style={{ textAlign: "center" }}>Simple <span className="text-gradient">Pricing</span></h2>
               <p className="section-desc" style={{ textAlign: "center" }}>No hidden fees. Pick a plan, get your project, and start building.</p>
-              {/* Toggle decorative */}
-              <div style={{ display: "inline-flex", background: "var(--thamar)", border: "1px solid var(--dgrey)", borderRadius: "999px", padding: "4px", marginTop: "24px", gap: "4px" }}>
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "#E8E4E2", background: "var(--theend)", padding: "6px 16px", borderRadius: "999px", cursor: "default" }}>One-off</span>
-                <span style={{ fontSize: "12px", fontWeight: 500, color: "var(--storm)", padding: "6px 16px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "6px", cursor: "default" }}>
-                  Bulk License <span style={{ fontSize: "9px", background: "rgba(232, 228, 226, 0.1)", color: "#E8E4E2", padding: "1px 6px", borderRadius: "10px", fontWeight: 600 }}>Save 35%</span>
-                </span>
-              </div>
             </div>
 
             <div className="plans-grid scroll-reveal">
@@ -357,33 +281,6 @@ export default async function CatalogPage() {
                   <div><h3>100+</h3><span>Posts</span></div>
                   <div><h3>10+</h3><span>Projects</span></div>
                 </div>
-
-                <div className="about-feed">
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig1.png" alt="Instagram Post 1" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig2.png" alt="Instagram Post 2" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig3.png" alt="Instagram Post 3" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig4.png" alt="Instagram Post 4" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig5.png" alt="Instagram Post 5" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                  <div className="about-feed-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/instagram/ig6.png" alt="Instagram Post 6" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "10px", display: "block" }} />
-                  </div>
-                </div>
               </div>
 
               <div className="about-right">
@@ -436,52 +333,66 @@ export default async function CatalogPage() {
               </div>
             </div>
 
-            <div className="about-metrics">
-              <div className="about-metric">
-                <h3>10+</h3>
-                <p>Projects Built</p>
-              </div>
-
-              <div className="about-metric">
-                <h3>10K+</h3>
-                <p>Instagram Community</p>
-              </div>
-
-              <div className="about-metric">
-                <h3>AI</h3>
-                <p>Powered Projects</p>
-              </div>
-
-              <div className="about-metric">
-                <h3>1:1</h3>
-                <p>Project Support</p>
-              </div>
-            </div>
           </div>
         </section>
 
 
         {/* ── REVIEWS / FEEDBACK ── */}
         {approvedReviews.length > 0 && (
-          <section id="reviews" className="section section--soft" aria-labelledby="reviews-title">
-            <div className="container">
-              <div className="section-head section-head--center">
+          <section id="reviews" className="relative section bg-black overflow-hidden" aria-labelledby="reviews-title">
+            {/* Background grid */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-40"
+              style={{
+                backgroundImage: "linear-gradient(rgba(54,54,54,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,54,0.15) 1px, transparent 1px)",
+                backgroundSize: "60px 60px",
+                maskImage: "radial-gradient(ellipse 60% 50% at 50% 50%, black 40%, transparent 100%)",
+                WebkitMaskImage: "radial-gradient(ellipse 60% 50% at 50% 50%, black 40%, transparent 100%)",
+              }}
+            />
+            {/* Glow blob */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-storm/[0.02] blur-[120px] pointer-events-none" />
+
+            <div className="container relative z-10">
+              <div className="section-head section-head--center scroll-reveal">
                 <p className="section-label">Testimonials</p>
                 <h2 id="reviews-title" className="section-title">What students <span className="text-gradient">are saying</span></h2>
                 <p className="section-desc">Real reviews from B.Tech students who defended these projects in their final-year viva.</p>
               </div>
-              <div className="reviews-grid">
+              <div className="reviews-grid scroll-reveal">
                 {approvedReviews.map((review) => (
-                  <div key={review.id} className="review-card">
-                    <div className="review-stars" aria-label={`${review.stars} stars`}>
-                      {Array.from({ length: review.stars }).map((_, i) => (
-                        <span key={i} className="star" aria-hidden="true">★</span>
-                      ))}
+                  <div key={review.id} className="review-card relative overflow-hidden group">
+                    {/* Background glow on hover */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-storm/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+                    {/* Top row: stars and Quote icon */}
+                    <div className="flex justify-between items-start mb-5">
+                      <div className="review-stars flex gap-1" aria-label={`${review.stars} stars`}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-4 h-4 ${i < review.stars
+                                ? "text-storm fill-storm/20"
+                                : "text-dgrey fill-none"
+                              }`}
+                          />
+                        ))}
+                      </div>
+                      <Quote className="w-8 h-8 text-storm/10 group-hover:text-storm/20 transition-colors duration-300 transform -rotate-180" />
                     </div>
-                    <p className="review-content">&ldquo;{review.content}&rdquo;</p>
-                    <div className="review-meta">
-                      <span className="review-name">{review.name}</span>
-                      <span className="review-role">{review.role}</span>
+
+                    <p className="review-content relative z-10 text-sm text-rhine leading-relaxed mb-6">
+                      &ldquo;{review.content}&rdquo;
+                    </p>
+
+                    <div className="review-meta flex items-center gap-3 pt-4 border-t border-dgrey/20">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-storm/10 to-rhine/10 border border-storm/20 flex items-center justify-center text-storm font-bold text-sm">
+                        {review.name.charAt(0)}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="review-name text-white font-semibold text-sm">{review.name}</span>
+                        <span className="review-role text-xs text-rhine">{review.role}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -491,25 +402,93 @@ export default async function CatalogPage() {
         )}
 
         {/* ── PUBLIC FEEDBACK FORM ── */}
-        <section id="feedback" className="section" aria-labelledby="feedback-title">
+        <section id="feedback" className="section bg-black" aria-labelledby="feedback-title">
           <div className="container" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div className="section-head section-head--center" style={{ textAlign: "center", margin: "0 auto 32px", display: "flex", flexDirection: "column", alignItems: "center" }}>
-              <p className="section-label">Feedback</p>
+              <p className="section-label">YOUR TURN</p>
               <h2 id="feedback-title" className="section-title">Share Your <span className="text-gradient">Experience</span></h2>
+              <p className="section-desc" style={{ textAlign: "center", marginTop: "12px" }}>
+                Used one of our projects? We&apos;d love to hear how it went.<br />
+                Your feedback helps us improve.
+              </p>
             </div>
-            <FeedbackForm />
+            <FeedbackForm projects={activeProjects} />
           </div>
         </section>
 
         {/* ── CUSTOM BUILD ── */}
-        <section id="custom-build" className="section section--soft" aria-labelledby="custom-build-title">
-          <div className="container container--narrow">
-            <div className="section-head section-head--center">
-              <p className="section-label">Custom Build</p>
-              <h2 id="custom-build-title" className="section-title">Request a <span className="text-gradient">custom build</span></h2>
-              <p className="section-desc">Tell me what you need. I&apos;ll reply within a few hours with a tailored quote and timeline.</p>
+        <section id="custom-build" className="relative section bg-black overflow-hidden" aria-labelledby="custom-build-title">
+          {/* Background grid */}
+          <div 
+            className="absolute inset-0 pointer-events-none opacity-45" 
+            style={{
+              backgroundImage: "linear-gradient(rgba(54,54,54,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(54,54,54,0.15) 1px, transparent 1px)",
+              backgroundSize: "60px 60px",
+              maskImage: "radial-gradient(ellipse 60% 50% at 50% 50%, black 40%, transparent 100%)",
+              WebkitMaskImage: "radial-gradient(ellipse 60% 50% at 50% 50%, black 40%, transparent 100%)",
+            }}
+          />
+          {/* Glow blob */}
+          <div className="absolute top-1/2 left-1/4 w-[400px] h-[400px] rounded-full bg-storm/[0.02] blur-[100px] pointer-events-none" />
+
+          <div className="container relative z-10">
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+              
+              {/* Left Column: Description & Steps */}
+              <div className="max-w-xl">
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="w-6 h-[1.5px] bg-storm"></div>
+                  <span className="text-storm text-xs font-semibold tracking-[0.2em] uppercase">Custom</span>
+                </div>
+
+                <h2 id="custom-build-title" className="text-4xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight mb-6 text-white">
+                  Need something <span className="text-gradient">custom?</span>
+                </h2>
+
+                <p className="text-rhine text-base sm:text-lg leading-relaxed mb-10">
+                  Have a specific project idea? Need a project tailored to your course requirements? I&apos;ll build it from scratch just for you.
+                </p>
+
+                {/* Steps */}
+                <div className="flex flex-col gap-6">
+                  <div className="flex gap-4 items-start">
+                    <div className="w-10 h-10 rounded-xl bg-thamar border border-dgrey/30 flex items-center justify-center text-storm flex-shrink-0">
+                      <Lightbulb className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-semibold text-sm">Share your idea</h4>
+                      <p className="text-rhine text-xs mt-1">Describe what you need — domain, features, tech stack preferences.</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4 items-start">
+                    <div className="w-10 h-10 rounded-xl bg-thamar border border-dgrey/30 flex items-center justify-center text-storm flex-shrink-0">
+                      <Code className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-semibold text-sm">I build it</h4>
+                      <p className="text-rhine text-xs mt-1">Clean code, proper docs, and a video walkthrough — delivered to you.</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4 items-start">
+                    <div className="w-10 h-10 rounded-xl bg-thamar border border-dgrey/30 flex items-center justify-center text-storm flex-shrink-0">
+                      <Rocket className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-semibold text-sm">Ship it</h4>
+                      <p className="text-rhine text-xs mt-1">You own it completely. Add it to your resume, portfolio, or submit it as-is.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Form Card */}
+              <div className="w-full">
+                <CustomBuildForm />
+              </div>
+
             </div>
-            <CustomBuildForm />
           </div>
         </section>
 

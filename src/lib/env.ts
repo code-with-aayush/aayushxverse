@@ -75,6 +75,12 @@ if (isProd) {
       `Set them in your Vercel project settings before deploying.`
     );
   }
+
+  if (!result.data.UPSTASH_REDIS_REST_URL || !result.data.UPSTASH_REDIS_REST_TOKEN) {
+    throw new Error(
+      "Refusing to start in production: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required for shared rate limiting."
+    );
+  }
 }
 
 export const env = result.data;

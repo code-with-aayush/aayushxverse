@@ -30,11 +30,9 @@ export async function submitCustomRequest(formData: FormData): Promise<CustomReq
     name: formData.get("name"),
     email: formData.get("email"),
     domain: formData.get("domain"),
-    builtBefore: formData.get("builtBefore"),
-    project: formData.get("project"),
+    techStack: formData.get("techStack"),
     projectIdea: formData.get("projectIdea"),
-    requirements: formData.get("requirements"),
-    deadline: formData.get("deadline"),
+    budgetRange: formData.get("budgetRange"),
   });
 
   if (!parsed.success) {
@@ -47,12 +45,10 @@ export async function submitCustomRequest(formData: FormData): Promise<CustomReq
   }
 
   // Compile individual fields into a beautifully formatted structured message string
-  const messageText = `Domain: ${parsed.data.domain}
-Built project before?: ${parsed.data.builtBefore}
-Project: ${parsed.data.project}
-Project Idea: ${parsed.data.projectIdea}
-Other Requirements: ${parsed.data.requirements || "None"}
-Deadline: ${parsed.data.deadline}`;
+  const messageText = `Project Domain: ${parsed.data.domain}
+Preferred Tech Stack: ${parsed.data.techStack}
+Project Description: ${parsed.data.projectIdea}
+Budget Range: ${parsed.data.budgetRange}`;
 
   await onContactCreated({
     name: parsed.data.name,

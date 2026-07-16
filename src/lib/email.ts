@@ -314,7 +314,7 @@ export async function sendBookingConfirmationToBuyerEmail(bookingId: string): Pr
         ? `<p>Your slot is secured (upfront booking payment of <strong>₹${Math.round(row.booking.securityAmount / 100)}</strong> paid)! I'll review the details and confirm shortly.</p>` 
         : `<p>This is a standard booking request. I'll review availability and confirm your slot within 24 hours.</p>`
       }
-      <p>You can track the status of your build anytime in your <a href="https://devprojects.in/dashboard">dashboard</a>.</p>
+      <p>You can track the status of your build anytime in your <a href="https://aayushxverse.in/dashboard">dashboard</a>.</p>
       <br/>
       ${renderInvoiceHtml({ booking: row.booking, project: row.project, user: row.user, isReceipt: false })}
       <p>— Aayush</p>
@@ -419,7 +419,7 @@ export async function sendBookingConfirmedEmail(args: {
   const resend = getClient();
   if (!resend) return;
 
-  const dashboard = args.dashboardUrl ?? "https://devprojects.in/dashboard";
+  const dashboard = args.dashboardUrl ?? "https://aayushxverse.in/dashboard";
 
   await resend.emails.send({
     from: FROM,
@@ -446,7 +446,7 @@ export async function sendBookingRejectedEmail(args: {
   const resend = getClient();
   if (!resend) return;
 
-  const dashboard = args.dashboardUrl ?? "https://devprojects.in/dashboard";
+  const dashboard = args.dashboardUrl ?? "https://aayushxverse.in/dashboard";
   const reasonHtml = args.reason
     ? `<p><strong>Reason:</strong> ${escape(args.reason)}</p>`
     : "<p>Unfortunately no slots are available right now for this project.</p>";

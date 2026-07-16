@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
 
+  // Auth check before rate limiting to avoid burning limit slots on unauthenticated requests
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -89,8 +90,12 @@ export async function POST(req: Request) {
   }
 
   const rzpOrder = await fetchRazorpayOrder(body.razorpayOrderId);
+  if (!rzpOrder) {
+    return NextResponse.json({ error: "Could not verify payment amount" }, { status: 502 });
+  }
+
   const finalAmountPaise = Math.max(0, (row.booking.totalAmount || 0) - (row.booking.securityAmount || 0));
-  if (rzpOrder && rzpOrder.amount !== finalAmountPaise) {
+  if (rzpOrder.amount !== finalAmountPaise) {
     return NextResponse.json({ error: "Payment amount mismatch" }, { status: 400 });
   }
 

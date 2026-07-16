@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { bookings, projects, users, type Booking, type Project, type User } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
-import { verifyPaymentSignature } from "@/lib/razorpay";
+import { fetchRazorpayOrder, verifyPaymentSignature } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { onBookingCreated } from "@/lib/notify";
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
 
+  // Auth check before rate limiting to avoid burning limit slots on unauthenticated requests
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -108,6 +109,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Order ID mismatch" }, { status: 400 });
   }
 
+  const rzpOrder = await fetchRazorpayOrder(body.razorpayOrderId);
+  if (!rzpOrder) {
+    return NextResponse.json({ error: "Could not verify security payment amount" }, { status: 502 });
+  }
+
+  const expectedAmount = Math.max(...batchRows.map((r) => r.booking.securityAmount || 0));
+  if (rzpOrder.amount !== expectedAmount) {
+    return NextResponse.json({ error: "Security payment amount mismatch" }, { status: 400 });
+  }
+
   // Check if already processed
   const unpaid = batchRows.filter((r) => r.booking.status === "awaiting_security_payment" && !r.booking.securityPaid);
   if (unpaid.length === 0) {
@@ -125,6 +136,7 @@ export async function POST(req: Request) {
     .where(
       and(
         eq(bookings.securityRazorpayOrderId, body.razorpayOrderId),
+        eq(bookings.userId, session.user.id),
         eq(bookings.securityPaid, false)
       )
     )

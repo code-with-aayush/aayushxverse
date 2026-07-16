@@ -5,6 +5,7 @@ import { cartItems, projects } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { stripHtml } from "@/lib/security";
+import { getClientIp, rateLimit } from "@/lib/ratelimit";
 
 // GET /api/cart — returns DB cart for logged-in user
 export async function GET() {
@@ -33,6 +34,12 @@ export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = await getClientIp();
+  const limitRes = await rateLimit(ip, 30, 60, "cart_post");
+  if (!limitRes.success) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
   }
 
   let body: unknown;
@@ -99,9 +106,15 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "projectId required" }, { status: 400 });
   }
 
+  // Validate projectId is a UUID to prevent arbitrary DB lookups
+  const uuidResult = z.string().uuid().safeParse(projectId);
+  if (!uuidResult.success) {
+    return NextResponse.json({ error: "Invalid projectId" }, { status: 400 });
+  }
+
   await db
     .delete(cartItems)
-    .where(and(eq(cartItems.userId, session.user.id), eq(cartItems.projectId, projectId)));
+    .where(and(eq(cartItems.userId, session.user.id), eq(cartItems.projectId, uuidResult.data)));
 
   return NextResponse.json({ ok: true });
 }

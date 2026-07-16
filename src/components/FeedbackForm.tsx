@@ -5,7 +5,11 @@ import { submitFeedback } from "@/app/actions";
 import { Star } from "lucide-react";
 import { Button } from "./ui/Button";
 
-export function FeedbackForm() {
+interface FeedbackFormProps {
+  projects?: { slug: string; name: string }[];
+}
+
+export function FeedbackForm({ projects = [] }: FeedbackFormProps) {
   const [isPending, startTransition] = useTransition();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,14 +41,7 @@ export function FeedbackForm() {
   }
 
   return (
-    <div className="form-card" style={{ maxWidth: "600px", margin: "40px auto 0" }}>
-      <h3 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "6px", textAlign: "center", color: "var(--text)", fontFamily: "var(--display)", letterSpacing: "-0.01em" }}>
-        Share Your Experience
-      </h3>
-      <p style={{ color: "var(--text-soft)", fontSize: "14px", marginBottom: "24px", textAlign: "center", lineHeight: 1.55 }}>
-        Your review helps future students decide with confidence. We&apos;ll publish it after a quick review.
-      </p>
-
+    <div className="form-card w-full max-w-4xl" style={{ margin: "40px auto 0" }}>
       {success && (
         <div className="alert alert-info" style={{ marginBottom: "20px" }}>
           Thank you! Your testimonial has been submitted for moderation.
@@ -53,39 +50,62 @@ export function FeedbackForm() {
 
       {error && <div className="alert alert-error" style={{ marginBottom: "20px" }}>{error}</div>}
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         {/* Honeypot field for bot protection */}
         <div style={{ display: "none" }} aria-hidden="true">
           <label htmlFor="feedback_confirm_email">Leave this field blank</label>
           <input id="feedback_confirm_email" name="confirm_email" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div>
-          <label className="input-label" htmlFor="feedback-name">Your name</label>
-          <input
-            id="feedback-name"
-            className="input-field"
-            name="name"
-            type="text"
-            required
-            maxLength={100}
-            placeholder="e.g. Aman Gupta"
-          />
-          {fieldErrors.name && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.name}</p>}
+        {/* 2-column layout for Name and College / Role on desktop */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="input-label" htmlFor="feedback-name">Name</label>
+            <input
+              id="feedback-name"
+              className="input-field"
+              name="name"
+              type="text"
+              required
+              maxLength={100}
+              placeholder="Your name"
+            />
+            {fieldErrors.name && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.name}</p>}
+          </div>
+
+          <div>
+            <label className="input-label" htmlFor="feedback-role">College / Role</label>
+            <input
+              id="feedback-role"
+              className="input-field"
+              name="role"
+              type="text"
+              required
+              maxLength={100}
+              placeholder="e.g. CS Student, VIT"
+            />
+            {fieldErrors.role && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.role}</p>}
+          </div>
         </div>
 
+        {/* Which project did you use? select element */}
         <div>
-          <label className="input-label" htmlFor="feedback-role">Role / College info</label>
-          <input
-            id="feedback-role"
-            className="input-field"
-            name="role"
-            type="text"
+          <label className="input-label" htmlFor="feedback-project">Which project did you use?</label>
+          <select
+            id="feedback-project"
+            className="input-field select-dark"
+            name="projectSlug"
             required
-            maxLength={100}
-            placeholder="e.g. Placed at TCS · VIT BTech"
-          />
-          {fieldErrors.role && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.role}</p>}
+            defaultValue=""
+          >
+            <option value="" disabled hidden>Select a project</option>
+            {projects.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          {fieldErrors.projectSlug && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.projectSlug}</p>}
         </div>
 
         <div>
@@ -107,7 +127,7 @@ export function FeedbackForm() {
         </div>
 
         <div>
-          <label className="input-label" htmlFor="feedback-content">Review / Message</label>
+          <label className="input-label" htmlFor="feedback-content">Your Review</label>
           <textarea
             id="feedback-content"
             className="input-field"
@@ -115,14 +135,14 @@ export function FeedbackForm() {
             rows={4}
             required
             maxLength={2000}
-            placeholder="How was the project walkthrough? Was it easy to defend in your viva?..."
+            placeholder="Tell us about your experience..."
             style={{ resize: "vertical", fontFamily: "inherit" }}
           />
           {fieldErrors.content && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.content}</p>}
         </div>
 
-        <Button type="submit" variant="primary" style={{ width: "100%", marginTop: "8px" }} disabled={isPending}>
-          {isPending ? "Submitting..." : "Submit Testimonial"}
+        <Button type="submit" variant="primary" size="lg" style={{ width: "100%", marginTop: "8px" }} disabled={isPending}>
+          {isPending ? "Submitting..." : "Submit Review"}
         </Button>
       </form>
     </div>

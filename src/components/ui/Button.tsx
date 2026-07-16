@@ -103,20 +103,27 @@ type Ripple = {
 };
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-primary-foreground hover:opacity-90 shadow-[0_4px_20px_rgba(250,250,247,0.15)]",
-  secondary: "border border-border bg-card text-foreground hover:border-border/80 hover:bg-card-soft",
-  ghost: "text-muted-foreground hover:text-foreground hover:bg-card-soft",
-  outline: "border border-border bg-transparent text-foreground hover:bg-card-soft",
+  // Primary: Warm gradient background with deep dark text and a subtle glow shadow
+  primary: "bg-gradient-to-r from-storm to-rhine text-angst hover:shadow-xl hover:shadow-storm/15 shadow-[0_4px_20px_rgba(147,138,135,0.15)]",
+
+  // Secondary: Transparent with thin dgrey border, muted text, hover brightens
+  secondary: "border border-dgrey bg-transparent text-rhine hover:border-rhine hover:text-white",
+
+  ghost: "text-rhine hover:text-white hover:bg-theend",
+  outline: "border border-dgrey bg-transparent text-rhine hover:border-rhine hover:text-white hover:bg-theend",
 };
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
   sm: "h-9 px-4 text-xs gap-1.5 rounded-lg",
   md: "h-11 px-5 text-sm gap-2 rounded-xl",
-  lg: "h-13 px-6 text-base gap-2 rounded-2xl",
+
+  // Large: Height 50px, horizontal padding 38px, 14px border radius, text-sm
+  lg: "h-[45px] px-[35px] text-sm font-semibold gap-2.5 rounded-[14px]",
+
   icon: "h-9 w-9 rounded-lg",
 };
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 export const Button = forwardRef<any, ButtonProps>(
   function Button(

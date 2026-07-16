@@ -56,6 +56,7 @@ export type ContactInput = z.infer<typeof contactSchema>;
 export const reviewSchema = z.object({
   name: z.string().min(2, "Name is required").max(100).transform(stripHtml),
   role: z.string().min(2, "Role/College is required").max(100).transform(stripHtml),
+  projectSlug: z.string().max(100).optional().or(z.literal("")).transform((v) => v ? stripHtml(v) : ""),
   stars: z.preprocess((val) => Number(val), z.number().int().min(1).max(5)),
   content: z.string().min(10, "Review must be at least 10 characters").max(2000).transform(stripHtml),
 });
@@ -64,10 +65,8 @@ export const customBuildSchema = z.object({
   name: z.string().min(2, "Name is required").max(100).transform(stripHtml),
   email: z.string().email("Valid email required").max(254).transform(stripHtml),
   domain: z.string().min(2, "Project domain is required").max(100).transform(stripHtml),
-  builtBefore: z.string().min(1, "Selection is required").max(100).transform(stripHtml),
-  project: z.string().min(2, "Project title is required").max(100).transform(stripHtml),
-  projectIdea: z.string().min(5, "Project idea/description is required").max(2000).transform(stripHtml),
-  requirements: z.string().max(2000).optional().or(z.literal("")).transform((v) => v ? stripHtml(v) : ""),
-  deadline: z.string().min(2, "Deadline/Timeline is required").max(100).transform(stripHtml),
+  techStack: z.string().min(2, "Preferred tech stack is required").max(100).transform(stripHtml),
+  projectIdea: z.string().min(5, "Project description is required").max(2000).transform(stripHtml),
+  budgetRange: z.string().min(1, "Budget range is required").max(100).transform(stripHtml),
 });
 
