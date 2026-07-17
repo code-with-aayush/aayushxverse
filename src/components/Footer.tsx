@@ -35,37 +35,17 @@ export function Footer() {
           <h6>Socials</h6>
           <ul>
             <li>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
-            </li>
-            <li>
               <a href="https://instagram.com/aayushxverse" target="_blank" rel="noopener noreferrer">Instagram</a>
             </li>
-            <li>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">Twitter</a>
-            </li>
-            <li>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            </li>
-          </ul>
-        </div>
-
-        {/* Legal column */}
-        <div className="site-footer__col">
-          <h6>Legal</h6>
-          <ul>
-            <li><Link href="/login">Privacy Policy</Link></li>
-            <li><Link href="/login">Terms of Service</Link></li>
-            <li><Link href="/login">Cookie Policy</Link></li>
           </ul>
         </div>
 
         {/* Register column */}
         <div className="site-footer__col">
-          <h6>Register</h6>
+          <h6>Account</h6>
           <ul>
             <li><Link href="/login">Sign Up</Link></li>
             <li><Link href="/login">Login</Link></li>
-            <li><Link href="/login">Forgot Password</Link></li>
           </ul>
         </div>
       </div>

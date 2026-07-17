@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { onBookingCreated } from "@/lib/notify";
 import { getClientIp, rateLimit } from "@/lib/ratelimit";
+import { incrementCouponUsage } from "@/app/admin/actions";
 
 type BatchRow = {
   booking: Booking;
@@ -162,6 +163,15 @@ export async function POST(req: Request) {
       notes: r.booking.notes || undefined,
       createdAt: r.booking.createdAt,
     }).catch((e) => console.error("[notify] booking sync after security pay failed:", e));
+  }
+
+  // Increment coupon usage count for each booking that had a coupon applied
+  for (const r of batchRows) {
+    if (r.booking.couponCode && updatedBookings.some((u) => u.id === r.booking.id)) {
+      await incrementCouponUsage(r.booking.couponCode).catch((e) =>
+        console.error("[coupon] failed to increment usage for", r.booking.couponCode, e)
+      );
+    }
   }
 
   revalidatePath("/dashboard");
