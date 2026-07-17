@@ -6,6 +6,7 @@ import { verifyWebhookSignature } from "@/lib/razorpay";
 import { revalidatePath } from "next/cache";
 import { sendPaymentReceiptEmail } from "@/lib/email";
 import { onBookingCreated } from "@/lib/notify";
+import { incrementCouponUsageForBookings } from "@/lib/coupon";
 
 type WebhookEvent = {
   entity: string;
@@ -137,6 +138,11 @@ export async function POST(req: Request) {
         createdAt: r.booking.createdAt,
       }).catch((e) => console.error("[notify] webhook batch security sync failed:", e));
     }
+
+    // Increment coupon usage count once per distinct coupon code in this batch
+    await incrementCouponUsageForBookings(
+      batchRows.map((r) => ({ couponCode: r.booking.couponCode }))
+    ).catch((e) => console.error("[coupon] webhook: failed to increment usage:", e));
 
     revalidatePath("/dashboard");
     revalidatePath("/admin");
