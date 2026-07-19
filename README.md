@@ -2,7 +2,6 @@
 
 A production-grade BTech final-year project catalog. Browse projects, pick a support package, pay a small security deposit, get a live demo, and pay the rest after approval.
 
-**Live site:** https://devprojects.co (Vercel)
 
 ---
 
