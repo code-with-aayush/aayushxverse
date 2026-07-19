@@ -158,7 +158,7 @@ export function Hero() {
               className="text-rhine text-base sm:text-lg leading-relaxed !mb-8 max-w-md"
               variants={itemVariants}
             >
-              Real-world mini projects delivered with clean code, proper documentation, and guided walkthroughs — so you can focus on learning, not scrambling.
+              Real-world projects delivered with clean code, proper documentation, and guided walkthroughs — so you can focus on learning, not scrambling.
             </motion.p>
 
             {/* CTA Buttons */}
