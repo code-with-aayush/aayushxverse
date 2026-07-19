@@ -39,11 +39,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${project.name} · DevProjects`,
     description: project.tagline,
-    alternates: { canonical: `https://devprojects.co/projects/${project.slug}` },
+    alternates: { canonical: `https://aayushxverse.in/projects/${project.slug}` },
     openGraph: {
       title: project.name,
       description: project.tagline,
-      url: `https://devprojects.co/projects/${project.slug}`,
+      url: `https://aayushxverse.in/projects/${project.slug}`,
       type: "website",
     },
   };

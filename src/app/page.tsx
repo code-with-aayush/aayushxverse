@@ -37,13 +37,13 @@ export function generateMetadata(): Metadata {
     description:
       "Real full-stack projects for your BTech final year. Built with modern tech, delivered with source code ownership, deployed to your account, and defensible in your viva.",
     alternates: {
-      canonical: "https://devprojects.co",
+      canonical: "https://aayushxverse.in",
     },
     openGraph: {
       title: "DevProjects — Production-grade BTech final year projects",
       description:
         "Real full-stack projects. Built to defend, not just to submit.",
-      url: "https://devprojects.co",
+      url: "https://aayushxverse.in",
       siteName: "DevProjects",
       locale: "en_IN",
       type: "website",
