@@ -148,9 +148,9 @@ export function Hero() {
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight !mb-6 text-[#E8E4E2]"
               variants={itemVariants}
             >
-              <span className="block md:inline whitespace-nowrap">Build Your Resume.</span><br className="hidden lg:inline" />{" "}
-              <span className="text-gradient">We&apos;ll Handle the</span><br className="hidden lg:inline" />{" "}
-              <span className="text-gradient">Projects.</span>
+              <span className="block md:inline whitespace-nowrap">BTech Final Year</span><br className="hidden lg:inline" />{" "}
+              <span className="text-gradient">Projects — Built to</span><br className="hidden lg:inline" />{" "}
+              <span className="text-gradient">Defend.</span>
             </motion.h1>
 
             {/* Description */}

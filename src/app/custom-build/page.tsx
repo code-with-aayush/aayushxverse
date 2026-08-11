@@ -4,7 +4,24 @@ import { Footer } from "@/components/Footer";
 import { CustomBuildForm } from "./CustomBuildForm";
 import { auth } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Request a Custom Build · DevProjects" };
+export const metadata: Metadata = {
+  title: "Request a Custom BTech Project — Built to Your Specs",
+  description:
+    "Need a custom BTech final year project? Tell us your idea and we'll build it with clean code, documentation, and viva support. Starting ₹2,499.",
+  alternates: { canonical: "https://aayushxverse.in/custom-build" },
+  openGraph: {
+    title: "Custom BTech Final Year Project — Your Idea, Built for You",
+    description: "Get a tailored college project built from scratch with modern tech, deployment, and full viva support.",
+    url: "https://aayushxverse.in/custom-build",
+    siteName: "DevProjects by Aayushxverse",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Custom BTech Project — Built to Your Specs",
+    description: "Your idea, built with clean code and viva support. Starting ₹2,499.",
+  },
+};
 
 export default async function CustomBuildPage() {
   const session = await auth();

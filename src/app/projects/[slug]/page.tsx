@@ -37,14 +37,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return { title: "Project not found · DevProjects" };
 
   return {
-    title: `${project.name} · DevProjects`,
-    description: project.tagline,
+    title: `${project.name} — BTech Final Year Project`,
+    description: `${project.tagline} Full source code, documentation & viva support. Built with modern tech. Starting ₹999.`,
     alternates: { canonical: `https://aayushxverse.in/projects/${project.slug}` },
     openGraph: {
-      title: project.name,
+      title: `${project.name} — BTech Final Year Project`,
       description: project.tagline,
       url: `https://aayushxverse.in/projects/${project.slug}`,
+      siteName: "DevProjects by Aayushxverse",
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.name} — BTech Project with Source Code`,
+      description: project.tagline,
     },
   };
 }
@@ -87,8 +93,30 @@ export default async function ProjectDetailPage({ params }: Props) {
       }
     : null;
 
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${project.name} — BTech Final Year Project`,
+    description: project.tagline,
+    url: `https://aayushxverse.in/projects/${project.slug}`,
+    brand: { "@type": "Brand", name: "DevProjects" },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "INR",
+      lowPrice: "999",
+      highPrice: "1999",
+      offerCount: "3",
+      availability: "https://schema.org/InStock",
+    },
+    category: "Educational Software",
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
       <a
         href="#main-content"
         className="skip-link sr-only"

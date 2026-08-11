@@ -33,25 +33,25 @@ import { auth } from "@/lib/auth";
 
 export function generateMetadata(): Metadata {
   return {
-    title: "DevProjects — Production-grade BTech final year projects",
+    title: "BTech Final Year Projects with Source Code & Viva Support | DevProjects",
     description:
-      "Real full-stack projects for your BTech final year. Built with modern tech, delivered with source code ownership, deployed to your account, and defensible in your viva.",
+      "Buy production-grade BTech CSE final year projects with full source code, documentation, deployment & viva support. Built with Next.js, React, TypeScript, PostgreSQL. Starting ₹999.",
     alternates: {
       canonical: "https://aayushxverse.in",
     },
     openGraph: {
-      title: "DevProjects — Production-grade BTech final year projects",
+      title: "BTech Final Year Projects — Source Code, Docs & Viva Support",
       description:
-        "Real full-stack projects. Built to defend, not just to submit.",
+        "Production-grade college projects built with modern tech. Source code ownership, deployed to your account, and defensible in your viva. Starting ₹999.",
       url: "https://aayushxverse.in",
-      siteName: "DevProjects",
+      siteName: "DevProjects by Aayushxverse",
       locale: "en_IN",
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: "DevProjects — BTech final year projects",
-      description: "Real full-stack projects. Built to defend, not just to submit.",
+      title: "BTech Final Year Projects — Source Code & Viva Support",
+      description: "Production-grade college projects. Built to defend, not just submit. Starting ₹999.",
     },
   };
 }
@@ -145,7 +145,7 @@ export default async function CatalogPage() {
           <div className="container">
             <div className="section-head scroll-reveal">
               <p className="section-label">Project catalog</p>
-              <h2 id="catalog-title" className="section-title">Projects. <span className="text-gradient">Pick yours.</span></h2>
+              <h2 id="catalog-title" className="section-title">BTech Project <span className="text-gradient">Catalog</span></h2>
               <p className="section-desc">Each project solves a real-world problem with clean, production-level code. Build-ready, vetted, and fully defensible.</p>
             </div>
 
@@ -159,7 +159,7 @@ export default async function CatalogPage() {
           <div className="container">
             <div className="section-head section-head--center" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "48px" }}>
               <p className="section-label">Pricing</p>
-              <h2 id="pricing-title" className="section-title" style={{ textAlign: "center" }}>Simple <span className="text-gradient">Pricing</span></h2>
+              <h2 id="pricing-title" className="section-title" style={{ textAlign: "center" }}>Project Pricing — <span className="text-gradient">Starting ₹999</span></h2>
               <p className="section-desc" style={{ textAlign: "center" }}>No hidden fees. Pick a plan, get your project, and start building.</p>
             </div>
 
