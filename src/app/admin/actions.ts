@@ -151,6 +151,27 @@ export async function setStatus(formData: FormData) {
   return result;
 }
 
+export async function deleteBooking(bookingId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAdmin();
+
+  const [row] = await db
+    .select({ booking: bookings })
+    .from(bookings)
+    .where(eq(bookings.id, bookingId))
+    .limit(1);
+
+  if (!row) return { ok: false, error: "Booking not found" };
+  if (row.booking.status !== "cancelled") {
+    return { ok: false, error: "Only cancelled bookings can be deleted" };
+  }
+
+  await db.delete(bookings).where(eq(bookings.id, bookingId));
+
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+
 // ============================================================
 // Reviews
 // ============================================================
