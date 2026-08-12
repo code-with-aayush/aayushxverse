@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { markDemoReady, setStatus, confirmBooking, rejectBooking } from "./actions";
+import { markDemoReady, setStatus, confirmBooking, rejectBooking, deleteBooking } from "./actions";
 
 type Props = {
   bookingId: string;
@@ -25,6 +25,7 @@ export function AdminBookingRow(p: Props) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [demoUrl, setDemoUrl] = useState(p.demoUrl ?? "");
+  const [deleted, setDeleted] = useState(false);
 
   const rupees = p.totalAmount ? Math.round(p.totalAmount / 100) : 0;
   const isAwaitingConfirmation = p.status === "confirmation_pending";
@@ -74,6 +75,22 @@ export function AdminBookingRow(p: Props) {
       if (!r.ok) setError(r.error);
     });
   }
+
+  function handleDelete() {
+    const confirmed = window.confirm(
+      `Permanently delete this booking for "${p.projectName}"? This cannot be undone.`
+    );
+    if (!confirmed) return;
+    setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      const r = await deleteBooking(p.bookingId);
+      if (!r.ok) setError(r.error);
+      else setDeleted(true);
+    });
+  }
+
+  if (deleted) return null;
 
   return (
     <div style={{ background: "var(--card)", border: `1px solid ${isAwaitingConfirmation ? "rgba(251,191,36,0.4)" : "var(--line)"}`, borderRadius: "12px", padding: "16px 20px" }}>
@@ -162,6 +179,20 @@ export function AdminBookingRow(p: Props) {
                 <button onClick={() => handleStatus("cancelled")} disabled={isPending} className="btn-secondary" style={{ marginTop: 0, fontSize: "13.5px", padding: "8px 14px", color: "#B91C1C" }}>Cancel</button>
               </div>
             </>
+          )}
+
+          {p.status === "cancelled" && (
+            <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--line)" }}>
+              <button
+                onClick={handleDelete}
+                disabled={isPending}
+                style={{ padding: "7px 16px", fontSize: "13px", background: "transparent", color: "#EF4444", border: "1px solid rgba(239,68,68,0.35)", borderRadius: "8px", cursor: "pointer", fontWeight: 600, transition: "all 0.15s ease" }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.1)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+              >
+                🗑 Delete booking permanently
+              </button>
+            </div>
           )}
 
           {isAwaitingConfirmation && (
