@@ -1,32 +1,12 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono, Quattrocento_Sans } from "next/font/google";
 import "./globals.css";
 import { SupportActions } from "@/components/SupportActions";
 import { Analytics } from "@vercel/analytics/react";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const quattrocentoSans = Quattrocento_Sans({
-  variable: "--font-quattrocento",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+const spaceGrotesk = { variable: "font-display-var" };
+const inter = { variable: "font-sans-var" };
+const jetbrainsMono = { variable: "font-mono-var" };
+const quattrocentoSans = { variable: "font-quattrocento-var" };
 
 const SITE_URL = "https://aayushxverse.in";
 
