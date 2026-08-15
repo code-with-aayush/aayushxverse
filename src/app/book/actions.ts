@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { bookings, projects, users, coupons, globalSettings } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { bookingSchema } from "@/lib/validators";
-import { onBookingCreated } from "@/lib/notify";
 import { eq, and, ne } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -245,6 +244,10 @@ export async function updateBookingStatus(formData: FormData) {
 
   if (parsed.data.status === "paid") {
     return { ok: false as const, error: "Payments can only be confirmed through Razorpay. Use the payment flow instead." };
+  }
+
+  if (parsed.data.status === "delivered") {
+    return { ok: false as const, error: "Use the delivery action with items to deliver a project." };
   }
 
   const [bookingBefore] = await db

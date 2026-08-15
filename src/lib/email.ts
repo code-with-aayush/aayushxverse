@@ -300,8 +300,6 @@ export async function sendBookingConfirmationToBuyerEmail(bookingId: string): Pr
 
   if (!row) return;
 
-  const isSecurity = row.booking.bookingType === "security";
-
   await resend.emails.send({
     from: FROM,
     to: row.user.email ?? "",
@@ -469,4 +467,27 @@ export async function sendBookingRejectedEmail(args: {
 
 function escape(s: string): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+export async function sendDeliveryEmail(args: {
+  userName: string | null;
+  userEmail: string;
+  projectName: string;
+  dashboardUrl?: string;
+}): Promise<void> {
+  const resend = getClient();
+  if (!resend || !args.userEmail) return;
+  const dashboard = args.dashboardUrl ?? "https://aayushxverse.in/dashboard";
+
+  await resend.emails.send({
+    from: FROM,
+    to: args.userEmail,
+    subject: "Your " + args.projectName + " is ready",
+    html:
+      "<h2>Your project has been delivered</h2>" +
+      "<p>Hi " + escape(args.userName ?? "there") + ",</p>" +
+      "<p>Your <strong>" + escape(args.projectName) + "</strong> delivery is ready. Open your dashboard to access the source code, links, and setup notes.</p>" +
+      "<p><a href=\"" + dashboard + "\" style=\"display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500\">Open dashboard</a></p>" +
+      "<p>- Aayush</p>",
+  });
 }

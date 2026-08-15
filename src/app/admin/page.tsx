@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { bookings, projects, users, contactDms, reviews, coupons, globalSettings } from "@/db/schema";
+import { bookings, projects, users, contactDms, reviews, coupons, globalSettings, bookingDeliveryItems } from "@/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -39,6 +39,22 @@ export default async function AdminPage() {
     .innerJoin(users, eq(bookings.userId, users.id))
     .orderBy(desc(bookings.createdAt));
 
+  const deliveryItemsData = await db
+    .select()
+    .from(bookingDeliveryItems)
+    .orderBy(asc(bookingDeliveryItems.sortOrder));
+
+  const deliveryItemsByBooking: Record<string, typeof deliveryItemsData> = {};
+  for (const item of deliveryItemsData) {
+    (deliveryItemsByBooking[item.bookingId] ??= []).push(item);
+  }
+
+  for (const row of rows) {
+    if (row.booking.status === "paid" && deliveryItemsByBooking[row.booking.id]?.length) {
+      row.booking.status = "delivered";
+      void db.update(bookings).set({ status: "delivered" }).where(eq(bookings.id, row.booking.id));
+    }
+  }
   // 2. Fetch inquiries
   const inquiries = await db
     .select()
@@ -85,6 +101,7 @@ export default async function AdminPage() {
 
           <AdminDashboard
             bookings={rows}
+            deliveryItemsByBooking={deliveryItemsByBooking}
             inquiries={inquiries}
             reviews={reviewsData}
             coupons={couponsData}

@@ -268,7 +268,7 @@ export function SupportActions() {
               Schedule Demo Call
             </h3>
             <p style={{ color: "var(--text-soft)", fontSize: "13.5px", marginBottom: "20px" }}>
-              Book a quick 10-minute slot where I'll demo the project and answer your Qs.
+              Book a quick 10-minute slot where I&apos;ll demo the project and answer your Qs.
             </p>
 
             {demoState.ok ? (

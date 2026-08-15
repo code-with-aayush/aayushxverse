@@ -9,7 +9,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { CustomBuildForm } from "@/app/custom-build/CustomBuildForm";
-import { Star, Quote, Lightbulb, Code, Rocket, MessageSquare } from "lucide-react";
+import { Star, Quote, Lightbulb, Code, Rocket } from "lucide-react";
 
 const PlanCheck = () => (
   <svg

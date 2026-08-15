@@ -11,7 +11,6 @@ import { stripHtml } from "@/lib/security";
 import { z } from "zod";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { validateCouponCode } from "@/app/admin/actions";
-import { onBookingCreated } from "@/lib/notify";
 
 const batchBookingSchema = z.object({
   buyerName: z.string().min(2, "Your Name is required").max(100).transform(stripHtml),
@@ -55,7 +54,6 @@ export async function createBatchBookings(formData: FormData) {
     redirect("/login?callbackUrl=/cart");
   }
   const userId = session.user.id;
-  const userEmail = session.user.email;
 
   // 1. Honeypot check
   const honeypot = formData.get("confirm_email");

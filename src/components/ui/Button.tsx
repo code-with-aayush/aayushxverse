@@ -92,7 +92,7 @@ export interface ButtonProps
   ripple?: boolean;
   children?: ReactNode;
   href?: string;
-  onPointerDown?: (event: PointerEvent<any>) => void;
+  onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
 }
 
 type Ripple = {
@@ -125,7 +125,7 @@ const SIZE_CLASS: Record<ButtonSize, string> = {
 
 const MotionLink = motion.create(Link);
 
-export const Button = forwardRef<any, ButtonProps>(
+export const Button = forwardRef<HTMLElement, ButtonProps>(
   function Button(
     {
       variant = "primary",
@@ -146,7 +146,7 @@ export const Button = forwardRef<any, ButtonProps>(
     const nextId = useRef(0);
 
     const handlePointerDown = useCallback(
-      (event: PointerEvent<any>) => {
+      (event: PointerEvent<HTMLElement>) => {
         if (ripple && !reduce) {
           const rect = event.currentTarget.getBoundingClientRect();
           const size = Math.max(rect.width, rect.height) * 2;
@@ -168,7 +168,6 @@ export const Button = forwardRef<any, ButtonProps>(
     );
 
     const commonProps = {
-      ref,
       whileTap: reduce ? undefined : { scale: pressScale },
       whileHover: reduce || !canHover ? undefined : { scale: 1.02 },
       transition: SPRING_PRESS,
@@ -218,10 +217,11 @@ export const Button = forwardRef<any, ButtonProps>(
       if (isExternal) {
         return (
           <motion.a
+            ref={ref as React.Ref<HTMLAnchorElement>}
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            {...(commonProps as any)}
+            {...(commonProps as HTMLMotionProps<"a">)}
           >
             {rippleOverlay}
             {children}
@@ -229,7 +229,11 @@ export const Button = forwardRef<any, ButtonProps>(
         );
       }
       return (
-        <MotionLink href={href} {...(commonProps as any)}>
+        <MotionLink
+          ref={ref as React.Ref<HTMLAnchorElement>}
+          href={href}
+          {...(commonProps as unknown as React.ComponentProps<typeof MotionLink>)}
+        >
           {rippleOverlay}
           {children}
         </MotionLink>
@@ -237,7 +241,11 @@ export const Button = forwardRef<any, ButtonProps>(
     }
 
     return (
-      <motion.button type="button" {...(commonProps as any)}>
+      <motion.button
+        ref={ref as React.Ref<HTMLButtonElement>}
+        type="button"
+        {...(commonProps as HTMLMotionProps<"button">)}
+      >
         {rippleOverlay}
         {children}
       </motion.button>

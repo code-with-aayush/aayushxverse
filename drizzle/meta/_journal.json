@@ -29,6 +29,20 @@
       "when": 1783959613052,
       "tag": "0003_tan_excalibur",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1786656097547,
+      "tag": "0004_wise_ser_duncan",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1786659724852,
+      "tag": "0005_lonely_rockslide",
+      "breakpoints": true
     }
   ]
 }

@@ -80,6 +80,51 @@ async function migrate() {
     )`
   );
 
+  // 5. Delivery item type enum and delivery items table
+  await run(
+    "Create delivery_item_type enum",
+    `DO $$ BEGIN
+      CREATE TYPE "public"."delivery_item_type" AS ENUM('link', 'note', 'file');
+    EXCEPTION
+      WHEN duplicate_object THEN null;
+    END $$;`
+  );
+  await run(
+    "Ensure file value exists in delivery_item_type enum",
+    `ALTER TYPE "public"."delivery_item_type" ADD VALUE IF NOT EXISTS 'file'`
+  );
+  await run(
+    "Create booking_delivery_item table",
+    `CREATE TABLE IF NOT EXISTS "booking_delivery_item" (
+      "id" text PRIMARY KEY NOT NULL,
+      "booking_id" text NOT NULL REFERENCES "booking"("id") ON DELETE CASCADE,
+      "type" "delivery_item_type" NOT NULL DEFAULT 'link',
+      "label" text NOT NULL,
+      "value" text NOT NULL,
+      "original_filename" text,
+      "size_bytes" integer,
+      "storage_provider" text,
+      "sort_order" integer NOT NULL DEFAULT 0,
+      "created_at" timestamp NOT NULL DEFAULT now()
+    )`
+  );
+  await run(
+    "Add original_filename column to booking_delivery_item if missing",
+    `ALTER TABLE "booking_delivery_item" ADD COLUMN IF NOT EXISTS "original_filename" text`
+  );
+  await run(
+    "Add size_bytes column to booking_delivery_item if missing",
+    `ALTER TABLE "booking_delivery_item" ADD COLUMN IF NOT EXISTS "size_bytes" integer`
+  );
+  await run(
+    "Add storage_provider column to booking_delivery_item if missing",
+    `ALTER TABLE "booking_delivery_item" ADD COLUMN IF NOT EXISTS "storage_provider" text`
+  );
+  await run(
+    "Create booking_delivery_item_booking_id_idx index",
+    `CREATE INDEX IF NOT EXISTS "booking_delivery_item_booking_id_idx" ON "booking_delivery_item" ("booking_id")`
+  );
+
   console.log("\n✅ All migrations complete!");
 }
 

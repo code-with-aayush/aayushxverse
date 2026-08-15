@@ -19,6 +19,7 @@ const envSchema = z.object({
   GOOGLE_SHEET_ID: z.string().optional(),
   UPSTASH_REDIS_REST_URL: z.string().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
 });
 
 // During the Next.js production build phase, env vars may not be present yet
@@ -44,6 +45,7 @@ const envData: Record<string, string | undefined> = {
   GOOGLE_SHEET_ID: process.env.GOOGLE_SHEET_ID,
   UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+  BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
 };
 
 const result = envSchema.safeParse(envData);
