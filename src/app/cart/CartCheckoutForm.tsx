@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useSyncExternalStore, useEffect } from "react";
+import { useState, useTransition, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { validateCouponCode } from "@/app/admin/actions";
 import { createBatchBookings } from "./actions";
@@ -89,11 +89,7 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
   // matches. The snapshot is re-read whenever the cart-updated event fires
   // (i.e. whenever another part of the app mutates the cart).
   const cart = useSyncExternalStore(subscribeToCart, getCartSnapshot, getServerSnapshot);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const isHydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   // Form fields
   const [buyerName, setBuyerName] = useState(dbUser?.name || defaultName || "");
@@ -254,7 +250,7 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
     }
   };
 
-  if (!mounted) {
+  if (!isHydrated) {
     return (
       <div style={{ textAlign: "center", padding: "40px" }}>
         <p style={{ color: "var(--text-soft)" }}>Loading your cart...</p>

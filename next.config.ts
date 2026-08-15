@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "picsum.photos",
       },
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
     ],
   },
   async headers() {
@@ -44,7 +48,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self' data:",
               "img-src 'self' data: https:",
-              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com https://sheets.googleapis.com https://api.resend.com",
+              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com https://sheets.googleapis.com https://api.resend.com https://*.blob.vercel-storage.com https://blob.vercel-storage.com",
               "frame-src https://checkout.razorpay.com https://api.razorpay.com",
             ].join("; "),
           },

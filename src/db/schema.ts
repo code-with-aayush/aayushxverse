@@ -7,6 +7,7 @@ import {
   pgEnum,
   primaryKey,
   uniqueIndex,
+  index,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
@@ -41,6 +42,8 @@ export const bookingStatusEnum = pgEnum("booking_status", [
   "cancelled",            // terminal: rejected or cancelled
   "awaiting_security_payment", // unpaid security deposit booking
 ]);
+
+export const deliveryItemTypeEnum = pgEnum("delivery_item_type", ["link", "note", "file"]);
 
 export const paymentStatusEnum = pgEnum("payment_status", [
   "not_required",
@@ -131,6 +134,8 @@ export const projects = pgTable("project", {
   status: projectStatusEnum("status").notNull().default("active"),
   projectType: text("project_type").notNull().default("mini"), // 'mini' | 'major'
   maxSlots: integer("max_slots"), // null = unlimited
+  // Reserved for the later project-media feature; already present in the existing uncommitted migration.
+  mediaUrl: text("media_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -178,6 +183,23 @@ export const bookings = pgTable(
   ]
 );
 
+export const bookingDeliveryItems = pgTable(
+  "booking_delivery_item",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    bookingId: text("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
+    type: deliveryItemTypeEnum("type").notNull().default("link"),
+    label: text("label").notNull(),
+    // HTTPS URL for link, sanitized text for note, private object key for file.
+    value: text("value").notNull(),
+    originalFilename: text("original_filename"),
+    sizeBytes: integer("size_bytes"),
+    storageProvider: text("storage_provider"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (item) => [index("booking_delivery_item_booking_id_idx").on(item.bookingId)]
+);
 export const coupons = pgTable("coupon", {
   id: text("id")
     .primaryKey()
@@ -245,6 +267,8 @@ export type NewReview = typeof reviews.$inferInsert;
 export type Coupon = typeof coupons.$inferSelect;
 export type NewCoupon = typeof coupons.$inferInsert;
 export type CartItem = typeof cartItems.$inferSelect;
+export type BookingDeliveryItem = typeof bookingDeliveryItems.$inferSelect;
+export type NewBookingDeliveryItem = typeof bookingDeliveryItems.$inferInsert;
 export type NewCartItem = typeof cartItems.$inferInsert;
 
 export const globalSettings = pgTable("global_setting", {

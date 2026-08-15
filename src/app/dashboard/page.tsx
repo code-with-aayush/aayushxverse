@@ -3,11 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { bookings, projects } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { bookings, projects, bookingDeliveryItems } from "@/db/schema";
+import { eq, desc, inArray } from "drizzle-orm";
+import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CancelButton } from "./CancelButton";
+import { DeliveryCard, type DeliveryCardItem } from "./DeliveryCard";
+import { InstantDeliveryModal } from "./InstantDeliveryModal";
 
 export const metadata: Metadata = { title: "Dashboard · DevProjects" };
 
@@ -37,10 +40,30 @@ export default async function DashboardPage() {
     .where(eq(bookings.userId, session.user.id))
     .orderBy(desc(bookings.createdAt));
 
+  const bookingIds = rows.map(({ booking }) => booking.id);
+  const deliveryItems = bookingIds.length
+    ? await db.select().from(bookingDeliveryItems)
+      .where(inArray(bookingDeliveryItems.bookingId, bookingIds))
+      .orderBy(bookingDeliveryItems.sortOrder)
+    : [];
+  const deliveryItemsByBooking: Record<string, DeliveryCardItem[]> = {};
+  for (const item of deliveryItems) {
+    (deliveryItemsByBooking[item.bookingId] ??= []).push(item);
+  }
+
+  for (const row of rows) {
+    if (row.booking.status === "paid" && deliveryItemsByBooking[row.booking.id]?.length) {
+      row.booking.status = "delivered";
+      void db.update(bookings).set({ status: "delivered" }).where(eq(bookings.id, row.booking.id));
+    }
+  }
   return (
     <>
       <Header user={{ name: session.user.name, email: session.user.email, image: session.user.image, role: (session.user as { role?: "user" | "admin" }).role || "user" }} />
       <main style={{ padding: "64px 0 96px" }}>
+        <Suspense fallback={null}>
+          <InstantDeliveryModal />
+        </Suspense>
         <div className="container">
           <p className="eyebrow" style={{ marginBottom: "8px" }}>Your dashboard</p>
           <h1 style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.025em", marginBottom: "8px" }}>
@@ -67,6 +90,10 @@ export default async function DashboardPage() {
                   booking.status === "building" ||
                   booking.status === "awaiting_security_payment";
 
+
+                const isDelivered = booking.status === "delivered" || (booking.status === "paid" && Boolean(deliveryItemsByBooking[booking.id]?.length));
+                const effectiveStatus = isDelivered ? "delivered" : booking.status;
+
                 return (
                   <div key={booking.id} style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: "12px", padding: "20px 24px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" }}>
@@ -80,7 +107,7 @@ export default async function DashboardPage() {
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                         {showCancel && <CancelButton bookingId={booking.id} />}
-                        <span className={`status-pill status-${booking.status}`}>{STATUS_LABELS[booking.status] ?? booking.status}</span>
+                        <span className={`status-pill status-${effectiveStatus}`}>{STATUS_LABELS[effectiveStatus] ?? effectiveStatus}</span>
                       </div>
                     </div>
 
@@ -109,15 +136,14 @@ export default async function DashboardPage() {
                       </div>
                     )}
 
-                    {booking.status === "paid" && (
-                      <div className="alert alert-success" style={{ marginTop: "16px", marginBottom: 0 }}>
-                        Payment received. Source code link will land in your inbox shortly.
-                      </div>
-                    )}
-                    {booking.status === "delivered" && (
-                      <div className="alert alert-info" style={{ marginTop: "16px", marginBottom: 0 }}>
-                        Delivered. Welcome to the alumni group on WhatsApp.
-                      </div>
+                    {(booking.status === "delivered" || booking.status === "paid") && (
+                      deliveryItemsByBooking[booking.id]?.length ? (
+                        <DeliveryCard items={deliveryItemsByBooking[booking.id] ?? []} />
+                      ) : (
+                        <div className="alert alert-success" style={{ marginTop: "16px", marginBottom: 0 }}>
+                          Payment received. Your deliverables will be available here shortly.
+                        </div>
+                      )
                     )}
                   </div>
                 );

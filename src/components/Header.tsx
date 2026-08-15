@@ -2,32 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Code2, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
+import { Code2, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { CartSyncOnLogin } from "./CartSyncOnLogin";
-
-const drawerContainerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.05,
-    },
-  },
-} as const;
-
-const drawerItemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  },
-} as const;
 
 type SessionUser = {
   name?: string | null;
@@ -41,7 +18,6 @@ export function Header({ user, hasReviews = false }: { user: SessionUser | null;
   const [activeSection, setActiveSection] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isProjectsExpanded, setIsProjectsExpanded] = useState(true);
 
   const shouldSync = !!user;
 

@@ -26,6 +26,8 @@ type BookingRow = {
   user: { name: string | null; email: string | null; phone: string | null; college: string | null };
 };
 
+type DeliveryItem = { id: string; type: "link" | "note" | "file"; label: string; value: string; originalFilename: string | null; sizeBytes: number | null; };
+
 type InquiryRow = { id: string; name: string; email: string; message: string; status: string; createdAt: Date };
 
 type ReviewRow = { id: string; name: string; role: string; stars: number; content: string; approved: boolean; createdAt: Date };
@@ -46,6 +48,7 @@ type ProjectRow = {
 
 type Props = {
   bookings: BookingRow[];
+  deliveryItemsByBooking: Partial<Record<string, DeliveryItem[]>>;
   inquiries: InquiryRow[];
   reviews: ReviewRow[];
   coupons: CouponRow[];
@@ -65,7 +68,7 @@ const STATUS_LABELS: Record<string, string> = {
   awaiting_security_payment: "Pending Security Deposit",
 };
 
-export function AdminDashboard({ bookings: initialBookings, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects, bookingsPaused }: Props) {
+export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooking, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects, bookingsPaused }: Props) {
   const [activeTab, setActiveTab] = useState<"bookings" | "projects" | "inquiries" | "reviews" | "analytics" | "coupons" | "settings">("bookings");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -234,6 +237,7 @@ export function AdminDashboard({ bookings: initialBookings, inquiries: initialIn
                   totalAmount={booking.totalAmount}
                   notes={booking.notes}
                   createdAt={booking.createdAt}
+                  deliveryItems={deliveryItemsByBooking[booking.id] ?? []}
                 />
               ))}
             </div>

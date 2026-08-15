@@ -19,7 +19,7 @@ export function ProjectCard({ project }: { project: Project }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const label = CATEGORY_LABELS[project.category];
   const isFullStack = project.projectType === "major";
-  const techStack: string[] = (project as any).techStack ?? [];
+  const techStack: string[] = project.tech ?? [];
 
   return (
     <>

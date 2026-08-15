@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { bookings, projects, users } from "@/db/schema";
+import { bookingDeliveryItems, bookings, projects, users } from "@/db/schema";
 import { and, eq, ne, or } from "drizzle-orm";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { revalidatePath } from "next/cache";
-import { sendPaymentReceiptEmail } from "@/lib/email";
+import { sendPaymentReceiptEmail, sendDeliveryEmail } from "@/lib/email";
 import { onBookingCreated } from "@/lib/notify";
 import { incrementCouponUsageForBookings } from "@/lib/coupon";
 
@@ -157,10 +157,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Booking is cancelled" }, { status: 400 });
   }
 
+  const deliveryItems = await db
+    .select({ id: bookingDeliveryItems.id })
+    .from(bookingDeliveryItems)
+    .where(eq(bookingDeliveryItems.bookingId, row.booking.id));
+
+  const targetStatus = deliveryItems.length > 0 ? "delivered" : "paid";
+
   const [updated] = await db
     .update(bookings)
     .set({
-      status: "paid",
+      status: targetStatus,
       paymentStatus: "paid",
       razorpayPaymentId: payment.id,
       demoApprovedAt: new Date(),
@@ -178,10 +185,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, alreadyProcessed: true });
   }
 
-  sendPaymentReceiptEmail({
-    bookingId: row.booking.id,
-    razorpayPaymentId: payment.id,
-  }).catch((e) => console.error("[email] receipt failed:", e));
+  if (targetStatus === "delivered") {
+    sendDeliveryEmail({
+      userName: row.user.name,
+      userEmail: row.user.email ?? "",
+      projectName: row.project.name,
+    }).catch((e) => console.error("[email] instant delivery email failed:", e));
+  } else {
+    sendPaymentReceiptEmail({
+      bookingId: row.booking.id,
+      razorpayPaymentId: payment.id,
+    }).catch((e) => console.error("[email] receipt failed:", e));
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/admin");

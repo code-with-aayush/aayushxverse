@@ -1,14 +1,16 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, projects, users, reviews, contactDms, coupons, globalSettings } from "@/db/schema";
+import { bookings, projects, users, reviews, contactDms, coupons, globalSettings, bookingDeliveryItems } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq, desc, and, or, sql } from "drizzle-orm";
 import { updateBookingStatus } from "@/app/book/actions";
-import { sendDemoReadyEmail, sendBookingConfirmedEmail, sendBookingRejectedEmail } from "@/lib/email";
+import { sendDemoReadyEmail, sendBookingConfirmedEmail, sendBookingRejectedEmail, sendDeliveryEmail } from "@/lib/email";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { stripHtml } from "@/lib/security";
+import { deletePrivateDeliveryObject, getPrivateDeliveryObject } from "@/lib/storage";
+import { isSafeDeliveryStorageKey, isSafeHttpsUrl, isZipSignature, normalizeDisplayFilename } from "@/lib/uploads";
 
 async function requireAdmin() {
   const session = await auth();
@@ -99,51 +101,6 @@ export async function rejectBooking(bookingId: string, reason?: string) {
 }
 
 // ============================================================
-// Demo Ready
-// ============================================================
-
-export async function markDemoReady(formData: FormData) {
-  await requireAdmin();
-  const bookingId = String(formData.get("bookingId") ?? "");
-  const rawDemoUrl = String(formData.get("demoUrl") ?? "");
-
-  // Validate and enforce https:// to prevent javascript: URL injection in emails
-  const urlSchema = z.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
-    message: "Demo URL must start with https://",
-  });
-  const urlParsed = urlSchema.safeParse(rawDemoUrl);
-  if (!urlParsed.success) {
-    return { ok: false as const, error: urlParsed.error.issues[0].message };
-  }
-  const demoUrl = urlParsed.data;
-
-  const [row] = await db
-    .select({ booking: bookings, project: projects, user: users })
-    .from(bookings)
-    .innerJoin(projects, eq(bookings.projectId, projects.id))
-    .innerJoin(users, eq(bookings.userId, users.id))
-    .where(eq(bookings.id, bookingId))
-    .limit(1);
-
-  if (!row) return { ok: false as const, error: "Booking not found" };
-
-  await db
-    .update(bookings)
-    .set({ status: "demo_ready", demoUrl, demoSentAt: new Date() })
-    .where(eq(bookings.id, bookingId));
-
-  sendDemoReadyEmail({
-    userName: row.user.name ?? row.user.email ?? "",
-    userEmail: row.user.email ?? "",
-    projectName: row.project.name,
-    demoUrl,
-    totalAmountPaise: row.booking.totalAmount ?? 0,
-  }).catch((e) => console.error("[email] demo-ready failed:", e));
-
-  revalidatePath("/admin");
-  revalidatePath("/dashboard");
-  return { ok: true as const };
-}
 
 export async function setStatus(formData: FormData) {
   await requireAdmin();
@@ -577,4 +534,307 @@ export async function toggleBookingsPaused(paused: boolean) {
   revalidatePath("/cart");
   revalidatePath("/book/[projectSlug]", "layout");
   return { ok: true as const, paused };
+}
+
+// ============================================================
+// Project delivery
+// ============================================================
+
+const deliveryItemInput = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("link"), label: z.string(), value: z.string() }),
+  z.object({ type: z.literal("note"), label: z.string(), value: z.string() }),
+  z.object({
+    type: z.literal("file"),
+    label: z.string(),
+    value: z.string(),
+    originalFilename: z.string(),
+    sizeBytes: z.number().int().positive().max(300 * 1024 * 1024),
+  }),
+]);
+
+function cleanDeliveryText(value: string, max: number) {
+  return stripHtml(value).trim().slice(0, max);
+}
+
+async function verifyUploadedZip(storageKey: string) {
+  const object = await getPrivateDeliveryObject(storageKey);
+  if (!object || object.size < 4 || object.size > 300 * 1024 * 1024) return false;
+  const reader = object.stream.getReader();
+  try {
+    const { value } = await reader.read();
+    return Boolean(value && isZipSignature(value));
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
+
+export async function markDemoReady(formData: FormData) {
+  await requireAdmin();
+  const bookingId = String(formData.get("bookingId") ?? "");
+  const rawDemoUrl = String(formData.get("demoUrl") ?? "");
+  const rawItems = formData.get("items") ? String(formData.get("items")) : null;
+
+  // Validate and enforce https:// to prevent javascript: URL injection in emails
+  const urlSchema = z.string().url("Invalid demo URL").refine((val) => val.startsWith("https://"), {
+    message: "Demo URL must start with https://",
+  });
+  const urlParsed = urlSchema.safeParse(rawDemoUrl);
+  if (!urlParsed.success) {
+    return { ok: false as const, error: urlParsed.error.issues[0].message };
+  }
+  const demoUrl = urlParsed.data;
+
+  const [row] = await db
+    .select({ booking: bookings, project: projects, user: users })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .innerJoin(users, eq(bookings.userId, users.id))
+    .where(eq(bookings.id, bookingId))
+    .limit(1);
+
+  if (!row) return { ok: false as const, error: "Booking not found" };
+
+  // If new draft items were submitted together with demo ready action, save them first
+  if (rawItems) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawItems);
+    } catch {
+      return { ok: false as const, error: "Invalid delivery items format." };
+    }
+    const validated = z.array(deliveryItemInput).safeParse(parsed);
+    if (!validated.success) {
+      return { ok: false as const, error: validated.error.issues[0]?.message || "Invalid items." };
+    }
+    const existing = await db
+      .select({ id: bookingDeliveryItems.id })
+      .from(bookingDeliveryItems)
+      .where(eq(bookingDeliveryItems.bookingId, bookingId));
+
+    if (existing.length + validated.data.length > 10) {
+      return { ok: false as const, error: "Maximum 10 delivery items permitted." };
+    }
+
+    const itemsToInsert: (typeof bookingDeliveryItems.$inferInsert)[] = [];
+    for (let index = 0; index < validated.data.length; index++) {
+      const input = validated.data[index];
+      const label = cleanDeliveryText(input.label, 100);
+      if (!label) return { ok: false as const, error: "Every delivery item needs a label." };
+
+      if (input.type === "link") {
+        if (!isSafeHttpsUrl(input.value) || input.value.length > 2000) {
+          return { ok: false as const, error: "Links must be HTTPS URLs without embedded credentials." };
+        }
+        itemsToInsert.push({
+          bookingId,
+          type: "link",
+          label,
+          value: input.value.trim(),
+          sortOrder: existing.length + index,
+        });
+      } else if (input.type === "note") {
+        const value = cleanDeliveryText(input.value, 2000);
+        if (!value) return { ok: false as const, error: "Notes cannot be empty." };
+        itemsToInsert.push({
+          bookingId,
+          type: "note",
+          label,
+          value,
+          sortOrder: existing.length + index,
+        });
+      } else if (input.type === "file") {
+        itemsToInsert.push({
+          bookingId,
+          type: "file",
+          label,
+          value: input.value,
+          originalFilename: normalizeDisplayFilename(input.originalFilename),
+          sizeBytes: input.sizeBytes,
+          storageProvider: process.env.BLOB_READ_WRITE_TOKEN ? "vercel" : "local",
+          sortOrder: existing.length + index,
+        });
+      }
+    }
+    if (itemsToInsert.length > 0) {
+      await db.insert(bookingDeliveryItems).values(itemsToInsert);
+    }
+  }
+
+  // Ensure at least one delivery item exists before demo can be sent
+  const totalItems = await db
+    .select({ id: bookingDeliveryItems.id })
+    .from(bookingDeliveryItems)
+    .where(eq(bookingDeliveryItems.bookingId, bookingId));
+
+  if (totalItems.length === 0) {
+    return {
+      ok: false as const,
+      error: "Please add at least one delivery item (e.g. source code ZIP, repo link) before sending the demo.",
+    };
+  }
+
+  await db
+    .update(bookings)
+    .set({ status: "demo_ready", demoUrl, demoSentAt: new Date() })
+    .where(eq(bookings.id, bookingId));
+
+  sendDemoReadyEmail({
+    userName: row.user.name ?? row.user.email ?? "",
+    userEmail: row.user.email ?? "",
+    projectName: row.project.name,
+    demoUrl,
+    totalAmountPaise: row.booking.totalAmount ?? 0,
+  }).catch((e) => console.error("[email] demo-ready failed:", e));
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
+}
+
+export async function addDeliveryItems(formData: FormData) {
+  await requireAdmin();
+  const bookingId = String(formData.get("bookingId") ?? "");
+  const rawItems = String(formData.get("items") ?? "");
+
+  let parsedItems: z.infer<typeof deliveryItemInput>[];
+  try {
+    parsedItems = z.array(deliveryItemInput).min(1).max(10).parse(JSON.parse(rawItems));
+  } catch {
+    return { ok: false as const, error: "Add at least one valid delivery item." };
+  }
+
+  const [row] = await db
+    .select({ booking: bookings, project: projects, user: users })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .innerJoin(users, eq(bookings.userId, users.id))
+    .where(eq(bookings.id, bookingId))
+    .limit(1);
+
+  if (!row) return { ok: false as const, error: "Booking not found." };
+  if (row.booking.status === "cancelled" || row.booking.status === "confirmation_pending") {
+    return { ok: false as const, error: "This booking cannot be delivered yet." };
+  }
+
+  const existing = await db
+    .select({ id: bookingDeliveryItems.id })
+    .from(bookingDeliveryItems)
+    .where(eq(bookingDeliveryItems.bookingId, bookingId));
+  if (existing.length + parsedItems.length > 10) {
+    return { ok: false as const, error: "Maximum 10 delivery items per booking." };
+  }
+
+  const items: Array<typeof bookingDeliveryItems.$inferInsert> = [];
+  for (let index = 0; index < parsedItems.length; index += 1) {
+    const input = parsedItems[index];
+    const label = cleanDeliveryText(input.label, 100);
+    if (!label) return { ok: false as const, error: "Every delivery item needs a label." };
+
+    if (input.type === "link") {
+      const value = input.value.trim();
+      if (!isSafeHttpsUrl(value) || value.length > 2000) {
+        return { ok: false as const, error: "Links must be HTTPS URLs without embedded credentials." };
+      }
+      items.push({ bookingId, type: "link", label, value, sortOrder: existing.length + index });
+      continue;
+    }
+
+    if (input.type === "note") {
+      const value = cleanDeliveryText(input.value, 2000);
+      if (!value) return { ok: false as const, error: "Notes cannot be empty." };
+      items.push({ bookingId, type: "note", label, value, sortOrder: existing.length + index });
+      continue;
+    }
+
+    if (!isSafeDeliveryStorageKey(input.value, bookingId)) {
+      return { ok: false as const, error: "Invalid uploaded ZIP file." };
+    }
+    if (!(await verifyUploadedZip(input.value))) {
+      await deletePrivateDeliveryObject(input.value).catch(() => undefined);
+      return { ok: false as const, error: "The uploaded file is not a valid ZIP archive." };
+    }
+    items.push({
+      bookingId,
+      type: "file",
+      label,
+      value: input.value,
+      originalFilename: normalizeDisplayFilename(input.originalFilename),
+      sizeBytes: input.sizeBytes,
+      storageProvider: "vercel",
+      sortOrder: existing.length + index,
+    });
+  }
+
+  await db.insert(bookingDeliveryItems).values(items);
+  await db.update(bookings).set({ status: "delivered" }).where(eq(bookings.id, bookingId));
+
+  sendDeliveryEmail({
+    userName: row.user.name,
+    userEmail: row.user.email ?? "",
+    projectName: row.project.name,
+  }).catch((error) => console.error("[email] delivery failed:", error));
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
+}
+
+export async function deleteDeliveryItem(itemId: string) {
+  await requireAdmin();
+  const [item] = await db.select().from(bookingDeliveryItems).where(eq(bookingDeliveryItems.id, itemId)).limit(1);
+  if (!item) return { ok: false as const, error: "Delivery item not found." };
+
+  await db.delete(bookingDeliveryItems).where(eq(bookingDeliveryItems.id, itemId));
+  if (item.type === "file") {
+    deletePrivateDeliveryObject(item.value).catch((error) => console.error("[delivery] blob cleanup failed:", error));
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
+}
+
+export async function updateDeliveryItem(formData: FormData) {
+  await requireAdmin();
+  const itemId = String(formData.get("itemId") ?? "");
+  const label = cleanDeliveryText(String(formData.get("label") ?? ""), 100);
+  const rawValue = String(formData.get("value") ?? "");
+
+  if (!itemId) return { ok: false as const, error: "Delivery item ID is required." };
+  if (!label) return { ok: false as const, error: "Every delivery item needs a label." };
+
+  const [item] = await db
+    .select()
+    .from(bookingDeliveryItems)
+    .where(eq(bookingDeliveryItems.id, itemId))
+    .limit(1);
+
+  if (!item) return { ok: false as const, error: "Delivery item not found." };
+
+  if (item.type === "link") {
+    const value = rawValue.trim();
+    if (!isSafeHttpsUrl(value) || value.length > 2000) {
+      return { ok: false as const, error: "Links must be HTTPS URLs without embedded credentials." };
+    }
+    await db
+      .update(bookingDeliveryItems)
+      .set({ label, value })
+      .where(eq(bookingDeliveryItems.id, itemId));
+  } else if (item.type === "note") {
+    const value = cleanDeliveryText(rawValue, 2000);
+    if (!value) return { ok: false as const, error: "Notes cannot be empty." };
+    await db
+      .update(bookingDeliveryItems)
+      .set({ label, value })
+      .where(eq(bookingDeliveryItems.id, itemId));
+  } else if (item.type === "file") {
+    await db
+      .update(bookingDeliveryItems)
+      .set({ label })
+      .where(eq(bookingDeliveryItems.id, itemId));
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  return { ok: true as const };
 }

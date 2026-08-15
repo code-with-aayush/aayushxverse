@@ -54,7 +54,8 @@ export function PayButton({ bookingId, rupees, razorpayKeyId }: Props) {
           }),
         });
         if (verifyRes.ok) {
-          window.location.href = "/dashboard?payment=success";
+          const verifyData = (await verifyRes.json().catch(() => ({}))) as { delivered?: boolean };
+          window.location.href = `/dashboard?payment=success&delivered=${verifyData.delivered ? "true" : "false"}&bookingId=${bookingId}`;
         } else {
           const verifyErr = (await verifyRes.json().catch(() => ({}))) as { error?: string };
           window.alert(verifyErr.error ?? "Payment verification failed. Contact admin.");
