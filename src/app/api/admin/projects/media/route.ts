@@ -70,7 +70,8 @@ export async function POST(request: Request) {
       mediaUrl: result.url,
     });
   } catch (error) {
+    const msg = error instanceof Error ? error.message : "Failed to upload project media.";
     console.error("[project-media-upload] Failed to store media:", error);
-    return NextResponse.json({ error: "Failed to upload project media." }, { status: 500 });
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

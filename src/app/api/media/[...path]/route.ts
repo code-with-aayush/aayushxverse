@@ -18,6 +18,26 @@ export async function GET(
 ) {
   const { path: segments } = await props.params;
   const relativePath = segments.join("/").replace(/\.\./g, "");
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const { get } = await import("@vercel/blob");
+      const result = await get(relativePath, { access: "private" });
+      if (result && result.statusCode === 200 && result.stream) {
+        const ext = path.extname(relativePath).slice(1).toLowerCase();
+        const contentType = result.blob.contentType || MIME_MAP[ext] || "application/octet-stream";
+        return new NextResponse(result.stream, {
+          headers: {
+            "Content-Type": contentType,
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      }
+    } catch (err) {
+      console.warn("[media-route] Vercel Blob get failed:", err);
+    }
+  }
+
   const filePath = path.join(LOCAL_STORAGE_DIR, relativePath);
 
   if (!fs.existsSync(filePath)) {
