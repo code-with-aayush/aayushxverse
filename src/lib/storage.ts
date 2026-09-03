@@ -62,7 +62,6 @@ export async function deletePrivateDeliveryObject(key: string): Promise<void> {
   }
 }
 
-/** Public media storage for project images and animated GIFs */
 export async function putPublicMedia(
   pathname: string,
   body: Buffer | Uint8Array,
@@ -71,12 +70,37 @@ export async function putPublicMedia(
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import("@vercel/blob");
     const payload = Buffer.isBuffer(body) ? body : Buffer.from(body);
-    const blob = await put(pathname, payload, {
-      access: "public",
-      contentType,
-      addRandomSuffix: false,
-    });
-    return { url: blob.url, pathname: blob.pathname };
+
+    try {
+      // 1. Try public access first (ideal for stores configured with Public access)
+      const blob = await put(pathname, payload, {
+        access: "public",
+        contentType,
+        addRandomSuffix: false,
+      });
+      return { url: blob.url, pathname: blob.pathname };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      // If store is configured with Private access (e.g. project-deliveries store),
+      // upload with access: "private" and serve via /api/media proxy
+      if (
+        msg.includes("does not support public access") ||
+        msg.includes("access is configured as private") ||
+        msg.includes("private")
+      ) {
+        console.warn("[storage] Store is private. Storing with access: 'private' and proxying via /api/media.");
+        const privateBlob = await put(pathname, payload, {
+          access: "private",
+          contentType,
+          addRandomSuffix: false,
+        });
+        return {
+          url: `/api/media/${privateBlob.pathname}`,
+          pathname: privateBlob.pathname,
+        };
+      }
+      throw err;
+    }
   }
 
   // Local filesystem fallback for dev
@@ -92,17 +116,21 @@ export async function putPublicMedia(
 }
 
 export async function deletePublicMedia(keyOrUrl: string): Promise<void> {
+  const sanitizedKey = keyOrUrl
+    .replace(/^https?:\/\/[^/]+\/api\/media\//, "")
+    .replace(/^\/api\/media\//, "")
+    .replace(/\.\./g, "");
+
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
-      await del(keyOrUrl);
+      await del(sanitizedKey);
     } catch (err) {
       console.warn("[storage] Vercel Blob public media delete failed:", err);
     }
   }
 
   // Also clean local file if exists
-  const sanitized = keyOrUrl.replace(/^https?:\/\/[^/]+\/api\/media\//, "").replace(/\.\./g, "");
-  const localFilePath = path.join(LOCAL_STORAGE_DIR, sanitized);
+  const localFilePath = path.join(LOCAL_STORAGE_DIR, sanitizedKey);
   if (fs.existsSync(localFilePath)) {
     try {
       await fs.promises.unlink(localFilePath);
