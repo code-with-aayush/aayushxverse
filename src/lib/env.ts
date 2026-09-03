@@ -35,7 +35,7 @@ const envData: Record<string, string | undefined> = {
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || (!isProd ? "dev-rzp-key" : undefined),
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || (!isProd ? "dev-rzp-secret" : undefined),
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || (!isProd ? "dev-rzp-wh-secret" : undefined),
-  NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || (!isProd ? "dev-rzp-pub-key" : undefined),
+  NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || (!isProd ? "dev-rzp-pub-key" : undefined),
 
   // Optional ones passed directly
   RESEND_API_KEY: process.env.RESEND_API_KEY,

@@ -24,6 +24,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "major",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -49,6 +51,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "major",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -73,6 +77,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "major",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -97,6 +103,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "mini",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -121,6 +129,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "major",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -145,6 +155,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "mini",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   },
   {
@@ -169,6 +181,8 @@ export const FALLBACK_PROJECTS: Project[] = [
     projectType: "mini",
     maxSlots: null,
     mediaUrl: null,
+    mediaKey: null,
+    mediaProvider: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z")
   }
 ];

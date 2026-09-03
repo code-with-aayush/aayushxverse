@@ -125,6 +125,16 @@ async function migrate() {
     `CREATE INDEX IF NOT EXISTS "booking_delivery_item_booking_id_idx" ON "booking_delivery_item" ("booking_id")`
   );
 
+  // 7. Project media columns
+  await run(
+    "Add media_key column to project",
+    `ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "media_key" text`
+  );
+  await run(
+    "Add media_provider column to project",
+    `ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "media_provider" text DEFAULT 'vercel'`
+  );
+
   console.log("\n✅ All migrations complete!");
 }
 

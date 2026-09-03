@@ -10,9 +10,31 @@ import type { Project } from "@/db/schema";
  * Kept neutral (greys + single accent) so they look honest, not glossy.
  */
 export function ProjectVisual({ project }: { project: Project }) {
-  const [imageError, setImageError] = useState(false);
+  const [customMediaError, setCustomMediaError] = useState(false);
+  const [slugImageError, setSlugImageError] = useState(false);
 
-  if (!imageError) {
+  const customMediaUrl = project.mediaUrl;
+  const isGif = Boolean(customMediaUrl && customMediaUrl.toLowerCase().includes(".gif"));
+
+  if (customMediaUrl && !customMediaError) {
+    return (
+      <div style={{ width: "100%", height: "100%", position: "relative" }}>
+        <Image
+          src={customMediaUrl}
+          alt={project.name}
+          width={800}
+          height={450}
+          sizes="(max-width: 1024px) 100vw, 800px"
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          onError={() => setCustomMediaError(true)}
+          unoptimized={isGif}
+          priority
+        />
+      </div>
+    );
+  }
+
+  if (!slugImageError) {
     return (
       <div style={{ width: "100%", height: "100%", position: "relative" }}>
         <Image
@@ -22,7 +44,7 @@ export function ProjectVisual({ project }: { project: Project }) {
           height={450}
           sizes="(max-width: 1024px) 100vw, 800px"
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          onError={() => setImageError(true)}
+          onError={() => setSlugImageError(true)}
           priority
         />
       </div>

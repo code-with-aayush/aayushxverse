@@ -136,6 +136,8 @@ export const projects = pgTable("project", {
   maxSlots: integer("max_slots"), // null = unlimited
   // Reserved for the later project-media feature; already present in the existing uncommitted migration.
   mediaUrl: text("media_url"),
+  mediaKey: text("media_key"),
+  mediaProvider: text("media_provider").default("vercel"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
