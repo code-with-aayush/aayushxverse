@@ -9,8 +9,19 @@ import { sendDemoReadyEmail, sendBookingConfirmedEmail, sendBookingRejectedEmail
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { stripHtml } from "@/lib/security";
-import { deletePrivateDeliveryObject, getPrivateDeliveryObject } from "@/lib/storage";
-import { isSafeDeliveryStorageKey, isSafeHttpsUrl, isZipSignature, normalizeDisplayFilename } from "@/lib/uploads";
+import {
+  deletePrivateDeliveryObject,
+  getPrivateDeliveryObject,
+  deletePublicMedia,
+  getPublicMediaUrl,
+} from "@/lib/storage";
+import {
+  isSafeDeliveryStorageKey,
+  isSafeHttpsUrl,
+  isZipSignature,
+  normalizeDisplayFilename,
+  isSafeProjectMediaKey,
+} from "@/lib/uploads";
 
 async function requireAdmin() {
   const session = await auth();
@@ -379,6 +390,8 @@ const projectSchema = z.object({
   interviewNote: z.string().min(5).max(2000).transform(stripHtml),
   projectType: z.enum(["mini", "major"]).default("mini"),
   maxSlots: z.coerce.number().min(1).optional().nullable(),
+  mediaKey: z.string().optional().nullable(),
+  mediaUrl: z.string().optional().nullable(),
 });
 
 export async function createProject(formData: FormData) {
@@ -397,6 +410,8 @@ export async function createProject(formData: FormData) {
     interviewNote: formData.get("interviewNote"),
     projectType: formData.get("projectType") ?? "mini",
     maxSlots: formData.get("maxSlots") || null,
+    mediaKey: formData.get("mediaKey") ? String(formData.get("mediaKey")).trim() : null,
+    mediaUrl: formData.get("mediaUrl") ? String(formData.get("mediaUrl")).trim() : null,
   };
 
   const parsed = projectSchema.safeParse(raw);
@@ -407,6 +422,17 @@ export async function createProject(formData: FormData) {
   const data = parsed.data;
   const featuresArr = data.features.split(",").map((f) => f.trim()).filter(Boolean);
   const techArr = data.tech.split(",").map((t) => t.trim()).filter(Boolean);
+
+  let validatedMediaKey: string | null = null;
+  let resolvedMediaUrl: string | null = null;
+
+  if (data.mediaKey) {
+    if (!isSafeProjectMediaKey(data.mediaKey)) {
+      return { ok: false as const, error: "Invalid project media key format." };
+    }
+    validatedMediaKey = data.mediaKey;
+    resolvedMediaUrl = getPublicMediaUrl(data.mediaKey, data.mediaUrl);
+  }
 
   try {
     await db.insert(projects).values({
@@ -423,6 +449,9 @@ export async function createProject(formData: FormData) {
       status: "active",
       projectType: data.projectType,
       maxSlots: data.maxSlots ?? null,
+      mediaKey: validatedMediaKey,
+      mediaProvider: "vercel",
+      mediaUrl: resolvedMediaUrl,
     });
     revalidatePath("/");
     revalidatePath("/admin");
@@ -456,6 +485,8 @@ export async function updateProject(formData: FormData) {
     interviewNote: formData.get("interviewNote"),
     projectType: formData.get("projectType") ?? "mini",
     maxSlots: formData.get("maxSlots") || null,
+    mediaKey: formData.get("mediaKey") !== null ? String(formData.get("mediaKey")).trim() : undefined,
+    mediaUrl: formData.get("mediaUrl") !== null ? String(formData.get("mediaUrl")).trim() : undefined,
   };
 
   const parsed = projectSchema.safeParse(raw);
@@ -466,6 +497,32 @@ export async function updateProject(formData: FormData) {
   const data = parsed.data;
   const featuresArr = data.features.split(",").map((f) => f.trim()).filter(Boolean);
   const techArr = data.tech.split(",").map((t) => t.trim()).filter(Boolean);
+
+  const [existing] = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.id, projectId))
+    .limit(1);
+
+  if (!existing) {
+    return { ok: false as const, error: "Project not found" };
+  }
+
+  let finalMediaKey = existing.mediaKey;
+  let finalMediaUrl = existing.mediaUrl;
+
+  if (data.mediaKey !== undefined) {
+    if (!data.mediaKey) {
+      finalMediaKey = null;
+      finalMediaUrl = null;
+    } else {
+      if (!isSafeProjectMediaKey(data.mediaKey)) {
+        return { ok: false as const, error: "Invalid project media key format." };
+      }
+      finalMediaKey = data.mediaKey;
+      finalMediaUrl = getPublicMediaUrl(data.mediaKey, data.mediaUrl);
+    }
+  }
 
   try {
     await db.update(projects).set({
@@ -481,13 +538,58 @@ export async function updateProject(formData: FormData) {
       interviewNote: data.interviewNote,
       projectType: data.projectType,
       maxSlots: data.maxSlots ?? null,
+      mediaKey: finalMediaKey,
+      mediaProvider: "vercel",
+      mediaUrl: finalMediaUrl,
     }).where(eq(projects.id, projectId));
+
+    if (existing.mediaKey && existing.mediaKey !== finalMediaKey) {
+      void deletePublicMedia(existing.mediaKey);
+    }
+
     revalidatePath("/");
     revalidatePath("/admin");
+    revalidatePath(`/projects/${existing.slug}`);
+    if (data.slug !== existing.slug) {
+      revalidatePath(`/projects/${data.slug}`);
+    }
     return { ok: true as const };
   } catch (e: unknown) {
     console.error("[updateProject]", e);
     return { ok: false as const, error: "Failed to update project" };
+  }
+}
+
+export async function deleteProjectMedia(projectId: string) {
+  await requireAdmin();
+
+  const [existing] = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.id, projectId))
+    .limit(1);
+
+  if (!existing) {
+    return { ok: false as const, error: "Project not found" };
+  }
+
+  try {
+    await db
+      .update(projects)
+      .set({ mediaKey: null, mediaUrl: null })
+      .where(eq(projects.id, projectId));
+
+    if (existing.mediaKey) {
+      await deletePublicMedia(existing.mediaKey);
+    }
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath(`/projects/${existing.slug}`);
+    return { ok: true as const };
+  } catch (e: unknown) {
+    console.error("[deleteProjectMedia]", e);
+    return { ok: false as const, error: "Failed to delete project media" };
   }
 }
 

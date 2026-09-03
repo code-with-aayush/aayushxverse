@@ -2,12 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { AdminBookingRow } from "./AdminBookingRow";
+import Image from "next/image";
 import {
   toggleReviewApproval, deleteReview, deleteInquiry,
   acceptInquiry, declineInquiry,
   createCoupon, deleteCoupon, toggleCouponActive,
   createProject, updateProject, deleteProject,
   updateProjectStatus, updateProjectType,
+  deleteProjectMedia,
   toggleBookingsPaused,
 } from "./actions";
 
@@ -44,6 +46,7 @@ type ProjectRow = {
   problem: string; features: string[]; tech: string[];
   interviewNote: string; status: string; projectType: string;
   maxSlots: number | null; createdAt: Date;
+  mediaKey?: string | null; mediaUrl?: string | null; mediaProvider?: string | null;
 };
 
 type Props = {
@@ -87,6 +90,73 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
   const [projectError, setProjectError] = useState("");
   const [projectSuccess, setProjectSuccess] = useState("");
   const [editingProject, setEditingProject] = useState<ProjectRow | null>(null);
+  const [mediaFile, setMediaFile] = useState<{ mediaKey: string; mediaUrl: string } | null>(null);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [mediaUploadError, setMediaUploadError] = useState("");
+
+  const handleStartEditProject = (proj: ProjectRow) => {
+    setEditingProject(proj);
+    setMediaFile(proj.mediaKey ? { mediaKey: proj.mediaKey, mediaUrl: proj.mediaUrl || "" } : null);
+    setMediaUploadError("");
+    setProjectError("");
+    setProjectSuccess("");
+  };
+
+  const handleCancelProjectEdit = () => {
+    setEditingProject(null);
+    setMediaFile(null);
+    setMediaUploadError("");
+    setProjectError("");
+    setProjectSuccess("");
+  };
+
+  const handleMediaUpload = async (file: File) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setMediaUploadError("Image exceeds 5 MB maximum limit.");
+      return;
+    }
+    const ext = "." + (file.name.split(".").pop()?.toLowerCase() || "");
+    const allowed = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
+    if (!allowed.includes(ext)) {
+      setMediaUploadError("Unsupported format. Allowed: PNG, JPEG, WebP, GIF.");
+      return;
+    }
+    setIsUploadingMedia(true);
+    setMediaUploadError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/projects/media", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setMediaUploadError(data.error || "Failed to upload image.");
+      } else {
+        setMediaFile({ mediaKey: data.mediaKey, mediaUrl: data.mediaUrl });
+      }
+    } catch {
+      setMediaUploadError("Network error during media upload.");
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  };
+
+  const handleRemoveMedia = () => {
+    if (editingProject?.id && mediaFile?.mediaKey && editingProject.mediaKey === mediaFile.mediaKey) {
+      if (confirm("Remove attached image from this project?")) {
+        startTransition(async () => {
+          await deleteProjectMedia(editingProject.id);
+          setMediaFile(null);
+        });
+      }
+    } else {
+      setMediaFile(null);
+    }
+    setMediaUploadError("");
+  };
 
   // Action Handlers
   const handleToggleReview = (id: string) => {
@@ -132,6 +202,8 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
     else {
       setProjectSuccess(editingProject ? "Project updated!" : "Project created!");
       setEditingProject(null);
+      setMediaFile(null);
+      setMediaUploadError("");
       (e.target as HTMLFormElement).reset();
     }
   };
@@ -319,12 +391,95 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
                   <label style={labelStyle} htmlFor="proj-slots">Max Slots (leave blank = unlimited)</label>
                   <input id="proj-slots" name="maxSlots" type="number" min="1" placeholder="e.g. 10" style={inputStyle} defaultValue={editingProject?.maxSlots ?? ""} />
                 </div>
+
+                <input type="hidden" name="mediaKey" value={mediaFile?.mediaKey ?? ""} />
+                <input type="hidden" name="mediaUrl" value={mediaFile?.mediaUrl ?? ""} />
+
+                <div>
+                  <label style={labelStyle}>Project Media (PNG, JPG, WebP, GIF &bull; Max 5 MB)</label>
+                  {mediaFile?.mediaUrl ? (
+                    <div style={{ borderRadius: "8px", border: "1px solid var(--line)", background: "var(--surface)", padding: "12px" }}>
+                      <div style={{ position: "relative", width: "100%", height: "180px", borderRadius: "6px", overflow: "hidden", background: "#09090b" }}>
+                        <Image
+                          src={mediaFile.mediaUrl}
+                          alt="Project media preview"
+                          fill
+                          sizes="400px"
+                          style={{ objectFit: "contain" }}
+                          unoptimized={mediaFile.mediaUrl.toLowerCase().includes(".gif")}
+                        />
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px", gap: "8px" }}>
+                        <span style={{ fontSize: "11px", color: "var(--text-mute)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {mediaFile.mediaKey}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ marginTop: 0, padding: "3px 8px", fontSize: "11px", color: "#EF4444", borderColor: "rgba(239,68,68,0.2)" }}
+                          onClick={handleRemoveMedia}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const f = e.dataTransfer.files[0];
+                        if (f) void handleMediaUpload(f);
+                      }}
+                      style={{
+                        border: "2px dashed var(--line)",
+                        borderRadius: "8px",
+                        padding: "20px 16px",
+                        textAlign: "center",
+                        background: "var(--surface)",
+                        cursor: isUploadingMedia ? "wait" : "pointer",
+                      }}
+                      onClick={() => {
+                        if (!isUploadingMedia) {
+                          document.getElementById("project-media-input")?.click();
+                        }
+                      }}
+                    >
+                      <input
+                        id="project-media-input"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        style={{ display: "none" }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleMediaUpload(f);
+                        }}
+                      />
+                      {isUploadingMedia ? (
+                        <div style={{ fontSize: "13px", color: "var(--accent)" }}>Uploading media...</div>
+                      ) : (
+                        <div>
+                          <div style={{ fontSize: "13px", fontWeight: 500, color: "var(--text)" }}>
+                            Drop image or animated GIF here, or <span style={{ color: "var(--accent)" }}>browse</span>
+                          </div>
+                          <div style={{ fontSize: "11.5px", color: "var(--text-mute)", marginTop: "4px" }}>
+                            PNG, JPG, WebP or animated GIF up to 5 MB
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {mediaUploadError && (
+                    <div style={{ color: "#EF4444", fontSize: "12px", marginTop: "6px" }}>{mediaUploadError}</div>
+                  )}
+                </div>
+
                 <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
                   <button type="submit" className="btn-primary btn-primary--accent" style={{ marginTop: 0, flex: 1 }}>
                     {editingProject ? "Save Changes" : "Create Project"}
                   </button>
                   {editingProject && (
-                    <button type="button" className="btn-secondary" style={{ marginTop: 0 }} onClick={() => { setEditingProject(null); setProjectError(""); setProjectSuccess(""); }}>
+                    <button type="button" className="btn-secondary" style={{ marginTop: 0 }} onClick={handleCancelProjectEdit}>
                       Cancel
                     </button>
                   )}
@@ -343,7 +498,14 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
                     <div key={proj.id} style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "10px", padding: "14px 16px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, fontSize: "14px" }}>{proj.name}</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span style={{ fontWeight: 600, fontSize: "14px" }}>{proj.name}</span>
+                            {proj.mediaUrl && (
+                              <span style={{ fontSize: "10px", padding: "1px 6px", borderRadius: "10px", background: "rgba(16,185,129,0.15)", color: "#10B981", fontWeight: 600 }}>
+                                Media
+                              </span>
+                            )}
+                          </div>
                           <div style={{ fontSize: "12px", color: "var(--text-mute)", marginTop: "2px" }}>{proj.slug} · {proj.category}</div>
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end" }}>
@@ -356,7 +518,7 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
                         </div>
                       </div>
                       <div style={{ display: "flex", gap: "6px", marginTop: "10px", flexWrap: "wrap" }}>
-                        <button onClick={() => setEditingProject(proj)} className="btn-secondary" style={{ marginTop: 0, padding: "4px 10px", fontSize: "12px" }}>Edit</button>
+                        <button onClick={() => handleStartEditProject(proj)} className="btn-secondary" style={{ marginTop: 0, padding: "4px 10px", fontSize: "12px" }}>Edit</button>
                         <button onClick={() => handleToggleProjectStatus(proj.id, proj.status)} className="btn-secondary" style={{ marginTop: 0, padding: "4px 10px", fontSize: "12px" }}>
                           {proj.status === "active" ? "Pause" : "Activate"}
                         </button>
