@@ -16,6 +16,20 @@ type Props = {
 
 import { FALLBACK_PROJECTS } from "@/lib/fallback-projects";
 
+export async function generateStaticParams() {
+  let slugs: string[] = [];
+  try {
+    const rows = await db
+      .select({ slug: projects.slug })
+      .from(projects)
+      .where(eq(projects.status, "active"));
+    slugs = rows.map((r) => r.slug);
+  } catch {
+    slugs = FALLBACK_PROJECTS.map((p) => p.slug);
+  }
+  return slugs.map((slug) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   let project: Project | undefined;
