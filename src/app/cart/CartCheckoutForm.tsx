@@ -70,7 +70,9 @@ let cachedCart: CartItem[] = [];
 
 function getCartSnapshot(): CartItem[] {
   if (typeof window === "undefined") return EMPTY_CART;
-  const raw = window.localStorage.getItem("devprojects_cart");
+  const raw =
+    window.localStorage.getItem("aayushxverse_cart") ||
+    window.localStorage.getItem("devprojects_cart");
   if (raw !== cachedCartString) {
     cachedCartString = raw;
     cachedCart = parseStoredCart(raw);
@@ -116,7 +118,8 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
 
   const saveCart = (newCart: CartItem[]) => {
     try {
-      localStorage.setItem("devprojects_cart", JSON.stringify(newCart));
+      localStorage.setItem("aayushxverse_cart", JSON.stringify(newCart));
+      localStorage.removeItem("devprojects_cart");
       window.dispatchEvent(new Event("cart-updated"));
     } catch (e) {
       console.error(e);
@@ -237,6 +240,7 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
         (e as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")
       ) {
         try {
+          localStorage.removeItem("aayushxverse_cart");
           localStorage.removeItem("devprojects_cart");
           window.dispatchEvent(new Event("cart-updated"));
         } catch (err) {
@@ -298,9 +302,9 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
                   className="input-field"
                   style={{ marginTop: 0, background: "var(--surface)", height: "38px", fontSize: "13.5px" }}
                 >
-                  <option value="basic">Code Only (Basic) — ₹999</option>
-                  <option value="complete">Complete — ₹1,499</option>
-                  <option value="complete_call">Complete + Call — ₹1,999</option>
+                  <option value="basic">Code Only (Basic) - ₹999</option>
+                  <option value="complete">Complete - ₹1,499</option>
+                  <option value="complete_call">Complete + Call - ₹1,999</option>
                 </select>
               </div>
             </div>
@@ -477,7 +481,7 @@ export function CartCheckoutForm({ dbUser, defaultName, bookingsPaused = false }
                 />
                 <div>
                   <span style={{ fontWeight: 600, display: "block", fontSize: "14px", color: "var(--accent)" }}>
-                    Discount Security Booking (Pay ₹299 Now) — Save 15%
+                    Discount Security Booking (Pay ₹299 Now) - Save 15%
                   </span>
                   <span style={{ fontSize: "12.5px", color: "var(--text-soft)" }}>
                     Pay a ₹299 upfront security deposit today to unlock a 15% discount on the total price.

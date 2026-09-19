@@ -36,7 +36,7 @@ export function PayButton({ bookingId, rupees, razorpayKeyId }: Props) {
       order_id: data.orderId,
       amount: data.amount,
       currency: data.currency,
-      name: "DevProjects",
+      name: "Aayushxverse",
       description: "Final-year project",
       handler: async (response: {
         razorpay_payment_id: string;

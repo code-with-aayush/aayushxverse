@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
       },
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+      },
+      {
+        protocol: "https",
+        hostname: "img.youtube.com",
+      },
     ],
   },
   async headers() {
@@ -49,7 +57,7 @@ const nextConfig: NextConfig = {
               "font-src 'self' data:",
               "img-src 'self' data: https:",
               "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com https://sheets.googleapis.com https://api.resend.com https://*.blob.vercel-storage.com https://blob.vercel-storage.com",
-              "frame-src https://checkout.razorpay.com https://api.razorpay.com",
+              "frame-src https://checkout.razorpay.com https://api.razorpay.com https://www.youtube-nocookie.com",
             ].join("; "),
           },
         ],

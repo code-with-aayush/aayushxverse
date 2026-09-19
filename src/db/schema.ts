@@ -33,7 +33,7 @@ export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 
 export const bookingStatusEnum = pgEnum("booking_status", [
   "confirmation_pending", // awaiting admin approval before slot is confirmed
-  "pending",              // admin confirmed — awaiting build start
+  "pending",              // admin confirmed - awaiting build start
   "building",             // build in progress
   "demo_ready",           // demo URL sent to buyer
   "awaiting_payment",     // buyer is in Razorpay checkout
@@ -51,6 +51,28 @@ export const paymentStatusEnum = pgEnum("payment_status", [
   "paid",
   "failed",
   "refunded",
+]);
+
+export const resourceCategoryEnum = pgEnum("resource_category", [
+  "ai-tools",
+  "web-dev",
+  "dev-setup",
+  "productivity",
+]);
+
+export const notesCategoryEnum = pgEnum("notes_category", [
+  "viva-prep",
+  "full-stack",
+  "college-srs",
+  "interview",
+]);
+
+export const postCategoryEnum = pgEnum("post_category", [
+  "web-development",
+  "career",
+  "student-life",
+  "ai-tools",
+  "project-guides",
 ]);
 
 // ============================================================
@@ -140,6 +162,68 @@ export const projects = pgTable("project", {
   mediaProvider: text("media_provider").default("vercel"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+// Public learning content. It stays independent from commerce so publishing
+// a guide, note, or article never affects bookings, payments, or delivery.
+export const resources = pgTable(
+  "resource",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    category: resourceCategoryEnum("category").notNull(),
+    videoUrl: text("video_url"),
+    coverImageUrl: text("cover_image_url"),
+    readTime: text("read_time").notNull().default("5 min"),
+    tags: text("tags").array().notNull().default([]),
+    contentMarkdown: text("content_markdown").notNull(),
+    isPublished: boolean("is_published").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (resource) => [index("resource_published_created_idx").on(resource.isPublished, resource.createdAt)]
+);
+
+export const notes = pgTable(
+  "note",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    category: notesCategoryEnum("category").notNull(),
+    downloadUrl: text("download_url"),
+    coverImageUrl: text("cover_image_url"),
+    tags: text("tags").array().notNull().default([]),
+    contentMarkdown: text("content_markdown").notNull(),
+    isPublished: boolean("is_published").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (note) => [index("note_published_created_idx").on(note.isPublished, note.createdAt)]
+);
+
+export const posts = pgTable(
+  "post",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    excerpt: text("excerpt").notNull(),
+    contentMarkdown: text("content_markdown").notNull(),
+    category: postCategoryEnum("category").notNull(),
+    tags: text("tags").array().notNull().default([]),
+    coverImageUrl: text("cover_image_url"),
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
+    isPublished: boolean("is_published").notNull().default(false),
+    publishedAt: timestamp("published_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (post) => [index("post_published_created_idx").on(post.isPublished, post.createdAt)]
+);
 
 export const bookings = pgTable(
   "booking",
@@ -272,6 +356,12 @@ export type CartItem = typeof cartItems.$inferSelect;
 export type BookingDeliveryItem = typeof bookingDeliveryItems.$inferSelect;
 export type NewBookingDeliveryItem = typeof bookingDeliveryItems.$inferInsert;
 export type NewCartItem = typeof cartItems.$inferInsert;
+export type Resource = typeof resources.$inferSelect;
+export type NewResource = typeof resources.$inferInsert;
+export type Note = typeof notes.$inferSelect;
+export type NewNote = typeof notes.$inferInsert;
+export type Post = typeof posts.$inferSelect;
+export type NewPost = typeof posts.$inferInsert;
 
 export const globalSettings = pgTable("global_setting", {
   key: text("key").primaryKey(),
@@ -280,4 +370,3 @@ export const globalSettings = pgTable("global_setting", {
 });
 
 export type GlobalSetting = typeof globalSettings.$inferSelect;
-

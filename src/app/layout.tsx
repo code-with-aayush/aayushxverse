@@ -1,120 +1,39 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SupportActions } from "@/components/SupportActions";
 import { Analytics } from "@vercel/analytics/react";
+import { serializeJsonLd } from "@/lib/jsonld";
 
-const spaceGrotesk = { variable: "font-display-var" };
-const inter = { variable: "font-sans-var" };
-const jetbrainsMono = { variable: "font-mono-var" };
-const quattrocentoSans = { variable: "font-quattrocento-var" };
-
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const SITE_URL = "https://aayushxverse.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "DevProjects — BTech Final Year Projects with Source Code & Viva Support",
-    template: "%s · DevProjects",
-  },
-  description:
-    "Buy production-grade BTech CSE final year projects with full source code, documentation, deployment, and viva support. Built with Next.js, React, TypeScript. Starting ₹999.",
-  keywords: [
-    "BTech final year project",
-    "CSE major project",
-    "final year project with source code",
-    "buy BTech project",
-    "college project with documentation",
-    "MERN stack project",
-    "Next.js project for college",
-    "full stack project for BTech",
-    "viva ready project",
-    "engineering final year project",
-  ],
+  title: { default: "Aayushxverse - Learn, Build & Ship Better Technology", template: "%s | Aayushxverse" },
+  description: "Practical projects, developer resources, free notes, and tools for students and aspiring developers.",
+  keywords: ["Aayushxverse", "developer resources", "BTech projects", "student notes", "web development", "viva preparation", "technology tools"],
   authors: [{ name: "Aayush", url: SITE_URL }],
   creator: "Aayush",
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: SITE_URL,
-    siteName: "DevProjects by Aayushxverse",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "DevProjects — BTech Final Year Projects with Source Code",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  openGraph: { type: "website", locale: "en_IN", url: SITE_URL, siteName: "Aayushxverse", images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse - learn, build and ship better technology" }] },
+  twitter: { card: "summary_large_image", images: ["/og-image.png"] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
 };
 
-/**
- * JSON-LD structured data (Organization + WebSite) injected on every page.
- * This helps Google understand the brand and display a sitelinks search box.
- */
 function JsonLd() {
-  const orgSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "DevProjects",
-    alternateName: "Aayushxverse",
-    url: SITE_URL,
-    logo: `${SITE_URL}/og-image.png`,
-    sameAs: ["https://instagram.com/aayushxverse"],
-    description:
-      "Production-grade BTech final year projects with source code, documentation, and viva support.",
-  };
-
-  const siteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "DevProjects",
-    url: SITE_URL,
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
-      />
-    </>
-  );
+  const personSchema = { "@context": "https://schema.org", "@type": "Person", name: "Aayush", alternateName: "Aayushxverse", url: SITE_URL, image: `${SITE_URL}/aayush.png`, sameAs: ["https://instagram.com/aayushxverse"], description: "Tech creator sharing practical projects, learning resources, notes, and tools." };
+  const siteSchema = { "@context": "https://schema.org", "@type": "WebSite", name: "Aayushxverse", url: SITE_URL };
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }} /></>;
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${quattrocentoSans.variable} dark h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <head>
-        <JsonLd />
-      </head>
-      <body className="min-h-full flex flex-col">
-        {children}
-        <SupportActions />
-        <Analytics />
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" data-scroll-behavior="smooth" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: `(() => { try { const saved = localStorage.getItem('aayushxverse-theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.classList.add(theme); } catch { document.documentElement.classList.add('dark'); } })();` }} />
+      <JsonLd />
+    </head>
+    <body className="min-h-full flex flex-col"><a href="#main-content" className="skip-link sr-only">Skip to main content</a>{children}<SupportActions /><Analytics /></body>
+  </html>;
 }

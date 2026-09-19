@@ -6,7 +6,7 @@ import type { Project } from "@/db/schema";
 
 /**
  * Hand-drawn product UI mockups. Each one is a small SVG that
- * shows a real screen from the actual product — not a stock illustration.
+ * shows a real screen from the actual product - not a stock illustration.
  * Kept neutral (greys + single accent) so they look honest, not glossy.
  */
 export function ProjectVisual({ project }: { project: Project }) {
@@ -71,17 +71,17 @@ export function ProjectVisual({ project }: { project: Project }) {
   }
 }
 
-const ACCENT = "#1E40AF";
-const ACCENT_LIGHT = "#DBEAFE";
-const INK = "#0A0A0B";
-const TEXT = "#18181B";
-const SOFT = "#71717A";
-const LINE = "#E7E5E0";
-const CARD = "#FFFFFF";
-const BG = "#FAFAF7";
+const ACCENT = "#938A87";
+const ACCENT_LIGHT = "rgba(147, 138, 135, 0.18)";
+const INK = "#0A0A0A";
+const TEXT = "#E8E4E2";
+const SOFT = "#938A87";
+const LINE = "#363636";
+const CARD = "#19191A";
+const BG = "#0A0A0A";
 
 /* ────────────────────────────────────────────────────────────
-   Mandi Live — Crop price tracker with chart
+   Mandi Live - Crop price tracker with chart
    ──────────────────────────────────────────────────────────── */
 function MandiLiveVisual() {
   // 30 days of price data (realistic wheat prices, ₹/quintal)
@@ -149,7 +149,7 @@ function MandiLiveVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   PGFinder — Map with PG pins
+   PGFinder - Map with PG pins
    ──────────────────────────────────────────────────────────── */
 function PGFinderVisual() {
   return (
@@ -227,7 +227,7 @@ function PGFinderVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   CareQueue — Appointment booking
+   CareQueue - Appointment booking
    ──────────────────────────────────────────────────────────── */
 function CareQueueVisual() {
   const slots = [
@@ -294,7 +294,7 @@ function CareQueueVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   MedTrack — Medicine expiry tracker
+   MedTrack - Medicine expiry tracker
    ──────────────────────────────────────────────────────────── */
 function MedTrackVisual() {
   const meds = [
@@ -356,7 +356,7 @@ function MedTrackVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   SplitSmart — Group expense
+   SplitSmart - Group expense
    ──────────────────────────────────────────────────────────── */
 function SplitSmartVisual() {
   return (
@@ -409,7 +409,7 @@ function SplitSmartVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   RentSafe — Rental agreement generator
+   RentSafe - Rental agreement generator
    ──────────────────────────────────────────────────────────── */
 function RentSafeVisual() {
   return (
@@ -444,10 +444,10 @@ function RentSafeVisual() {
 
       {/* Signature boxes */}
       <rect x="120" y="310" width="240" height="22" rx="3" fill="none" stroke={LINE} strokeDasharray="3,3" />
-      <text x="240" y="324" fontFamily="ui-sans-serif, system-ui" fontSize="10" fontStyle="italic" fill={SOFT} textAnchor="middle">— Vikram Mehta —</text>
+      <text x="240" y="324" fontFamily="ui-sans-serif, system-ui" fontSize="10" fontStyle="italic" fill={SOFT} textAnchor="middle">- Vikram Mehta -</text>
 
       <rect x="440" y="310" width="240" height="22" rx="3" fill="none" stroke={ACCENT} strokeDasharray="3,3" />
-      <text x="560" y="324" fontFamily="ui-sans-serif, system-ui" fontSize="10" fontStyle="italic" fill={ACCENT} textAnchor="middle">— Priya Sharma ✓ —</text>
+      <text x="560" y="324" fontFamily="ui-sans-serif, system-ui" fontSize="10" fontStyle="italic" fill={ACCENT} textAnchor="middle">- Priya Sharma ✓ -</text>
 
       <text x="680" y="190" fontFamily="ui-monospace, monospace" fontSize="9" fontWeight="600" fill="#047857" textAnchor="end">SIGNED</text>
     </svg>
@@ -455,7 +455,7 @@ function RentSafeVisual() {
 }
 
 /* ────────────────────────────────────────────────────────────
-   EMIwise — Loan portfolio dashboard
+   EMIwise - Loan portfolio dashboard
    ──────────────────────────────────────────────────────────── */
 function EMIwiseVisual() {
   // Donut chart segments

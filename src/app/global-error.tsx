@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-// Root-level error boundary. Renders WITHOUT the root layout — so it has to
+// Root-level error boundary. Renders WITHOUT the root layout - so it has to
 // ship its own <html> and <body>. Kept dependency-free on purpose: if the root
 // layout itself threw, this is the last thing standing between the user and
 // a white screen.
@@ -19,10 +19,10 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: "#FAFAF7",
-          color: "#18181B",
+          background: "#0A0A0A",
+          color: "#E8E4E2",
           fontFamily:
-            "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
@@ -33,50 +33,52 @@ export default function GlobalError({
         <div style={{ maxWidth: "520px", width: "100%", textAlign: "center" }}>
           <p
             style={{
-              fontSize: "12px",
-              fontWeight: 500,
+              fontSize: "11px",
+              fontWeight: 700,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: "#1E40AF",
-              margin: "0 0 12px",
+              color: "#938A87",
+              margin: "0 0 14px",
+              fontFamily: "ui-monospace, monospace",
             }}
           >
             Critical error
           </p>
           <h1
             style={{
-              fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
-              fontWeight: 600,
-              letterSpacing: "-0.025em",
-              lineHeight: 1.15,
+              fontSize: "clamp(2rem, 4.5vw, 2.75rem)",
+              fontWeight: 650,
+              letterSpacing: "-0.04em",
+              lineHeight: 1.1,
               margin: "0 0 16px",
+              color: "#E8E4E2",
             }}
           >
             The app failed to load.
           </h1>
           <p
             style={{
-              color: "#52525B",
-              fontSize: "15px",
-              lineHeight: 1.6,
+              color: "#938A87",
+              fontSize: "15.5px",
+              lineHeight: 1.65,
               margin: "0 auto 32px",
               maxWidth: "440px",
             }}
           >
-            Something on our end broke hard enough that the page couldn&apos;t render. Reload to try again — your data is safe.
+            Something on our end broke hard enough that the page couldn&apos;t render. Reload to try again - your data is safe.
           </p>
           {error.digest ? (
             <p
               style={{
                 fontSize: "12px",
-                color: "#71717A",
-                margin: "0 auto 24px",
-                padding: "8px 12px",
-                background: "#F4F4F2",
-                border: "1px solid #E7E5E0",
-                borderRadius: "6px",
+                color: "#605E5E",
+                margin: "0 auto 28px",
+                padding: "8px 14px",
+                background: "#19191A",
+                border: "1px solid #363636",
+                borderRadius: "8px",
                 display: "inline-block",
-                fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                fontFamily: "ui-monospace, monospace",
                 wordBreak: "break-all",
               }}
             >
@@ -95,14 +97,15 @@ export default function GlobalError({
               type="button"
               onClick={reset}
               style={{
-                background: "#1E40AF",
-                color: "#fff",
+                background: "#E8E4E2",
+                color: "#0A0A0A",
                 border: "none",
-                padding: "12px 22px",
-                borderRadius: "10px",
-                fontWeight: 600,
-                fontSize: "15px",
+                padding: "12px 24px",
+                borderRadius: "12px",
+                fontWeight: 700,
+                fontSize: "14px",
                 cursor: "pointer",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.4)",
               }}
             >
               Try again
@@ -110,13 +113,13 @@ export default function GlobalError({
             <Link
               href="/"
               style={{
-                background: "transparent",
-                color: "#18181B",
-                border: "1px solid #D4D4D8",
-                padding: "12px 22px",
-                borderRadius: "10px",
-                fontWeight: 600,
-                fontSize: "15px",
+                background: "#19191A",
+                color: "#E8E4E2",
+                border: "1px solid #363636",
+                padding: "12px 24px",
+                borderRadius: "12px",
+                fontWeight: 700,
+                fontSize: "14px",
                 textDecoration: "none",
                 display: "inline-block",
               }}

@@ -12,7 +12,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     // Log the digest so the server-side stack trace can be located in Vercel logs.
-    // The full error object is intentionally not sent anywhere — only the digest id.
+    // The full error object is intentionally not sent anywhere - only the digest id.
     console.error("[app-error]", {
       message: error.message,
       digest: error.digest,
@@ -35,33 +35,34 @@ export default function GlobalError({
     >
       <div style={{ maxWidth: "560px", width: "100%", textAlign: "center" }}>
         <p
-          className="eyebrow"
-          style={{ marginBottom: "12px" }}
+          className="ax-kicker"
+          style={{ justifyContent: "center", marginBottom: "14px" }}
         >
           Something broke
         </p>
         <h1
           style={{
             fontFamily: "var(--display)",
-            fontSize: "clamp(2rem, 4.5vw, 3rem)",
-            fontWeight: 600,
-            letterSpacing: "-0.03em",
+            fontSize: "clamp(2.2rem, 4.8vw, 3.2rem)",
+            fontWeight: 650,
+            letterSpacing: "-0.04em",
             lineHeight: 1.1,
             margin: "0 0 16px",
+            color: "var(--text)",
           }}
         >
-          We hit an unexpected error.
+          We hit an unexpected <span>error.</span>
         </h1>
         <p
           style={{
             color: "var(--text-soft)",
-            fontSize: "15.5px",
-            lineHeight: 1.6,
+            fontSize: "16px",
+            lineHeight: 1.65,
             margin: "0 auto 32px",
             maxWidth: "480px",
           }}
         >
-          The error has been logged. You can retry the action, or head back to the catalog. If this keeps happening, reach out and we&apos;ll get it sorted.
+          The error has been logged. You can retry the action, or return to the homepage. If this keeps happening, feel free to reach out.
         </p>
         {error.digest ? (
           <p
@@ -70,10 +71,10 @@ export default function GlobalError({
               fontSize: "12px",
               color: "var(--text-mute)",
               margin: "0 auto 28px",
-              padding: "8px 12px",
+              padding: "8px 14px",
               background: "var(--card-soft)",
               border: "1px solid var(--line)",
-              borderRadius: "6px",
+              borderRadius: "8px",
               display: "inline-block",
               wordBreak: "break-all",
             }}
@@ -92,13 +93,13 @@ export default function GlobalError({
           <button
             type="button"
             onClick={reset}
-            className="btn-primary"
-            style={{ marginTop: 0 }}
+            className="ax-button ax-button--primary"
+            style={{ cursor: "pointer" }}
           >
             Try again
           </button>
-          <Link href="/" className="btn-secondary" style={{ marginTop: 0 }}>
-            Back to catalog
+          <Link href="/" className="ax-button ax-button--secondary">
+            Back to home
           </Link>
         </div>
       </div>

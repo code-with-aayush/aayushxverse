@@ -1,12 +1,12 @@
 "use server";
 
 import { db } from "@/db";
-import { bookings, projects, users, reviews, contactDms, coupons, globalSettings, bookingDeliveryItems } from "@/db/schema";
+import { bookings, projects, users, reviews, contactDms, coupons, globalSettings, bookingDeliveryItems, resources, notes, posts } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq, desc, and, or, sql } from "drizzle-orm";
 import { updateBookingStatus } from "@/app/book/actions";
 import { sendDemoReadyEmail, sendBookingConfirmedEmail, sendBookingRejectedEmail, sendDeliveryEmail } from "@/lib/email";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { stripHtml } from "@/lib/security";
 import {
@@ -154,7 +154,9 @@ export async function toggleReviewApproval(reviewId: string) {
     .set({ approved: !review.approved })
     .where(eq(reviews.id, reviewId));
 
+  updateTag("reviews");
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin");
   return { ok: true as const };
 }
@@ -162,7 +164,9 @@ export async function toggleReviewApproval(reviewId: string) {
 export async function deleteReview(reviewId: string) {
   await requireAdmin();
   await db.delete(reviews).where(eq(reviews.id, reviewId));
+  updateTag("reviews");
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin");
   return { ok: true as const };
 }
@@ -453,7 +457,9 @@ export async function createProject(formData: FormData) {
       mediaProvider: "vercel",
       mediaUrl: resolvedMediaUrl,
     });
+    updateTag("projects");
     revalidatePath("/");
+    revalidatePath("/projects");
     revalidatePath("/admin");
     return { ok: true as const };
   } catch (e: unknown) {
@@ -547,7 +553,9 @@ export async function updateProject(formData: FormData) {
       void deletePublicMedia(existing.mediaKey);
     }
 
+    updateTag("projects");
     revalidatePath("/");
+    revalidatePath("/projects");
     revalidatePath("/admin");
     revalidatePath(`/projects/${existing.slug}`);
     if (data.slug !== existing.slug) {
@@ -596,7 +604,9 @@ export async function deleteProjectMedia(projectId: string) {
 export async function updateProjectStatus(projectId: string, status: "active" | "paused" | "archived") {
   await requireAdmin();
   await db.update(projects).set({ status }).where(eq(projects.id, projectId));
+  updateTag("projects");
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin");
   return { ok: true as const };
 }
@@ -604,7 +614,9 @@ export async function updateProjectStatus(projectId: string, status: "active" | 
 export async function updateProjectType(projectId: string, projectType: "mini" | "major") {
   await requireAdmin();
   await db.update(projects).set({ projectType }).where(eq(projects.id, projectId));
+  updateTag("projects");
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin");
   return { ok: true as const };
 }
@@ -613,7 +625,9 @@ export async function deleteProject(projectId: string) {
   await requireAdmin();
   // Soft-delete: set to archived
   await db.update(projects).set({ status: "archived" }).where(eq(projects.id, projectId));
+  updateTag("projects");
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin");
   return { ok: true as const };
 }
@@ -939,4 +953,160 @@ export async function updateDeliveryItem(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/dashboard");
   return { ok: true as const };
+}
+
+// ============================================================
+// Aayushxverse content CMS
+// ============================================================
+
+export async function saveResourceAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = contentBaseSchema.safeParse({
+    id: formData.get("id") || undefined, slug: formData.get("slug"), title: formData.get("title"),
+    description: formData.get("description"), category: formData.get("category"),
+    contentMarkdown: formData.get("contentMarkdown"), isPublished: isChecked(formData),
+  });
+  if (!parsed.success || !["ai-tools", "web-dev", "dev-setup", "productivity"].includes(parsed.data?.category ?? "")) {
+    return { ok: false as const, error: parsed.error?.issues[0]?.message ?? "Invalid resource details." };
+  }
+  const values = {
+    ...parsed.data,
+    category: parsed.data.category as "ai-tools" | "web-dev" | "dev-setup" | "productivity",
+    videoUrl: String(formData.get("videoUrl") ?? "").trim() || null,
+    coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
+    readTime: String(formData.get("readTime") ?? "5 min").trim().slice(0, 30),
+    tags: readTags(formData.get("tags")),
+    updatedAt: new Date(),
+  };
+  try {
+    if (values.id) await db.update(resources).set(values).where(eq(resources.id, values.id));
+    else await db.insert(resources).values(values);
+    revalidateContent();
+    return { ok: true as const };
+  } catch { return { ok: false as const, error: "That resource slug is already in use." }; }
+}
+
+export async function deleteResourceAction(id: string) {
+  await requireAdmin();
+  await db.delete(resources).where(eq(resources.id, id));
+  revalidateContent();
+  return { ok: true as const };
+}
+
+export async function saveNoteAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = contentBaseSchema.safeParse({
+    id: formData.get("id") || undefined, slug: formData.get("slug"), title: formData.get("title"),
+    description: formData.get("description"), category: formData.get("category"),
+    contentMarkdown: formData.get("contentMarkdown"), isPublished: isChecked(formData),
+  });
+  if (!parsed.success || !["viva-prep", "full-stack", "college-srs", "interview"].includes(parsed.data?.category ?? "")) {
+    return { ok: false as const, error: parsed.error?.issues[0]?.message ?? "Invalid note details." };
+  }
+  const values = {
+    ...parsed.data,
+    category: parsed.data.category as "viva-prep" | "full-stack" | "college-srs" | "interview",
+    downloadUrl: String(formData.get("downloadUrl") ?? "").trim() || null,
+    coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
+    tags: readTags(formData.get("tags")),
+    updatedAt: new Date(),
+  };
+  try {
+    if (values.id) await db.update(notes).set(values).where(eq(notes.id, values.id));
+    else await db.insert(notes).values(values);
+    revalidateContent();
+    return { ok: true as const };
+  } catch { return { ok: false as const, error: "That note slug is already in use." }; }
+}
+
+export async function deleteNoteAction(id: string) {
+  await requireAdmin();
+  await db.delete(notes).where(eq(notes.id, id));
+  revalidateContent();
+  return { ok: true as const };
+}
+
+export async function savePostAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = contentBaseSchema.safeParse({
+    id: formData.get("id") || undefined, slug: formData.get("slug"), title: formData.get("title"),
+    description: formData.get("excerpt"), category: formData.get("category"),
+    contentMarkdown: formData.get("contentMarkdown"), isPublished: isChecked(formData),
+  });
+  if (!parsed.success || !["web-development", "career", "student-life", "ai-tools", "project-guides"].includes(parsed.data?.category ?? "")) {
+    return { ok: false as const, error: parsed.error?.issues[0]?.message ?? "Invalid article details." };
+  }
+
+  // Preserve the original publishedAt when editing an existing published post.
+  // Only stamp a new date when the post is being published for the first time.
+  let publishedAt: Date | null = null;
+  if (parsed.data.isPublished) {
+    if (parsed.data.id) {
+      // Editing: keep whatever publishedAt is already in the DB.
+      const [existing] = await db
+        .select({ publishedAt: posts.publishedAt })
+        .from(posts)
+        .where(eq(posts.id, parsed.data.id))
+        .limit(1);
+      publishedAt = existing?.publishedAt ?? new Date();
+    } else {
+      // New post being published immediately.
+      publishedAt = new Date();
+    }
+  }
+
+  const values = {
+    id: parsed.data.id,
+    slug: parsed.data.slug,
+    title: parsed.data.title,
+    excerpt: parsed.data.description,
+    category: parsed.data.category as "web-development" | "career" | "student-life" | "ai-tools" | "project-guides",
+    contentMarkdown: parsed.data.contentMarkdown,
+    isPublished: parsed.data.isPublished,
+    tags: readTags(formData.get("tags")),
+    coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
+    seoTitle: String(formData.get("seoTitle") ?? "").trim() || null,
+    seoDescription: String(formData.get("seoDescription") ?? "").trim() || null,
+    publishedAt,
+    updatedAt: new Date(),
+  };
+  try {
+    if (values.id) await db.update(posts).set(values).where(eq(posts.id, values.id));
+    else await db.insert(posts).values(values);
+    revalidateContent();
+    return { ok: true as const };
+  } catch { return { ok: false as const, error: "That article slug is already in use." }; }
+}
+
+export async function deletePostAction(id: string) {
+  await requireAdmin();
+  await db.delete(posts).where(eq(posts.id, id));
+  revalidateContent();
+  return { ok: true as const };
+}
+
+const contentBaseSchema = z.object({
+  id: z.string().uuid().optional(),
+  slug: z.string().trim().min(3).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase words separated by hyphens."),
+  title: z.string().trim().min(3).max(180).transform(stripHtml),
+  description: z.string().trim().min(10).max(500).transform(stripHtml),
+  category: z.string().trim(),
+  contentMarkdown: z.string().trim().min(20).max(100000),
+  isPublished: z.boolean(),
+});
+
+function readTags(value: FormDataEntryValue | null) {
+  return String(value ?? "").split(",").map((tag) => stripHtml(tag.trim()).toLowerCase()).filter(Boolean).slice(0, 12);
+}
+
+function isChecked(formData: FormData) {
+  return formData.get("isPublished") === "on";
+}
+
+function revalidateContent() {
+  ["/", "/admin", "/resources", "/notes", "/blog", "/sitemap.xml"].forEach((path) => revalidatePath(path));
+  // The detail routes are statically generated per slug, so the list-page purge above
+  // does not reach them. Purging the dynamic segment clears every slug under it, which
+  // is what we want: a save can add, edit, unpublish, or rename an entry.
+  ["/resources/[slug]", "/notes/[slug]", "/blog/[slug]"].forEach((route) => revalidatePath(route, "page"));
 }

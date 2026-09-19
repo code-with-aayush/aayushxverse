@@ -8,7 +8,10 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartCheckoutForm } from "./CartCheckoutForm";
 
-export const metadata: Metadata = { title: "Cart & Checkout · DevProjects" };
+export const metadata: Metadata = {
+  title: "Cart & Checkout | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 export default async function CartPage() {
   const session = await auth();

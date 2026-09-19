@@ -215,3 +215,10 @@ about-section-preview*.html
 .local_storage/
 
 implementation_plan.md
+
+# Brand asset source package (large binaries, usable copies already in public/)
+AXV_Brand_Assets/
+
+# AI tool configs
+.claude/
+.codex/

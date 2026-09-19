@@ -11,13 +11,13 @@ const isProd = process.env.NODE_ENV === "production" && !isBuild;
 
 // Surface a clear runtime warning if we're in production without Upstash.
 // The in-memory store is per-instance and does NOT survive cold starts,
-// horizontal scaling, or serverless invocations — relying on it in prod
+// horizontal scaling, or serverless invocations - relying on it in prod
 // means anyone can spam booking/admin endpoints until a single warm
 // instance happens to have them in its map. This log is the tripwire.
 if (isProd && (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)) {
   console.warn(
     "[ratelimit] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are not set. " +
-      "Falling back to an in-process Map — rate limits WILL reset on every cold start " +
+      "Falling back to an in-process Map - rate limits WILL reset on every cold start " +
       "and WILL NOT be shared across Vercel serverless instances. " +
       "Create a free Upstash Redis database and set both vars in your Vercel project before going live."
   );

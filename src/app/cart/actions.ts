@@ -164,7 +164,7 @@ export async function createBatchBookings(formData: FormData) {
     .where(eq(users.id, userId));
 
   // 6. Batch create bookings sequentially
-  // Note: neon-http driver does not support transactions — we use sequential inserts.
+  // Note: neon-http driver does not support transactions - we use sequential inserts.
   const isSecurity = data.bookingType === "security";
   let razorpayOrderId = null;
 

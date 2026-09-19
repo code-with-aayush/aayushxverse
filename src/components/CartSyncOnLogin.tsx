@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * CartSyncOnLogin — renders nothing, silently syncs DB cart → localStorage on mount.
+ * CartSyncOnLogin - renders nothing, silently syncs DB cart → localStorage on mount.
  * Placed in the Header for logged-in users. When a user logs in on phone and had
  * previously added items on desktop, those items flow back via /api/cart GET.
  */
@@ -33,7 +33,9 @@ export function CartSyncOnLogin() {
         if (!items || items.length === 0) return;
 
         // Merge DB cart with localStorage (DB wins for shared projects)
-        const storedRaw = localStorage.getItem("devprojects_cart");
+        const storedRaw =
+          localStorage.getItem("aayushxverse_cart") ||
+          localStorage.getItem("devprojects_cart");
         let localCart: LocalCartItem[] = [];
         if (storedRaw) {
           const parsed: unknown = JSON.parse(storedRaw);
@@ -55,11 +57,12 @@ export function CartSyncOnLogin() {
         }
 
         if (changed) {
-          localStorage.setItem("devprojects_cart", JSON.stringify(localCart));
+          localStorage.setItem("aayushxverse_cart", JSON.stringify(localCart));
+          localStorage.removeItem("devprojects_cart");
           window.dispatchEvent(new Event("cart-updated"));
         }
       } catch {
-        // silently ignore — cart sync is best-effort
+        // silently ignore - cart sync is best-effort
       }
     }
 

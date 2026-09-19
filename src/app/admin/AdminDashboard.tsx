@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { AdminBookingRow } from "./AdminBookingRow";
+import { AdminContentManager } from "./AdminContentManager";
 import Image from "next/image";
 import {
   toggleReviewApproval, deleteReview, deleteInquiry,
@@ -49,6 +50,12 @@ type ProjectRow = {
   mediaKey?: string | null; mediaUrl?: string | null; mediaProvider?: string | null;
 };
 
+type ContentRow = {
+  id: string; slug: string; title: string; description?: string; excerpt?: string; category: string;
+  contentMarkdown: string; isPublished: boolean; tags?: string[]; videoUrl?: string | null;
+  readTime?: string; downloadUrl?: string | null; coverImageUrl?: string | null; seoTitle?: string | null; seoDescription?: string | null;
+};
+
 type Props = {
   bookings: BookingRow[];
   deliveryItemsByBooking: Partial<Record<string, DeliveryItem[]>>;
@@ -56,6 +63,9 @@ type Props = {
   reviews: ReviewRow[];
   coupons: CouponRow[];
   projects: ProjectRow[];
+  resources: ContentRow[];
+  notes: ContentRow[];
+  posts: ContentRow[];
   bookingsPaused: boolean;
 };
 
@@ -71,8 +81,8 @@ const STATUS_LABELS: Record<string, string> = {
   awaiting_security_payment: "Pending Security Deposit",
 };
 
-export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooking, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects, bookingsPaused }: Props) {
-  const [activeTab, setActiveTab] = useState<"bookings" | "projects" | "inquiries" | "reviews" | "analytics" | "coupons" | "settings">("bookings");
+export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooking, inquiries: initialInquiries, reviews: initialReviews, coupons: initialCoupons, projects: initialProjects, resources, notes, posts, bookingsPaused }: Props) {
+  const [activeTab, setActiveTab] = useState<"bookings" | "projects" | "resources" | "notes" | "posts" | "inquiries" | "reviews" | "analytics" | "coupons" | "settings">("bookings");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [, startTransition] = useTransition();
@@ -253,6 +263,9 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
         {([
           ["bookings", `Bookings (${initialBookings.length})`, pendingConfirmation > 0 ? `🔔 ${pendingConfirmation} pending` : ""],
           ["projects", `Projects (${initialProjects.filter(p => p.status !== "archived").length})`],
+          ["resources", `Resources (${resources.length})`],
+          ["notes", `Notes (${notes.length})`],
+          ["posts", `Blog (${posts.length})`],
           ["inquiries", `Inquiries (${initialInquiries.length})`],
           ["reviews", `Reviews (${initialReviews.length})`],
           ["coupons", `Coupons (${initialCoupons.length})`],
@@ -537,6 +550,10 @@ export function AdminDashboard({ bookings: initialBookings, deliveryItemsByBooki
           </div>
         </div>
       )}
+
+      {activeTab === "resources" && <AdminContentManager kind="resource" entries={resources.map((item) => ({ ...item, description: item.description ?? "" }))} />}
+      {activeTab === "notes" && <AdminContentManager kind="note" entries={notes.map((item) => ({ ...item, description: item.description ?? "" }))} />}
+      {activeTab === "posts" && <AdminContentManager kind="post" entries={posts.map((item) => ({ ...item, description: item.excerpt ?? "" }))} />}
 
       {/* ── tab: Inquiries ── */}
       {activeTab === "inquiries" && (

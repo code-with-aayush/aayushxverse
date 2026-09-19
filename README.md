@@ -1,4 +1,4 @@
-# DevProjects Catalog
+# Aayushxverse Catalog
 
 A production-grade BTech final-year project catalog. Browse projects, pick a support package, pay a small security deposit, get a live demo, and pay the rest after approval.
 
@@ -54,11 +54,11 @@ The app boots without real keys (dev fallbacks are wired into `src/lib/env.ts`) 
 | `RAZORPAY_WEBHOOK_SECRET` | yes | Razorpay webhook signing secret |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | Same Razorpay key id (browser bundle) |
 | `RESEND_API_KEY` | no | Email sending |
-| `RESEND_FROM_EMAIL` | no | From address (e.g. `DevProjects <you@yourdomain>`) |
+| `RESEND_FROM_EMAIL` | no | From address (e.g. `Aayushxverse <you@yourdomain>`) |
 | `ADMIN_NOTIFICATION_EMAIL` | no | Where new-booking emails go |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | no | Service account JSON for Sheets append |
 | `GOOGLE_SHEET_ID` | no | Target Google Sheet id |
-| `UPSTASH_REDIS_REST_URL` | **strongly recommended in prod** | Rate-limit backing store — see [Rate limiting](#rate-limiting) |
+| `UPSTASH_REDIS_REST_URL` | **strongly recommended in prod** | Rate-limit backing store - see [Rate limiting](#rate-limiting) |
 | `UPSTASH_REDIS_REST_TOKEN` | **strongly recommended in prod** | Rate-limit auth token |
 
 `src/lib/env.ts` will refuse to start in production if any required var is still on a dev default. If the deploy fails with a "Refusing to start" error, you forgot to set one of the above in the Vercel project.
@@ -103,7 +103,7 @@ src/
 
 - All public form submissions are Zod-validated, HTML-stripped, rate-limited, and honeypot-gated.
 - Razorpay signatures are verified with `crypto.timingSafeEqual` for both the order-verify and webhook paths.
-- Webhook amounts are re-validated server-side and against Razorpay's order endpoint — client-supplied amounts are never trusted.
+- Webhook amounts are re-validated server-side and against Razorpay's order endpoint - client-supplied amounts are never trusted.
 - Booking ownership is checked on every payment route (`create-order`, `verify-payment`, `verify-security`).
 - Admin role is enforced both at page render and inside every admin server action.
 - CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy are set in `next.config.ts`.
@@ -112,8 +112,8 @@ src/
 
 Booking, payment, and contact endpoints are rate-limited per IP via `src/lib/ratelimit.ts`. There are two backends:
 
-- **Upstash Redis** (used when `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` are set) — sliding-window counters, shared across all Vercel serverless instances. This is the only correct choice in production.
-- **In-memory `Map`** (fallback) — per-process, per-cold-start. **Resets on every cold start and is not shared across Vercel instances.** A determined attacker can spam booking endpoints until a single warm instance happens to have them in its map. Acceptable for local dev, not for production.
+- **Upstash Redis** (used when `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` are set) - sliding-window counters, shared across all Vercel serverless instances. This is the only correct choice in production.
+- **In-memory `Map`** (fallback) - per-process, per-cold-start. **Resets on every cold start and is not shared across Vercel instances.** A determined attacker can spam booking endpoints until a single warm instance happens to have them in its map. Acceptable for local dev, not for production.
 
 In production without Upstash configured, the app will log a warning on every cold start and silently use the in-memory fallback. To set it up:
 

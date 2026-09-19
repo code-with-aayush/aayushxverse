@@ -5,7 +5,7 @@ import { contactDms } from "@/db/schema";
 
 /**
  * Fire-and-forget side effects after a successful DB write.
- * Never throws — failures are logged but don't break the user flow.
+ * Never throws - failures are logged but don't break the user flow.
  */
 export async function onBookingCreated(args: {
   bookingId: string;

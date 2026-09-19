@@ -1,5 +1,5 @@
 /**
- * Coupon usage helpers — plain server-side utility (NOT a "use server" module).
+ * Coupon usage helpers - plain server-side utility (NOT a "use server" module).
  * Safe to import from API routes, webhooks, and server actions alike.
  */
 
