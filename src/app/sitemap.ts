@@ -19,7 +19,8 @@ const BASE = SITE_URL;
  * would stay stale until the next admin save calls `revalidatePath("/sitemap.xml")`.
  * An hourly window makes it self-healing regardless of that purge.
  */
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 /**
  * `changeFrequency` and `priority` are hints only - Google ignores both. They are
