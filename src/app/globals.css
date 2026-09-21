@@ -2644,32 +2644,55 @@ tr:hover td { background: var(--card-soft); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   margin-top: 32px;
 }
 
 .ax-project-hero__price-badge {
   display: inline-flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 8px 16px;
+  justify-content: center;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
+  box-sizing: border-box;
+  gap: 2px;
 }
 .ax-project-hero__price-badge span {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 9px;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--text-mute);
   letter-spacing: 0.06em;
 }
 .ax-project-hero__price-badge strong {
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 16.5px;
+  line-height: 1;
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
+}
+
+.ax-project-hero__actions .ax-button {
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
 }
 
 /* App showcase mockup window */
@@ -4850,6 +4873,9 @@ html.light .ax-form-submit-btn:disabled {
   .ax-pillars, .ax-resource-grid, .ax-article-grid { grid-template-columns: 1fr; }
   .ax-split-head, .ax-cta__inner { align-items: flex-start; flex-direction: column; }
   .ax-split-head .ax-text-link { margin-top: 0; }
+  /* ── NOTES SECTION: collapse to single-column on phone ── */
+  .ax-notes__inner { grid-template-columns: 1fr; gap: 40px; }
+  .ax-notes__stack { width: 100%; max-width: 380px; }
   .ax-note-card--1 { left: 0; }
   .ax-note-card--2 { right: 0; }
   .ax-cta__inner .ax-button { width: 100%; }
@@ -6399,3 +6425,236 @@ html.light .review-name { color: var(--text); }
   margin-top: 6px;
 }
 
+/* ════════════════════════════════════════════════════════════
+   COMPREHENSIVE MOBILE-FIRST RESPONSIVE OVERRIDES
+   Covers: home, projects, project-detail, about, resources,
+           blog, notes, tools, footer, and all shared components.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 1. Container: tighter side padding on small phones ── */
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+  .ax-hero__container { padding: 0 16px; }
+}
+
+/* ── 2. Home hero typography ── */
+@media (max-width: 480px) {
+  .ax-hero__title { font-size: clamp(1.85rem, 9vw, 2.4rem); }
+  .ax-hero__lead { font-size: 15px; line-height: 1.7; }
+  .ax-hero__proof { gap: 10px 14px; font-size: 12px; }
+  .ax-hero__actions { gap: 10px; margin-top: 28px; }
+}
+
+/* ── 3. Section headings: prevent oversized type on phones ── */
+@media (max-width: 640px) {
+  .ax-section h2 { font-size: clamp(1.75rem, 7.5vw, 2.35rem); }
+  .ax-split-head h2 { font-size: clamp(1.65rem, 7vw, 2.2rem); }
+}
+
+/* ── 4. Platform pillar cards ── */
+@media (max-width: 480px) {
+  .ax-pillar { padding: 20px 18px; }
+  .ax-pillar h3 { font-size: 18px; }
+}
+
+/* ── 5. Project preview cards (home page grid) ── */
+@media (max-width: 480px) {
+  .ax-project-preview { min-height: 200px; padding: 22px; }
+  .ax-project-preview h3 { font-size: 22px; max-width: 100%; }
+}
+
+/* ── 6. Resource / article cards ── */
+@media (max-width: 480px) {
+  .ax-resource-card h3, .ax-article-card h3 { font-size: 20px; }
+  .ax-resource-card, .ax-article-card { min-height: 200px; padding: 20px; }
+}
+
+/* ── 7. CTA section (bottom strip) ── */
+@media (max-width: 480px) {
+  .ax-cta__inner { padding: 28px 20px; border-radius: 20px; }
+  .ax-cta h2 { font-size: clamp(1.75rem, 7vw, 2.3rem); }
+}
+
+/* ── 8. Projects marketplace hero ── */
+@media (max-width: 640px) {
+  .ap-hero h1 { font-size: clamp(2rem, 9vw, 2.9rem); }
+  .ap-hero > .container > p:not(.ax-kicker) { font-size: 15px; }
+}
+
+/* ── 9. Shared page hero (resources, notes, blog, tools) ── */
+@media (max-width: 640px) {
+  .ax-page-hero h1 { font-size: clamp(1.85rem, 8vw, 2.6rem); }
+  .ax-page-hero__lead { font-size: 15px; }
+  .ax-page-hero { padding-bottom: 32px; }
+}
+
+/* ── 10. Project detail: hero action buttons stack full-width ── */
+@media (max-width: 640px) {
+  .ax-project-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ax-project-hero__actions .ax-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .ax-project-hero__price-badge {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    min-height: 48px;
+    max-height: none;
+    justify-content: center;
+  }
+  .ax-project-hero__price-badge span { font-size: 11px; }
+}
+
+/* ── 11. Project detail: deliverables grid prevent overflow ── */
+@media (max-width: 600px) {
+  .ax-project-deliverables { grid-template-columns: 1fr; }
+}
+
+/* ── 12. Project sidebar: compact on phone ── */
+@media (max-width: 480px) {
+  .ax-project-sidebar__card { padding: 18px 16px; }
+  .ax-project-sidebar__price { font-size: 26px; }
+}
+
+/* ── 13. Project block: reduce padding on phone ── */
+@media (max-width: 480px) {
+  .ax-project-block { padding: 18px 16px; }
+  .ax-project-block__header h2 { font-size: 18px; }
+}
+
+/* ── 14. Custom build section: compact on mobile ── */
+@media (max-width: 640px) {
+  .ap-custom { padding: 24px 20px; }
+  .ap-custom h2 { font-size: clamp(1.75rem, 7vw, 2.3rem); }
+}
+
+/* ── 15. Content card bodies (resources/notes/blog listing) ── */
+@media (max-width: 480px) {
+  .ax-content-card h3 { font-size: 19px; }
+  .ax-content-card__body { padding: 18px !important; }
+}
+
+/* ── 16. Filter bar chips: horizontal scroll on small screens ── */
+@media (max-width: 640px) {
+  .ax-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .ax-chips::-webkit-scrollbar { display: none; }
+  .ax-chip { flex-shrink: 0; }
+}
+
+/* ── 17. FAQ items: compact on mobile ── */
+@media (max-width: 480px) {
+  .ax-faq__item summary { font-size: 15px; padding: 15px 18px; }
+  .ax-faq__answer { padding: 14px 18px 18px; font-size: 13.5px; }
+  .ax-faq__group > h2 { font-size: clamp(1.3rem, 5.5vw, 1.6rem); }
+}
+
+/* ── 18. About page: content grid on mobile ── */
+@media (max-width: 480px) {
+  .ax-about__side { padding: 18px; }
+  .ax-about__links a { padding: 11px 14px; }
+}
+
+/* ── 19. About creator photo column ── */
+@media (max-width: 480px) {
+  .about-creator__photo-wrap { width: 160px; height: 160px; }
+  .about-creator__name { font-size: 1.5rem; }
+}
+
+/* ── 20. Footer: reduce padding on mobile ── */
+@media (max-width: 640px) {
+  .site-footer { padding: 56px 16px 80px; }
+  .site-footer__inner { gap: 28px; }
+}
+
+/* ── 21. Video / download CTA blocks ── */
+@media (max-width: 480px) {
+  .ax-video-cta, .ax-download-cta { padding: 18px; gap: 14px; }
+  .ax-video-cta p, .ax-download-cta p { font-size: 17px; }
+}
+
+/* ── 22. Article detail page ── */
+@media (max-width: 480px) {
+  .ax-article__head h1 { font-size: clamp(1.75rem, 7.5vw, 2.3rem); }
+  .ax-article__lead { font-size: 15px; }
+  .ax-prose { font-size: 15.5px; }
+}
+
+/* ── 23. Tool cards ── */
+@media (max-width: 480px) {
+  .ax-tool-card { padding: 22px 20px; min-height: 200px; }
+  .ax-tool-card h3 { font-size: 19px; }
+}
+
+/* ── 24. Kicker eyebrow text ── */
+@media (max-width: 480px) {
+  .ax-kicker { font-size: 10px; }
+}
+
+/* ── 25. ax-section vertical padding on mobile ── */
+@media (max-width: 480px) {
+  .ax-section { padding: clamp(56px, 8vw, 76px) 0; }
+}
+
+/* ── 26. What's included grid (wug) ── */
+@media (max-width: 480px) {
+  .wug-grid { grid-template-columns: 1fr; }
+  .wug-card { padding: 24px 20px; }
+}
+
+/* ── 27. Breadcrumbs: compact on very small phones ── */
+@media (max-width: 375px) {
+  .ax-breadcrumbs { font-size: 10px; gap: 5px; }
+}
+
+/* ── 28. Note cards at 375px ── */
+@media (max-width: 375px) {
+  .ax-notes__stack { min-height: 340px; }
+  .ax-note-card { height: auto; min-height: 190px; }
+  .ax-note-card h3 { font-size: 21px; }
+}
+
+/* ── 29. Review cards (projects page) ── */
+@media (max-width: 480px) {
+  .ap-review-card { padding: 20px; }
+}
+
+/* ── 30. Prose code blocks: readable on small screens ── */
+@media (max-width: 640px) {
+  .ax-code-block pre { font-size: 12px; }
+  .ax-prose__table-scroll { border-radius: 10px; }
+}
+
+/* ── 31. Header inner: ensure logo text visible on all phones ── */
+@media (max-width: 375px) {
+  .site-header__inner { padding: 11px 12px; gap: 6px; }
+}
+
+/* ── 32. ax-split-head: ensure link doesn't overflow ── */
+@media (max-width: 480px) {
+  .ax-split-head { gap: 16px; }
+  .ax-text-link { font-size: 12px; }
+}
+
+/* ── 33. Prose images: full-width on mobile ── */
+@media (max-width: 640px) {
+  .ax-prose img { margin: 22px 0; border-radius: 12px; }
+  .ax-article__cover { border-radius: 14px; }
+}
+
+/* ── 34. ax-page-hero kicker on mobile ── */
+@media (max-width: 480px) {
+  .ax-page-hero { padding-top: 48px; }
+  .ax-page-hero h1 { margin-top: 12px; }
+}
