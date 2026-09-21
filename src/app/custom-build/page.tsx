@@ -15,12 +15,15 @@ export const metadata: Metadata = {
     description: "Get a tailored college project built from scratch with modern tech, deployment, and full viva support.",
     url: "https://aayushxverse.in/custom-build",
     siteName: "Aayushxverse",
+    locale: "en_IN",
     type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Custom BTech Project" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Custom BTech Project - Built to Your Specs",
     description: "Your idea, built with clean code and viva support. Starting ₹2,499.",
+    images: ["/og-image.png"],
   },
 };
 

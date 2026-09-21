@@ -17,6 +17,30 @@ export const metadata: Metadata = {
   description:
     "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
   alternates: { canonical: "https://aayushxverse.in/projects" },
+  keywords: [
+    "BTech final year projects",
+    "full stack projects",
+    "college project source code",
+    "viva questions and answers",
+    "Next.js projects with documentation",
+  ],
+  openGraph: {
+    title: "Projects for Learning, Building & Presenting | Aayushxverse",
+    description:
+      "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
+    url: "https://aayushxverse.in/projects",
+    siteName: "Aayushxverse",
+    locale: "en_IN",
+    type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse Projects" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Projects for Learning, Building & Presenting | Aayushxverse",
+    description:
+      "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
+    images: ["/og-image.png"],
+  },
 };
 
 const plans = [
@@ -145,10 +169,6 @@ export default async function ProjectsPage() {
                       </li>
                     ))}
                   </ul>
-                  <Link href="#catalog-title" className="ax-button ax-button--secondary">
-                    <span>Choose this plan</span>
-                    <ChevronRight size={16} />
-                  </Link>
                 </article>
               ))}
             </RevealStagger>

@@ -56,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const categoryName = CATEGORY_LABELS[project.category] ?? project.category;
 
+  const projectImage = `/projects/${project.slug}.png`;
+
   return {
     title: `${project.name} - BTech Final Year Project`,
     description: `${project.tagline} Clean source code, documentation & viva guidance. Built with modern full-stack tech. Starting ${project.price}.`,
@@ -65,12 +67,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: project.tagline,
       url: `https://aayushxverse.in/projects/${project.slug}`,
       siteName: "Aayushxverse",
+      locale: "en_IN",
       type: "website",
+      images: [
+        {
+          url: projectImage,
+          width: 1200,
+          height: 630,
+          alt: `${project.name} preview`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${project.name} - BTech Project with Source Code`,
       description: project.tagline,
+      images: [projectImage],
     },
   };
 }

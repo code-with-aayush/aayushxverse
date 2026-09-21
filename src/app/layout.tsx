@@ -20,12 +20,67 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "en_IN", url: SITE_URL, siteName: "Aayushxverse", images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse - learn, build and ship better technology" }] },
   twitter: { card: "summary_large_image", images: ["/og-image.png"] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
+  other: {
+    "geo.region": "IN-DL",
+    "geo.placename": "New Delhi, India",
+    "geo.position": "28.6139;77.2090",
+    "ICBM": "28.6139, 77.2090",
+  },
 };
 
 function JsonLd() {
-  const personSchema = { "@context": "https://schema.org", "@type": "Person", name: "Aayush", alternateName: "Aayushxverse", url: SITE_URL, image: `${SITE_URL}/aayush.png`, sameAs: ["https://instagram.com/aayushxverse"], description: "Tech creator sharing practical projects, learning resources, notes, and tools." };
-  const siteSchema = { "@context": "https://schema.org", "@type": "WebSite", name: "Aayushxverse", url: SITE_URL };
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }} /></>;
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Aayush",
+    alternateName: "Aayushxverse",
+    url: SITE_URL,
+    image: `${SITE_URL}/aayush.png`,
+    sameAs: ["https://instagram.com/aayushxverse", "https://github.com/code-with-aayush"],
+    description: "Tech creator sharing practical projects, learning resources, notes, and tools.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "New Delhi",
+      addressRegion: "Delhi",
+      addressCountry: "IN",
+    },
+  };
+  const siteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Aayushxverse",
+    url: SITE_URL,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/projects?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: "Aayushxverse",
+    url: SITE_URL,
+    logo: `${SITE_URL}/apple-icon.png`,
+    description: "Practical projects, developer resources, free notes, and tools for students and aspiring developers.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "New Delhi",
+      addressRegion: "Delhi",
+      addressCountry: "IN",
+    },
+    areaServed: "IN",
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgSchema) }} />
+    </>
+  );
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
