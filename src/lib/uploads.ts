@@ -94,3 +94,5 @@ export function generateProjectMediaPath(extension: string): string {
   const cleanExt = extension.toLowerCase().replace(/[^a-z0-9]/g, "");
   return `projects/${crypto.randomUUID()}.${cleanExt}`;
 }
+
+export * from "./content-media";

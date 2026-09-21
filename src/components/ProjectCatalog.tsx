@@ -1,14 +1,16 @@
+// src/components/ProjectCatalog.tsx
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Search, SearchX, Sparkles } from "lucide-react";
 import type { Project } from "@/db/schema";
 import { ProjectCard } from "./ProjectCard";
+import { CustomProjectCard } from "./CustomProjectCard";
 
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "mini", label: "Mini" },
-  { id: "major", label: "Major" },
+  { id: "major", label: "Full Stack" },
   { id: "health", label: "Health" },
   { id: "finance", label: "Finance" },
   { id: "agri", label: "Agriculture" },
@@ -20,85 +22,118 @@ type FilterId = (typeof FILTERS)[number]["id"];
 
 export function ProjectCatalog({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<FilterId>("all");
+  const [query, setQuery] = useState("");
 
-  const filtered = (() => {
-    if (active === "all") return projects;
-    if (active === "mini") return projects.filter((p) => p.projectType === "mini");
-    if (active === "major") return projects.filter((p) => p.projectType === "major");
-    return projects.filter((p) => p.category === active);
-  })();
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return projects.filter((p) => {
+      // Category / Type filter
+      if (active === "mini" && p.projectType !== "mini") return false;
+      if (active === "major" && p.projectType !== "major") return false;
+      if (active !== "all" && active !== "mini" && active !== "major" && p.category !== active) {
+        return false;
+      }
+
+      // Search query filter
+      if (!needle) return true;
+      const haystack = [
+        p.name,
+        p.tagline,
+        p.problem,
+        p.category,
+        p.projectType,
+        ...(p.tech ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [projects, active, query]);
+
+  const counts = useMemo(() => {
+    return {
+      mini: projects.filter((p) => p.projectType === "mini").length,
+      major: projects.filter((p) => p.projectType === "major").length,
+    };
+  }, [projects]);
 
   return (
-    <div className="catalog">
+    <div className="ax-project-catalog">
+      {/* ── Search & Filter Bar ── */}
+      <div className="ax-filter-bar">
+        <div className="ax-search">
+          <Search size={16} aria-hidden="true" />
+          <label className="sr-only" htmlFor="project-search">
+            Search projects by name, technology, or problem
+          </label>
+          <input
+            id="project-search"
+            type="search"
+            value={query}
+            placeholder="Search projects, domains, or tech..."
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
 
-      {/* ── Filter bar ── */}
-      <div className="catalog__filters" role="tablist">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            role="tab"
-            aria-selected={active === f.id}
-            onClick={() => setActive(f.id)}
-            className={`catalog__filter${active === f.id ? " catalog__filter--on" : ""}`}
-          >
-            {f.label}
-            {(f.id === "mini" || f.id === "major") && (
-              <span className="catalog__filter-count">
-                {projects.filter((p) =>
-                  f.id === "mini" ? p.projectType === "mini" : p.projectType === "major"
-                ).length}
-              </span>
-            )}
-          </button>
-        ))}
+        <div className="ax-chips" role="tablist" aria-label="Project categories">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              role="tab"
+              type="button"
+              aria-pressed={active === f.id}
+              aria-selected={active === f.id}
+              onClick={() => setActive(f.id)}
+              className="ax-chip"
+            >
+              {f.label}
+              {f.id === "mini" && counts.mini > 0 && (
+                <span className="ax-chip__count">{counts.mini}</span>
+              )}
+              {f.id === "major" && counts.major > 0 && (
+                <span className="ax-chip__count">{counts.major}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Active count display ── */}
+      <div className="ax-result-count">
+        Showing {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+        {active !== "all" && ` in ${FILTERS.find((f) => f.id === active)?.label}`}
+        {query && ` matching "${query}"`}
       </div>
 
       {/* ── Grid ── */}
-      <div className="catalog__grid">
-        {filtered.map((p) => (
-          <ProjectCard key={p.id} project={p} />
+      <div className="ax-project-catalog__grid">
+        {filtered.map((project) => (
+          <ProjectCard key={project.id} project={project} />
         ))}
-        <CustomCard />
+        <CustomProjectCard />
       </div>
 
-      {/* ── Empty ── */}
+      {/* ── Empty State ── */}
       {filtered.length === 0 && (
-        <div className="catalog__empty">
-          <span className="catalog__empty-icon">🔍</span>
-          <p>No projects in this category yet.</p>
+        <div className="ax-empty-state">
+          <SearchX size={32} className="ax-empty-state__icon" aria-hidden="true" />
+          <h3>No matching projects found</h3>
+          <p>
+            No projects matched your current filters. Try changing your search keywords or reset
+            the category selection.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setActive("all");
+              setQuery("");
+            }}
+            className="ax-button ax-button--secondary"
+          >
+            Reset all filters
+          </button>
         </div>
       )}
     </div>
-  );
-}
-
-function CustomCard() {
-  return (
-    <article className="pc pc--custom">
-      <div className="pc__img pc__img--custom">
-        <div className="pc__custom-cross">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <line x1="16" y1="4" x2="16" y2="28" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <line x1="4" y1="16" x2="28" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </div>
-      </div>
-      <div className="pc__body">
-        <div className="pc__title-row">
-          <span className="pc__badge pc__badge--custom" style={{ display: "inline-flex", marginBottom: 8 }}>Tailored</span>
-          <h4 className="pc__name">Request a Custom Build</h4>
-          <span className="pc__subtitle">Got a specific domain or tech stack in mind?</span>
-        </div>
-        <p className="pc__desc">
-          Aligned to your college guidelines, database preference (PostgreSQL / MongoDB), and custom UI. Fully defensible in viva.
-        </p>
-      </div>
-      <div className="pc__divider" />
-      <div className="pc__actions">
-        <Link href="/#custom-build" className="pc__btn pc__btn--primary" style={{ flex: 1 }}>
-          Request custom project →
-        </Link>
-      </div>
-    </article>
   );
 }

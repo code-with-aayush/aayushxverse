@@ -5,7 +5,20 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/dashboard/", "/cart/", "/book/"],
+      disallow: [
+        "/admin",
+        "/admin/",
+        "/login",
+        "/login/",
+        "/dashboard",
+        "/dashboard/",
+        "/cart",
+        "/cart/",
+        "/book",
+        "/book/",
+        "/api",
+        "/api/",
+      ],
     },
     sitemap: "https://aayushxverse.in/sitemap.xml",
   };

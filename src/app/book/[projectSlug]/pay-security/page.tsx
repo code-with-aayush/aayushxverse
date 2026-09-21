@@ -12,7 +12,10 @@ import { PaySecurityButton } from "./PaySecurityButton";
 import { env } from "@/lib/env";
 import Script from "next/script";
 
-export const metadata: Metadata = { title: "Pay Security Deposit · DevProjects" };
+export const metadata: Metadata = {
+  title: "Pay Security Deposit | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 type Props = {
   params: Promise<{ projectSlug: string }>;

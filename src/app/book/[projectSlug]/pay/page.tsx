@@ -14,7 +14,10 @@ import { PayButton } from "./PayButton";
 import { env } from "@/lib/env";
 import Script from "next/script";
 
-export const metadata: Metadata = { title: "Pay · DevProjects" };
+export const metadata: Metadata = {
+  title: "Complete Payment | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 export default async function PayPage({ params }: { params: Promise<{ projectSlug: string }> }) {
   const session = await auth();

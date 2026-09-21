@@ -9,7 +9,10 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BookingForm } from "./BookingForm";
 
-export const metadata: Metadata = { title: "Book project · DevProjects" };
+export const metadata: Metadata = {
+  title: "Book Project | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 type Props = { params: Promise<{ projectSlug: string }>; searchParams: Promise<{ err?: string }> };
 
@@ -18,7 +21,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const rawErr = (await searchParams).err;
   const err = rawErr ? stripHtml(rawErr).slice(0, 200) : undefined;
 
-  // Auth gate first — never hit the DB for an unauthenticated visitor.
+  // Auth gate first - never hit the DB for an unauthenticated visitor.
   const session = await auth();
   if (!session?.user?.id) {
     redirect(`/login?callbackUrl=/book/${projectSlug}`);

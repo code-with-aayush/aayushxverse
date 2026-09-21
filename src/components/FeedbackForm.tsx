@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { submitFeedback } from "@/app/actions";
 import { Star } from "lucide-react";
-import { Button } from "./ui/Button";
 
 interface FeedbackFormProps {
   projects?: { slug: string; name: string }[];
@@ -41,14 +40,43 @@ export function FeedbackForm({ projects = [] }: FeedbackFormProps) {
   }
 
   return (
-    <div className="form-card w-full max-w-4xl" style={{ margin: "40px auto 0" }}>
+    <div className="ap-feedback-form">
       {success && (
-        <div className="alert alert-info" style={{ marginBottom: "20px" }}>
-          Thank you! Your testimonial has been submitted for moderation.
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            padding: "14px 18px",
+            borderRadius: "10px",
+            background: "var(--ok-bg, rgba(16,185,129,0.08))",
+            border: "1px solid rgba(16,185,129,0.2)",
+            color: "var(--ok, #10B981)",
+            fontSize: "14px",
+            fontWeight: 500,
+            marginBottom: "20px",
+          }}
+        >
+          <span aria-hidden="true">✓</span>
+          Thank you! Your review has been submitted and will be visible after moderation.
         </div>
       )}
 
-      {error && <div className="alert alert-error" style={{ marginBottom: "20px" }}>{error}</div>}
+      {error && (
+        <div
+          style={{
+            padding: "14px 18px",
+            borderRadius: "10px",
+            background: "var(--bad-bg, rgba(239,68,68,0.08))",
+            border: "1px solid rgba(239,68,68,0.2)",
+            color: "var(--bad, #EF4444)",
+            fontSize: "14px",
+            marginBottom: "20px",
+          }}
+        >
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         {/* Honeypot field for bot protection */}
@@ -141,9 +169,15 @@ export function FeedbackForm({ projects = [] }: FeedbackFormProps) {
           {fieldErrors.content && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fieldErrors.content}</p>}
         </div>
 
-        <Button type="submit" variant="primary" size="lg" style={{ width: "100%", marginTop: "8px" }} disabled={isPending}>
+        <button
+          type="submit"
+          className="ax-button ax-button--primary"
+          style={{ width: "100%", marginTop: "8px", justifyContent: "center" }}
+          disabled={isPending}
+          aria-disabled={isPending}
+        >
           {isPending ? "Submitting..." : "Submit Review"}
-        </Button>
+        </button>
       </form>
     </div>
   );

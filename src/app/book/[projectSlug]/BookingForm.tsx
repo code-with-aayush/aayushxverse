@@ -300,7 +300,7 @@ export function BookingForm({ project, dbUser, defaultName, bookingsPaused = fal
               />
               <div>
                 <span style={{ fontWeight: 600, display: "block", fontSize: "14px", color: "var(--accent)" }}>
-                  Discount Security Booking (Pay ₹299 Now) — Save 15%
+                  Discount Security Booking (Pay ₹299 Now) - Save 15%
                 </span>
                 <span style={{ fontSize: "12.5px", color: "var(--text-soft)" }}>
                   Pay a ₹299 upfront security deposit today to unlock a 15% discount on the total price.

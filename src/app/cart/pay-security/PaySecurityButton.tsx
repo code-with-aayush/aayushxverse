@@ -24,7 +24,7 @@ export function PaySecurityButton({ securityOrderId, razorpayKeyId, amountPaise 
       order_id: securityOrderId,
       amount: amountPaise,
       currency: "INR",
-      name: "DevProjects",
+      name: "Aayushxverse",
       description: `Batch Booking Security Deposit (₹${Math.round(amountPaise / 100)})`,
       handler: async (response: {
         razorpay_payment_id: string;
@@ -45,6 +45,7 @@ export function PaySecurityButton({ securityOrderId, razorpayKeyId, amountPaise 
         if (verifyRes.ok) {
           // Clear cart items from localStorage on checkout success
           try {
+            localStorage.removeItem("aayushxverse_cart");
             localStorage.removeItem("devprojects_cart");
             window.dispatchEvent(new Event("cart-updated"));
           } catch {}

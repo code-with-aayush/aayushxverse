@@ -7,7 +7,7 @@ import { z } from "zod";
 import { stripHtml } from "@/lib/security";
 import { getClientIp, rateLimit } from "@/lib/ratelimit";
 
-// GET /api/cart — returns DB cart for logged-in user
+// GET /api/cart - returns DB cart for logged-in user
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -29,7 +29,7 @@ const addSchema = z.object({
   package: z.enum(["basic", "complete", "complete_call"]).default("complete"),
 });
 
-// POST /api/cart — add item to DB cart
+// POST /api/cart - add item to DB cart
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true });
 }
 
-// DELETE /api/cart — remove item from DB cart
+// DELETE /api/cart - remove item from DB cart
 export async function DELETE(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {

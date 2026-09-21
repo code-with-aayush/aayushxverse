@@ -112,7 +112,7 @@ export function AdminBookingRow(p: Props) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "var(--display)", fontWeight: 600, fontSize: "15px" }}>{p.projectName}</div>
           <div style={{ fontSize: "13px", color: "var(--text-soft)", marginTop: "2px" }}>
-            {p.userName ?? p.userEmail} · {p.userPhone ?? "—"} · {p.college ?? "—"}
+            {p.userName ?? p.userEmail} · {p.userPhone ?? "-"} · {p.college ?? "-"}
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>

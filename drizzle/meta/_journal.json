@@ -50,6 +50,20 @@
       "when": 1788410000000,
       "tag": "0006_add_project_media",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788840766366,
+      "tag": "0007_colorful_bloodaxe",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1788852513590,
+      "tag": "0008_minor_ikaris",
+      "breakpoints": true
     }
   ]
 }

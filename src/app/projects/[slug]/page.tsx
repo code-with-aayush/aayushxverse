@@ -1,34 +1,36 @@
+// src/app/projects/[slug]/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { projects, type Project } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { FALLBACK_PROJECTS } from "@/lib/fallback-projects";
+import { auth } from "@/lib/auth";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProjectVisual } from "@/components/ProjectVisual";
-import { auth } from "@/lib/auth";
+import { ProjectDetailContent } from "@/components/ProjectDetailContent";
+import { ProjectDetailSidebar } from "@/components/ProjectDetailSidebar";
+import { ProjectCard } from "@/components/ProjectCard";
 import { DetailsBookCTA } from "@/components/DetailsBookCTA";
+import { serializeJsonLd } from "@/lib/jsonld";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-import { FALLBACK_PROJECTS } from "@/lib/fallback-projects";
+export const dynamic = "force-dynamic";
 
-export async function generateStaticParams() {
-  let slugs: string[] = [];
-  try {
-    const rows = await db
-      .select({ slug: projects.slug })
-      .from(projects)
-      .where(eq(projects.status, "active"));
-    slugs = rows.map((r) => r.slug);
-  } catch {
-    slugs = FALLBACK_PROJECTS.map((p) => p.slug);
-  }
-  return slugs.map((slug) => ({ slug }));
-}
+const CATEGORY_LABELS: Record<string, string> = {
+  agri: "Agriculture",
+  realestate: "Real Estate",
+  health: "Health",
+  finance: "Finance",
+  legal: "Legal",
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -40,46 +42,56 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .where(eq(projects.slug, slug))
       .limit(1);
     project = dbProject;
-  } catch (error) {
-    console.error("Metadata lookup failed, using fallback:", error);
+  } catch {
+    // Database connection fallback
   }
 
   if (!project) {
-    project = FALLBACK_PROJECTS.find(p => p.slug === slug);
+    project = FALLBACK_PROJECTS.find((p) => p.slug === slug);
   }
 
-  if (!project) return { title: "Project not found · DevProjects" };
+  if (!project) {
+    return { title: "Project not found | Aayushxverse", robots: { index: false, follow: false } };
+  }
+
+  const categoryName = CATEGORY_LABELS[project.category] ?? project.category;
+
+  const projectImage = `/projects/${project.slug}.png`;
 
   return {
-    title: `${project.name} — BTech Final Year Project`,
-    description: `${project.tagline} Full source code, documentation & viva support. Built with modern tech. Starting ₹999.`,
+    title: `${project.name} - BTech Final Year Project`,
+    description: `${project.tagline} Clean source code, documentation & viva guidance. Built with modern full-stack tech. Starting ${project.price}.`,
     alternates: { canonical: `https://aayushxverse.in/projects/${project.slug}` },
     openGraph: {
-      title: `${project.name} — BTech Final Year Project`,
+      title: `${project.name} - BTech Final Year Project`,
       description: project.tagline,
       url: `https://aayushxverse.in/projects/${project.slug}`,
-      siteName: "DevProjects by Aayushxverse",
+      siteName: "Aayushxverse",
+      locale: "en_IN",
       type: "website",
+      images: [
+        {
+          url: projectImage,
+          width: 1200,
+          height: 630,
+          alt: `${project.name} preview`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.name} — BTech Project with Source Code`,
+      title: `${project.name} - BTech Project with Source Code`,
       description: project.tagline,
+      images: [projectImage],
     },
   };
 }
 
-const CATEGORY_LABELS = {
-  agri: "Agriculture",
-  realestate: "Real Estate",
-  health: "Health",
-  finance: "Finance",
-  legal: "Legal",
-} as const;
-
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
   let project: Project | undefined;
+  let related: Project[] = [];
+
   try {
     const [dbProject] = await db
       .select()
@@ -87,12 +99,21 @@ export default async function ProjectDetailPage({ params }: Props) {
       .where(eq(projects.slug, slug))
       .limit(1);
     project = dbProject;
-  } catch (error) {
-    console.error("Project page lookup failed, using fallback:", error);
+
+    if (project) {
+      related = await db
+        .select()
+        .from(projects)
+        .where(ne(projects.slug, slug))
+        .limit(3);
+    }
+  } catch {
+    // DB fallback
   }
 
   if (!project) {
-    project = FALLBACK_PROJECTS.find(p => p.slug === slug);
+    project = FALLBACK_PROJECTS.find((p) => p.slug === slug);
+    related = FALLBACK_PROJECTS.filter((p) => p.slug !== slug).slice(0, 3);
   }
 
   if (!project || project.status !== "active") notFound();
@@ -107,13 +128,16 @@ export default async function ProjectDetailPage({ params }: Props) {
       }
     : null;
 
+  const categoryName = CATEGORY_LABELS[project.category] ?? project.category;
+  const isMajor = project.projectType === "major";
+
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${project.name} — BTech Final Year Project`,
+    name: `${project.name} - BTech Final Year Project`,
     description: project.tagline,
     url: `https://aayushxverse.in/projects/${project.slug}`,
-    brand: { "@type": "Brand", name: "DevProjects" },
+    brand: { "@type": "Brand", name: "Aayushxverse" },
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "INR",
@@ -129,82 +153,104 @@ export default async function ProjectDetailPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
       />
-      <a
-        href="#main-content"
-        className="skip-link sr-only"
-      >
-        Skip to main content
-      </a>
 
       <Header user={user} />
 
-      <section className="project-detail__hero">
-        <div className="project-detail__hero-inner">
-          <Link href="/" className="project-detail__breadcrumb">← All projects</Link>
-          <span className="category-pill" style={{ background: "rgba(255,255,255,0.08)", color: "#A1A1AA", borderColor: "rgba(255,255,255,0.14)" }}>
-            {CATEGORY_LABELS[project.category]}
-          </span>
-          <h1 className="project-detail__title" style={{ marginTop: "12px" }}>{project.name}</h1>
-          <p className="project-detail__tagline">{project.tagline}</p>
-          <div className="project-detail__meta">
-            <span className="project-detail__price">{project.price}</span>
-            <DetailsBookCTA project={project} className="project-detail__cta">
-              Book this project →
-            </DetailsBookCTA>
+      <main id="main-content">
+        {/* ── Page Hero ── */}
+        <section className="ax-page-hero" aria-labelledby="project-title">
+          <div className="container">
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Projects", href: "/projects" },
+                { label: project.name },
+              ]}
+            />
+            
+            <h1 id="project-title">{project.name}</h1>
+            <br></br><p className="ax-kicker mt-4">
+              {categoryName} • {isMajor ? "Full Stack Major Project" : "Mini Project"}
+            </p>
+            <p className="ax-page-hero__lead">{project.tagline}</p>
+
+            <div className="ax-project-hero__actions">
+              <div className="ax-project-hero__price-badge">
+                <span>Starting from</span>
+                <strong>{project.price.replace(/^Starts\s+/i, "")}</strong>
+              </div>
+              
+              <DetailsBookCTA project={project} className="ax-button ax-button--primary">
+                <span>Book this project</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </DetailsBookCTA>
+              <Link href="/custom-build" className="ax-button ax-button--secondary">
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Custom build</span>
+              </Link>
+              
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div className="project-detail__visual">
-        <div className="project-detail__visual-frame">
-          <ProjectVisual project={project} />
-        </div>
-      </div>
-
-      <main id="main-content" className="project-detail__layout">
-        <div className="project-detail__main">
-          <h2>The problem</h2>
-          <p>{project.problem}</p>
-
-          <h2>What the project does</h2>
-          <ul style={{ display: "flex", flexDirection: "column", gap: "10px", paddingLeft: 0, listStyle: "none" }}>
-            {project.features.map((f, i) => (
-              <li key={i} style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)", lineHeight: 1.6 }}>
-                <span style={{ flexShrink: 0, marginTop: "8px", width: "4px", height: "4px", borderRadius: "50%", background: "var(--accent)" }} />
-                {f}
-              </li>
-            ))}
-          </ul>
-
-          <h2>Why this is good for your viva</h2>
-          <p>{project.interviewNote}</p>
-
-          <h2>What you&apos;ll walk away with</h2>
-          <ul style={{ display: "flex", flexDirection: "column", gap: "10px", paddingLeft: 0, listStyle: "none" }}>
-            <li style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)" }}>✓ Full source code via private GitHub repo</li>
-            <li style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)" }}>✓ Local environment setup (we run through it together if you pick the Complete or higher plan)</li>
-            <li style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)" }}>✓ Deployment to your own Vercel account (Complete and above)</li>
-            <li style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)" }}>✓ Written architecture + setup documentation (Complete and above)</li>
-            <li style={{ display: "flex", gap: "10px", fontSize: "15.5px", color: "var(--text-soft)" }}>✓ Live Google Meet walkthrough (Complete + Call and Custom plans)</li>
-          </ul>
-        </div>
-
-        <aside className="project-detail__sidebar">
-          <h3>Tech stack</h3>
-          <div className="tech-row" style={{marginBottom:"20px"}}>
-            {project.tech.map((t, i) => (
-              <span key={i} className="tech-tag">{t}</span>
-            ))}
+        {/* ── App Visual Frame ── */}
+        <section className="ax-project-showcase" aria-label="Project Preview">
+          <div className="container">
+            <div className="ax-project-frame">
+              <div className="ax-project-frame__bar" aria-hidden="true">
+                <div className="ax-project-frame__dots">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <div className="ax-project-frame__title">{project.name} - Live System Interface</div>
+              </div>
+              <div className="ax-project-frame__viewport">
+                <ProjectVisual project={project} />
+              </div>
+            </div>
           </div>
-          <DetailsBookCTA project={project} className="btn-primary">
-            Book this project →
-          </DetailsBookCTA>
-          <p style={{ fontSize: "13px", color: "var(--text-mute)", marginTop: "14px" , lineHeight: 1.5 }}>
-            No advance payment. Pay only after you approve the live demo.
-          </p>
-        </aside>
+        </section>
+
+        {/* ── Main Layout: Content + Sticky Sidebar ── */}
+        <section className="ax-section" aria-labelledby="project-specs">
+          <div className="container">
+            <h2 id="project-specs" className="sr-only">
+              Project details and booking
+            </h2>
+            <div className="ax-project-layout">
+              <ProjectDetailContent project={project} />
+              <ProjectDetailSidebar project={project} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Related Projects ── */}
+        {related.length > 0 && (
+          <section className="ax-related" aria-labelledby="related-heading">
+            <div className="container">
+              <div className="ax-split-head">
+                <div>
+                  <p className="ax-kicker">EXPLORE MORE</p>
+                  <h2 id="related-heading">
+                    Other projects you can <span>confidently explain.</span>
+                  </h2>
+                </div>
+                <Link href="/projects" className="ax-text-link">
+                  <span>View all projects</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="ax-project-catalog__grid mt-8">
+                {related.map((item) => (
+                  <ProjectCard key={item.id} project={item} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

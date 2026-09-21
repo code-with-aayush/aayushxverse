@@ -25,7 +25,7 @@ export function PaySecurityButton({ bookingId, securityOrderId, razorpayKeyId, a
       order_id: securityOrderId,
       amount: amountPaise,
       currency: "INR",
-      name: "DevProjects",
+      name: "Aayushxverse",
       description: `Non-refundable Security Deposit (₹${Math.round(amountPaise / 100)})`,
       handler: async (response: {
         razorpay_payment_id: string;

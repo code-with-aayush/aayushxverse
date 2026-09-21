@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AXVLogo } from "./AXVLogo";
 
 export function Footer() {
   return (
@@ -7,11 +8,11 @@ export function Footer() {
         {/* Brand column */}
         <div className="site-footer__brand-block">
           <div className="site-footer__logo-container">
-            <span className="site-footer__logo-icon">A</span>
+            <AXVLogo variant="mark" size={22} className="site-footer__logo-icon" />
             <span>Aayushxverse</span>
           </div>
           <p style={{ fontSize: 13, color: "var(--rhine)", lineHeight: 1.6, marginTop: 8 }}>
-            Real-world projects for B.Tech students who want to build, learn, and ace their viva.
+            A practical platform for students and aspiring developers to learn, build, and ship better technology.
           </p>
           <p className="site-footer__copyright">
             © copyright Aayushxverse {new Date().getFullYear()}. All rights reserved.
@@ -22,11 +23,21 @@ export function Footer() {
         <div className="site-footer__col">
           <h6>Pages</h6>
           <ul>
-            <li><Link href="/#projects">All Products</Link></li>
-            <li><Link href="/#about">About</Link></li>
-            <li><Link href="/#feedback">Reviews</Link></li>
-            <li><Link href="/#pricing">Pricing</Link></li>
-            <li><Link href="/#custom-build">Custom Build</Link></li>
+            <li><Link href="/projects">Projects</Link></li>
+            <li><Link href="/resources">Resources</Link></li>
+            <li><Link href="/notes">Notes</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
+            <li><Link href="/tools">Tools</Link></li>
+          </ul>
+        </div>
+
+        {/* Site column */}
+        <div className="site-footer__col">
+          <h6>Site</h6>
+          <ul>
+            <li><Link href="/about">About</Link></li>
+            <li><Link href="/faq">FAQ</Link></li>
+            <li><Link href="/custom-build">Custom build</Link></li>
           </ul>
         </div>
 
@@ -40,11 +51,10 @@ export function Footer() {
           </ul>
         </div>
 
-        {/* Register column */}
+        {/* Account column */}
         <div className="site-footer__col">
           <h6>Account</h6>
           <ul>
-            <li><Link href="/login">Sign Up</Link></li>
             <li><Link href="/login">Login</Link></li>
           </ul>
         </div>

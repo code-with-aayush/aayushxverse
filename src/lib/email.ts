@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 
 
 /**
- * Resend email client. No-op if RESEND_API_KEY is missing — the rest
+ * Resend email client. No-op if RESEND_API_KEY is missing - the rest
  * of the app keeps working. Once you set the env var, the emails
  * start going out without any code changes.
  */
@@ -19,7 +19,7 @@ function getClient() {
   return client;
 }
 
-const FROM = process.env.RESEND_FROM_EMAIL || "DevProjects <onboarding@resend.dev>";
+const FROM = process.env.RESEND_FROM_EMAIL || "Aayushxverse <onboarding@resend.dev>";
 
 export async function sendNewBookingEmail(args: {
   userName: string | null;
@@ -39,14 +39,14 @@ export async function sendNewBookingEmail(args: {
   await resend.emails.send({
     from: FROM,
     to: adminEmail,
-    subject: `New booking: ${args.projectName} — ${args.userName ?? args.userEmail}`,
+    subject: `New booking: ${args.projectName} - ${args.userName ?? args.userEmail}`,
     html: `
       <h2>New project booking</h2>
       <table style="border-collapse:collapse">
-        <tr><td style="padding:4px 12px 4px 0;font-weight:600">Buyer</td><td>${escape(args.userName ?? "—")} &lt;${escape(args.userEmail)}&gt;</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;font-weight:600">Buyer</td><td>${escape(args.userName ?? "-")} &lt;${escape(args.userEmail)}&gt;</td></tr>
         <tr><td style="padding:4px 12px 4px 0;font-weight:600">Phone</td><td>${escape(args.phone)}</td></tr>
         <tr><td style="padding:4px 12px 4px 0;font-weight:600">College</td><td>${escape(args.college)} (${escape(args.year)}, ${escape(args.branch)})</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;font-weight:600">Project</td><td>${escape(args.projectName)} — ${escape(args.projectPrice)}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;font-weight:600">Project</td><td>${escape(args.projectName)} - ${escape(args.projectPrice)}</td></tr>
         ${args.notes ? `<tr><td style="padding:4px 12px 4px 0;font-weight:600;vertical-align:top">Notes</td><td>${escape(args.notes)}</td></tr>` : ""}
       </table>
     `,
@@ -74,7 +74,7 @@ export async function sendDemoReadyEmail(args: {
       <p>The build for <strong>${escape(args.projectName)}</strong> is done. Take a look:</p>
       <p><a href="${args.demoUrl}" style="display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500">View live demo →</a></p>
       <p>Once you've reviewed the demo and are happy with it, the next step is payment of <strong>₹${rupees}</strong>. You'll find the payment link in your dashboard.</p>
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `,
   });
 }
@@ -157,7 +157,7 @@ function renderInvoiceHtml(args: {
             }">
               ${isReceipt || amountPaid === totalAmount ? "PAID" : amountPaid > 0 ? "PARTIALLY PAID" : "PENDING"}
             </div>
-            <div style="font-size: 14px; font-weight: 700; color: #09090B; margin-top: 8px;">DevProjects</div>
+            <div style="font-size: 14px; font-weight: 700; color: #09090B; margin-top: 8px;">Aayushxverse</div>
           </td>
         </tr>
       </table>
@@ -166,8 +166,8 @@ function renderInvoiceHtml(args: {
         <h3 style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #71717A; margin: 0 0 6px 0; font-family: monospace;">Billed To:</h3>
         <p style="margin: 0; font-weight: 600; font-size: 14px; color: #18181B;">${escape(booking.buyerName ?? user.name ?? "Student")}</p>
         <p style="margin: 2px 0 0 0; color: #52525B; font-size: 13px;">Email: ${escape(user.email ?? "")}</p>
-        <p style="margin: 2px 0 0 0; color: #52525B; font-size: 13px;">College: ${escape(user.college ?? "—")}</p>
-        <p style="margin: 2px 0 0 0; color: #52525B; font-size: 13px;">WhatsApp: ${escape(user.phone ?? "—")}</p>
+        <p style="margin: 2px 0 0 0; color: #52525B; font-size: 13px;">College: ${escape(user.college ?? "-")}</p>
+        <p style="margin: 2px 0 0 0; color: #52525B; font-size: 13px;">WhatsApp: ${escape(user.phone ?? "-")}</p>
       </div>
       
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
@@ -208,7 +208,7 @@ function renderInvoiceHtml(args: {
           
           ${booking.couponCode ? `
           <tr style="border-bottom: 1px solid #F4F4F5;">
-            <td style="padding: 8px 0; font-size: 13px; color: #047857; font-weight: 500;">Coupon Discount (${booking.couponCode} — ${booking.couponDiscountPercent}%)</td>
+            <td style="padding: 8px 0; font-size: 13px; color: #047857; font-weight: 500;">Coupon Discount (${booking.couponCode} - ${booking.couponDiscountPercent}%)</td>
             <td style="text-align: right; padding: 8px 0; font-size: 13px; font-weight: 600; color: #047857;">
               -₹${couponDiscount.toLocaleString("en-IN")}
             </td>
@@ -273,15 +273,15 @@ export async function sendPaymentReceiptEmail(args: {
   await resend.emails.send({
     from: FROM,
     to: row.user.email ?? "",
-    subject: `Payment received — ${row.project.name}`,
+    subject: `Payment received - ${row.project.name}`,
     html: `
-      <h2>Payment received — thank you</h2>
+      <h2>Payment received - thank you</h2>
       <p>Hi ${escape(row.booking.buyerName ?? row.user.name ?? "there")},</p>
       <p>Your payment for <strong>${escape(row.project.name)}</strong> has been captured successfully.</p>
       <p>Your source code + setup notes will land in a follow-up email within a few hours. You'll also be added to the alumni WhatsApp group.</p>
       <br/>
       ${renderInvoiceHtml({ booking: row.booking, project: row.project, user: row.user, isReceipt: true, paymentId: args.razorpayPaymentId })}
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `,
   });
 }
@@ -303,7 +303,7 @@ export async function sendBookingConfirmationToBuyerEmail(bookingId: string): Pr
   await resend.emails.send({
     from: FROM,
     to: row.user.email ?? "",
-    subject: `Booking slot requested — ${row.project.name}`,
+    subject: `Booking slot requested - ${row.project.name}`,
     html: `
       <h2>Booking Request Received</h2>
       <p>Hi ${escape(row.booking.buyerName ?? row.user.name ?? "there")},</p>
@@ -315,7 +315,7 @@ export async function sendBookingConfirmationToBuyerEmail(bookingId: string): Pr
       <p>You can track the status of your build anytime in your <a href="https://aayushxverse.in/dashboard">dashboard</a>.</p>
       <br/>
       ${renderInvoiceHtml({ booking: row.booking, project: row.project, user: row.user, isReceipt: false })}
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `,
   });
 }
@@ -330,8 +330,8 @@ export async function sendInquiryStatusEmail(args: {
   if (!resend) return;
 
   const subject = args.status === "accepted" 
-    ? `✅ Update regarding your inquiry — DevProjects` 
-    : `Update regarding your inquiry — DevProjects`;
+    ? `✅ Update regarding your inquiry - Aayushxverse` 
+    : `Update regarding your inquiry - Aayushxverse`;
 
   const html = args.status === "accepted"
     ? `
@@ -341,18 +341,18 @@ export async function sendInquiryStatusEmail(args: {
       <p><strong>Your Inquiry Details:</strong></p>
       <blockquote style="border-left:3px solid #E4E4E7;padding-left:14px;color:#52525B;margin:16px 0">${escape(args.message).replace(/\n/g, "<br>")}</blockquote>
       <p>I will reach out to you shortly via email or WhatsApp to discuss the next steps.</p>
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `
     : `
       <h2>Update regarding your inquiry</h2>
       <p>Hi ${escape(args.name)},</p>
-      <p>Thank you for reaching out to DevProjects.</p>
+      <p>Thank you for reaching out to Aayushxverse.</p>
       <p>Unfortunately, I am unable to accept your custom request or inquiry at this time due to slot limitations.</p>
       <p><strong>Your Inquiry Details:</strong></p>
       <blockquote style="border-left:3px solid #E4E4E7;padding-left:14px;color:#52525B;margin:16px 0">${escape(args.message).replace(/\n/g, "<br>")}</blockquote>
       <p>You are welcome to browse the catalog for other pre-built options or reach out in the future.</p>
       <p>Best of luck with your college preparations!</p>
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `;
 
   await resend.emails.send({
@@ -398,12 +398,12 @@ export async function sendCancellationEmail(args: {
   await resend.emails.send({
     from: FROM,
     to: adminEmail,
-    subject: `Booking Cancelled: ${args.projectName} — ${args.userName ?? args.userEmail}`,
+    subject: `Booking Cancelled: ${args.projectName} - ${args.userName ?? args.userEmail}`,
     html: `
       <h2>Project Booking Cancelled</h2>
       <p><strong>Booking ID:</strong> ${escape(args.bookingId)}</p>
       <p><strong>Project:</strong> ${escape(args.projectName)}</p>
-      <p><strong>User:</strong> ${escape(args.userName ?? "—")} &lt;${escape(args.userEmail)}&gt;</p>
+      <p><strong>User:</strong> ${escape(args.userName ?? "-")} &lt;${escape(args.userEmail)}&gt;</p>
     `,
   });
 }
@@ -422,14 +422,14 @@ export async function sendBookingConfirmedEmail(args: {
   await resend.emails.send({
     from: FROM,
     to: args.userEmail,
-    subject: `✅ Booking confirmed — ${args.projectName}`,
+    subject: `✅ Booking confirmed - ${args.projectName}`,
     html: `
       <h2>Your booking is confirmed!</h2>
       <p>Hi ${escape(args.userName ?? "there")},</p>
-      <p>Great news — your booking for <strong>${escape(args.projectName)}</strong> has been <strong>confirmed</strong>.</p>
+      <p>Great news - your booking for <strong>${escape(args.projectName)}</strong> has been <strong>confirmed</strong>.</p>
       <p>I’ll start working on your build shortly and will reach out on WhatsApp once the demo is ready (usually within a few days).</p>
       <p><a href="${dashboard}" style="display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500">Track your booking →</a></p>
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `,
   });
 }
@@ -460,7 +460,7 @@ export async function sendBookingRejectedEmail(args: {
       ${reasonHtml}
       <p>Your booking has been cancelled. You’re welcome to browse other available projects or reach out to discuss alternatives.</p>
       <p><a href="${dashboard}" style="display:inline-block;background:#0A0A0B;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:500">View dashboard →</a></p>
-      <p>— Aayush</p>
+      <p>- Aayush</p>
     `,
   });
 }

@@ -12,7 +12,10 @@ import { CancelButton } from "./CancelButton";
 import { DeliveryCard, type DeliveryCardItem } from "./DeliveryCard";
 import { InstantDeliveryModal } from "./InstantDeliveryModal";
 
-export const metadata: Metadata = { title: "Dashboard · DevProjects" };
+export const metadata: Metadata = {
+  title: "Dashboard | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 const STATUS_LABELS: Record<string, string> = {
   confirmation_pending: "Request Received",
@@ -77,7 +80,7 @@ export default async function DashboardPage() {
             <div className="form-card" style={{ textAlign: "center", marginTop: 0 }}>
               <h2 style={{ fontFamily: "var(--display)", fontSize: "1.2rem", fontWeight: 600, marginBottom: "8px" }}>No bookings yet</h2>
               <p style={{ color: "var(--text-soft)", fontSize: "14.5px", marginBottom: "20px" }}>
-                Pick a project to get started. No advance payment — just a slot.
+                Pick a project to get started. No advance payment - just a slot.
               </p>
               <Link href="/" className="btn-primary btn-primary--accent" style={{ marginTop: 0 }}>Browse projects →</Link>
             </div>

@@ -16,8 +16,8 @@ export function CustomBuildForm() {
     return (
       <div className="form-card" style={{ textAlign: "center", padding: "40px" }}>
         <div style={{ fontSize: "40px", color: "var(--storm)", marginBottom: "16px" }}>✓</div>
-        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "8px", color: "#fff" }}>Custom request submitted</h2>
-        <p style={{ color: "var(--rhine)", fontSize: "14px", lineHeight: 1.6 }}>
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "8px", color: "var(--text)" }}>Custom request submitted</h2>
+        <p style={{ color: "var(--text-soft)", fontSize: "14px", lineHeight: 1.6 }}>
           I will review your project requirements and reach out with a custom quote within a few hours.
         </p>
       </div>
@@ -133,7 +133,13 @@ export function CustomBuildForm() {
         {fe.budgetRange && <p className="input-error" style={{ color: "#EF4444", fontSize: "12px", marginTop: "4px" }}>{fe.budgetRange}</p>}
       </div>
 
-      <Button type="submit" variant="primary" size="lg" disabled={pending} style={{ width: "100%", marginTop: "8px" }}>
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        disabled={pending}
+        className="w-full mt-2 ax-form-submit-btn"
+      >
         {pending ? "Submitting Request..." : "Submit Request"}
       </Button>
     </form>

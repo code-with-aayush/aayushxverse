@@ -1,7 +1,10 @@
+// src/components/PackageSelectorModal.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
+import { ArrowRight, Check, X } from "lucide-react";
 
 type Project = {
   id: string;
@@ -24,15 +27,51 @@ type Props = {
 };
 
 export function PackageSelectorModal({ project, isOpen, onClose }: Props) {
+  const [mounted, setMounted] = useState(false);
   const [added, setAdded] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<"basic" | "complete" | "complete_call" | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<"basic" | "complete" | "complete_call" | null>(
+    null
+  );
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock background body scroll and listen for Escape key while modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !mounted) return null;
 
   const handleSelectPackage = (plan: "basic" | "complete" | "complete_call") => {
     setSelectedPlan(plan);
     try {
-      const stored = localStorage.getItem("devprojects_cart");
+      const stored =
+        localStorage.getItem("aayushxverse_cart") ||
+        localStorage.getItem("devprojects_cart");
       let cart: CartItem[] = [];
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
@@ -41,13 +80,10 @@ export function PackageSelectorModal({ project, isOpen, onClose }: Props) {
         }
       }
 
-      // Check if project already exists in cart
       const idx = cart.findIndex((item) => item.projectId === project.id);
       if (idx > -1) {
-        // Update package
         cart[idx].package = plan;
       } else {
-        // Add new
         cart.push({
           projectId: project.id,
           projectSlug: project.slug,
@@ -56,110 +92,164 @@ export function PackageSelectorModal({ project, isOpen, onClose }: Props) {
         });
       }
 
-      localStorage.setItem("devprojects_cart", JSON.stringify(cart));
+      localStorage.setItem("aayushxverse_cart", JSON.stringify(cart));
+      localStorage.removeItem("devprojects_cart");
       window.dispatchEvent(new Event("cart-updated"));
       setAdded(true);
 
-      // Sync to DB for cross-device cart (fire-and-forget — no await needed)
       fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: project.id, projectSlug: project.slug, projectName: project.name, package: plan }),
-      }).catch(() => {/* silently ignore if not logged in or network error */});
+        body: JSON.stringify({
+          projectId: project.id,
+          projectSlug: project.slug,
+          projectName: project.name,
+          package: plan,
+        }),
+      }).catch(() => {});
     } catch (e) {
       console.error("Cart storage failed:", e);
       window.alert("Failed to add to cart.");
     }
   };
 
-
-  return (
-    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}>
-      <div className="form-card" style={{ width: "100%", maxWidth: "780px", marginTop: 0, background: "var(--card)", border: "1px solid var(--line)", borderRadius: "16px", boxShadow: "var(--shadow-xl)", padding: "32px", overflowY: "auto", maxHeight: "90vh" }}>
-        
+  return createPortal(
+    <div
+      className="ax-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="ax-modal-card">
         {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px" }}>
+        <div className="ax-modal-header">
           <div>
-            <span className="eyebrow">Select Support Package</span>
-            <h3 style={{ fontFamily: "var(--display)", fontSize: "1.6rem", fontWeight: 600, marginTop: "4px" }}>{project.name}</h3>
-            <p style={{ color: "var(--text-soft)", fontSize: "13.5px", marginTop: "2px" }}>{project.tagline}</p>
+            <p className="ax-kicker">SELECT SUPPORT PACKAGE</p>
+            <h3 className="ax-modal-title">{project.name}</h3>
+            <p className="ax-modal-subtitle">{project.tagline}</p>
           </div>
-          <button onClick={onClose} style={{ background: "transparent", border: "none", color: "var(--text-mute)", fontSize: "20px", cursor: "pointer", padding: "4px" }} aria-label="Close">
-            ✕
+          <button
+            onClick={onClose}
+            className="ax-modal-close"
+            aria-label="Close package selector"
+          >
+            <X size={18} />
           </button>
         </div>
 
         {!added ? (
           <div>
-            <p style={{ fontSize: "14.5px", color: "var(--text-soft)", marginBottom: "24px" }}>
-              All plans include full source code ownership. Pay only for the level of viva prep and local machine setup assistance you need.
+            <p className="ax-modal-description">
+              All plans include full source code ownership. Pay only for the level of viva prep and
+              local machine setup assistance you need.
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "16px", marginBottom: "28px" }}>
+            <div className="ax-modal-plans">
               {/* Plan 1 */}
-              <div style={{ border: "1px solid var(--line)", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", background: "var(--card-soft)" }}>
-                <span style={{ fontSize: "12px", color: "var(--text-mute)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Basic</span>
-                <h4 style={{ fontSize: "16px", fontWeight: 600, marginTop: "4px", marginBottom: "8px" }}>Code Only</h4>
-                <div style={{ fontSize: "1.4rem", fontWeight: 700, margin: "12px 0", color: "var(--text)" }}>₹999</div>
-                <p style={{ fontSize: "12px", color: "var(--text-soft)", lineHeight: 1.5, marginBottom: "16px", flexGrow: 1 }}>
-                  Get the complete source code and setup markdown guide. For self-starters who compile locally.
+              <div className="ax-modal-plan">
+                <span className="ax-modal-plan__tier">Basic</span>
+                <h4>Code Only</h4>
+                <div className="ax-modal-plan__price">₹999</div>
+                <p>
+                  Get the complete source code and setup markdown guide. For self-starters who
+                  compile locally.
                 </p>
-                <button onClick={() => handleSelectPackage("basic")} className="btn-secondary" style={{ marginTop: "auto", width: "100%", padding: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectPackage("basic")}
+                  className="ax-button ax-button--secondary w-full justify-center"
+                >
                   Select Basic
                 </button>
               </div>
 
               {/* Plan 2 */}
-              <div style={{ border: "1px solid var(--accent)", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", background: "var(--accent-bg)", position: "relative" }}>
-                <span style={{ position: "absolute", top: "-10px", right: "12px", background: "var(--accent)", color: "#fff", fontSize: "10px", padding: "2px 8px", borderRadius: "10px", fontWeight: 700 }}>Popular</span>
-                <span style={{ fontSize: "12px", color: "var(--accent)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Standard</span>
-                <h4 style={{ fontSize: "16px", fontWeight: 600, marginTop: "4px", marginBottom: "8px", color: "var(--accent-ink)" }}>Complete</h4>
-                <div style={{ fontSize: "1.4rem", fontWeight: 700, margin: "12px 0", color: "var(--text)" }}>₹1,499</div>
-                <p style={{ fontSize: "12px", color: "var(--text-soft)", lineHeight: 1.5, marginBottom: "16px", flexGrow: 1 }}>
-                  Code + complete local environment setup + Vercel deployment + full written project report/docs.
+              <div className="ax-modal-plan ax-modal-plan--featured">
+                <span className="ax-modal-plan__badge">Popular</span>
+                <span className="ax-modal-plan__tier">Standard</span>
+                <h4>Complete</h4>
+                <div className="ax-modal-plan__price">₹1,499</div>
+                <p>
+                  Code + complete local environment setup + Vercel deployment + full written
+                  project report/docs.
                 </p>
-                <button onClick={() => handleSelectPackage("complete")} className="btn-primary" style={{ marginTop: "auto", width: "100%", padding: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectPackage("complete")}
+                  className="ax-button ax-button--primary w-full justify-center"
+                >
                   Select Complete
                 </button>
               </div>
 
               {/* Plan 3 */}
-              <div style={{ border: "1px solid var(--line)", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", background: "var(--card-soft)" }}>
-                <span style={{ fontSize: "12px", color: "var(--text-mute)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Premium</span>
-                <h4 style={{ fontSize: "16px", fontWeight: 600, marginTop: "4px", marginBottom: "8px" }}>Complete + Call</h4>
-                <div style={{ fontSize: "1.4rem", fontWeight: 700, margin: "12px 0", color: "var(--text)" }}>₹1,999</div>
-                <p style={{ fontSize: "12px", color: "var(--text-soft)", lineHeight: 1.5, marginBottom: "16px", flexGrow: 1 }}>
-                  Everything in Complete + a 1-on-1 Google Meet walkthrough call to explain all codebase files and prepare you for viva defend.
+              <div className="ax-modal-plan">
+                <span className="ax-modal-plan__tier">Premium</span>
+                <h4>Complete + Call</h4>
+                <div className="ax-modal-plan__price">₹1,999</div>
+                <p>
+                  Everything in Complete + a 1-on-1 Google Meet walkthrough call to explain all
+                  codebase files and viva prep.
                 </p>
-                <button onClick={() => handleSelectPackage("complete_call")} className="btn-secondary" style={{ marginTop: "auto", width: "100%", padding: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectPackage("complete_call")}
+                  className="ax-button ax-button--secondary w-full justify-center"
+                >
                   Select Premium
                 </button>
               </div>
             </div>
-            
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button onClick={onClose} className="btn-secondary" style={{ marginTop: 0 }}>Cancel</button>
+
+            <div className="ax-modal-footer">
+              <button
+                type="button"
+                onClick={onClose}
+                className="ax-button ax-button--secondary"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         ) : (
-          <div style={{ textAlign: "center", padding: "20px 0" }}>
-            <div style={{ fontSize: "3rem", color: "#10B981", marginBottom: "16px" }}>✓</div>
-            <h4 style={{ fontSize: "1.25rem", fontWeight: 600, marginBottom: "8px" }}>Added to Cart</h4>
-            <p style={{ color: "var(--text-soft)", fontSize: "14.5px", marginBottom: "28px" }}>
-              <strong>{project.name}</strong> ({selectedPlan === "basic" ? "Code Only" : selectedPlan === "complete" ? "Complete" : "Complete + Call"}) has been added.
+          <div className="ax-modal-success">
+            <div className="ax-modal-success__icon" aria-hidden="true">
+              <Check size={32} />
+            </div>
+            <h4>Added to Cart</h4>
+            <p>
+              <strong>{project.name}</strong> (
+              {selectedPlan === "basic"
+                ? "Code Only"
+                : selectedPlan === "complete"
+                ? "Complete"
+                : "Complete + Call"}
+              ) has been added to your selection.
             </p>
-            <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
-              <button onClick={() => { setAdded(false); onClose(); }} className="btn-secondary" style={{ marginTop: 0 }}>
+            <div className="ax-modal-success__actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setAdded(false);
+                  onClose();
+                }}
+                className="ax-button ax-button--secondary"
+              >
                 Keep Browsing
               </button>
-              <Link href="/cart" className="btn-primary" style={{ marginTop: 0 }}>
-                Go to Cart & Checkout →
+              <Link href="/cart" className="ax-button ax-button--primary">
+                <span>Go to Cart &amp; Checkout</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </div>
         )}
-
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

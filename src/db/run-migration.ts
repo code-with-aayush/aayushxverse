@@ -1,5 +1,5 @@
 /**
- * Migration script — runs all pending SQL alterations directly via Neon HTTP.
+ * Migration script - runs all pending SQL alterations directly via Neon HTTP.
  * Safe to run multiple times (each statement is guarded by IF NOT EXISTS / try-catch).
  * 
  * Usage: npx tsx src/db/run-migration.ts
@@ -24,9 +24,9 @@ async function run(label: string, query: string) {
       msg.includes("already exists") ||
       msg.includes("duplicate")
     ) {
-      console.log(`  ⚠ ${label} — skipped (already exists)`);
+      console.log(`  ⚠ ${label} - skipped (already exists)`);
     } else {
-      console.error(`  ✗ ${label} — FAILED: ${msg}`);
+      console.error(`  ✗ ${label} - FAILED: ${msg}`);
       throw e;
     }
   }
@@ -134,6 +134,17 @@ async function migrate() {
     "Add media_provider column to project",
     `ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "media_provider" text DEFAULT 'vercel'`
   );
+
+  // 8. Aayushxverse content CMS
+  await run("Create resource_category enum", `DO $$ BEGIN CREATE TYPE "public"."resource_category" AS ENUM('ai-tools', 'web-dev', 'dev-setup', 'productivity'); EXCEPTION WHEN duplicate_object THEN null; END $$;`);
+  await run("Create notes_category enum", `DO $$ BEGIN CREATE TYPE "public"."notes_category" AS ENUM('viva-prep', 'full-stack', 'college-srs', 'interview'); EXCEPTION WHEN duplicate_object THEN null; END $$;`);
+  await run("Create post_category enum", `DO $$ BEGIN CREATE TYPE "public"."post_category" AS ENUM('web-development', 'career', 'student-life', 'ai-tools', 'project-guides'); EXCEPTION WHEN duplicate_object THEN null; END $$;`);
+  await run("Create resource table", `CREATE TABLE IF NOT EXISTS "resource" ("id" text PRIMARY KEY NOT NULL, "slug" text NOT NULL UNIQUE, "title" text NOT NULL, "description" text NOT NULL, "category" "resource_category" NOT NULL, "video_url" text, "read_time" text NOT NULL DEFAULT '5 min', "tags" text[] NOT NULL DEFAULT '{}', "content_markdown" text NOT NULL, "is_published" boolean NOT NULL DEFAULT false, "created_at" timestamp NOT NULL DEFAULT now(), "updated_at" timestamp NOT NULL DEFAULT now())`);
+  await run("Create note table", `CREATE TABLE IF NOT EXISTS "note" ("id" text PRIMARY KEY NOT NULL, "slug" text NOT NULL UNIQUE, "title" text NOT NULL, "description" text NOT NULL, "category" "notes_category" NOT NULL, "download_url" text, "content_markdown" text NOT NULL, "is_published" boolean NOT NULL DEFAULT false, "created_at" timestamp NOT NULL DEFAULT now(), "updated_at" timestamp NOT NULL DEFAULT now())`);
+  await run("Create post table", `CREATE TABLE IF NOT EXISTS "post" ("id" text PRIMARY KEY NOT NULL, "slug" text NOT NULL UNIQUE, "title" text NOT NULL, "excerpt" text NOT NULL, "content_markdown" text NOT NULL, "category" "post_category" NOT NULL, "tags" text[] NOT NULL DEFAULT '{}', "cover_image_url" text, "seo_title" text, "seo_description" text, "is_published" boolean NOT NULL DEFAULT false, "published_at" timestamp, "created_at" timestamp NOT NULL DEFAULT now(), "updated_at" timestamp NOT NULL DEFAULT now())`);
+  await run("Create resource publish index", `CREATE INDEX IF NOT EXISTS "resource_published_created_idx" ON "resource" ("is_published", "created_at")`);
+  await run("Create note publish index", `CREATE INDEX IF NOT EXISTS "note_published_created_idx" ON "note" ("is_published", "created_at")`);
+  await run("Create post publish index", `CREATE INDEX IF NOT EXISTS "post_published_created_idx" ON "post" ("is_published", "created_at")`);
 
   console.log("\n✅ All migrations complete!");
 }

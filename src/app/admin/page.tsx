@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { bookings, projects, users, contactDms, reviews, coupons, globalSettings, bookingDeliveryItems } from "@/db/schema";
+import { bookings, projects, users, contactDms, reviews, coupons, globalSettings, bookingDeliveryItems, resources, notes, posts } from "@/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AdminDashboard } from "./AdminDashboard";
 
-export const metadata: Metadata = { title: "Admin · DevProjects" };
+export const metadata: Metadata = {
+  title: "Admin Panel | Aayushxverse",
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminPage() {
   const session = await auth();
@@ -79,6 +82,12 @@ export default async function AdminPage() {
     .from(projects)
     .orderBy(asc(projects.name));
 
+  const [resourcesData, notesData, postsData] = await Promise.all([
+    db.select().from(resources).orderBy(desc(resources.createdAt)),
+    db.select().from(notes).orderBy(desc(notes.createdAt)),
+    db.select().from(posts).orderBy(desc(posts.createdAt)),
+  ]);
+
   const [bookingsPausedSetting] = await db
     .select()
     .from(globalSettings)
@@ -106,6 +115,9 @@ export default async function AdminPage() {
             reviews={reviewsData}
             coupons={couponsData}
             projects={projectsData}
+            resources={resourcesData}
+            notes={notesData}
+            posts={postsData}
             bookingsPaused={bookingsPaused}
           />
         </div>

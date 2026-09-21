@@ -14,13 +14,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
 
-  // 2. Auth check first — don't burn rate limit slots on unauthenticated requests
+  // 2. Auth check first - don't burn rate limit slots on unauthenticated requests
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // 3. Rate limit check (10 requests/IP/minute — payment order creation)
+  // 3. Rate limit check (10 requests/IP/minute - payment order creation)
   const ip = await getClientIp();
   const limitRes = await rateLimit(ip, 10, 60, "create_order");
   if (!limitRes.success) {

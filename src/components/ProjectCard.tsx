@@ -2,74 +2,80 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { Project } from "@/db/schema";
 import { ProjectVisual } from "./ProjectVisual";
 import { PackageSelectorModal } from "./PackageSelectorModal";
-import Link from "next/link";
 
 const CATEGORY_LABELS: Record<Project["category"], string> = {
-  agri:        "Agriculture",
-  realestate:  "Real Estate",
-  health:      "Health",
-  finance:     "Finance",
-  legal:       "Legal",
+  agri: "Agriculture",
+  realestate: "Real Estate",
+  health: "Health",
+  finance: "Finance",
+  legal: "Legal",
 };
 
 export function ProjectCard({ project }: { project: Project }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const label = CATEGORY_LABELS[project.category];
+  const label = CATEGORY_LABELS[project.category] ?? project.category;
   const isFullStack = project.projectType === "major";
   const techStack: string[] = project.tech ?? [];
 
   return (
     <>
-      <article className="pc">
-
-        {/* ── Visual / image ── */}
-        <div className="pc__img">
+      <article className="ax-project-card">
+        {/* Visual Cover */}
+        <div className="ax-project-card__cover">
           <ProjectVisual project={project} />
-
-          {/* subtle bottom fade */}
-          <div className="pc__img-fade" />
-
-          {/* badges */}
-          <div className="pc__badges">
-            <span className={`pc__badge pc__badge--${project.category}`}>{label}</span>
-            <span className="pc__badge pc__badge--type">
-              {isFullStack ? "Full Stack" : "Mini"}
-            </span>
-          </div>
         </div>
 
-        {/* ── Content ── */}
-        <div className="pc__body">
-          <div className="pc__title-row">
-            <h4 className="pc__name">{project.name}</h4>
-            <span className="pc__subtitle">{project.tagline}</span>
+        {/* Content Body */}
+        <div className="ax-project-card__body">
+          <div className="ax-project-card__meta flex items-center flex-wrap gap-1.5 mb-1" aria-label="Project category and type">
+            <span className="ax-project-tag ax-project-tag--category inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold tracking-wider uppercase border border-[var(--line)] bg-[var(--card-soft)] text-[var(--text)] transition-colors">
+              <span className="ax-project-tag__dot w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" aria-hidden="true" />
+              {label}
+            </span>
+            <span className="ax-project-tag ax-project-tag--type inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wider uppercase border border-[var(--line)] text-[var(--text-soft)] bg-transparent">
+              {isFullStack ? "Full Stack" : "Mini Project"}
+            </span>
           </div>
 
-          <p className="pc__desc">{project.problem}</p>
+          <div className="ax-project-card__title-group">
+            <h3 className="ax-project-card__title">{project.name}</h3>
+            <p className="ax-project-card__tagline">{project.tagline}</p>
+          </div>
+
+          <p className="ax-project-card__problem">{project.problem}</p>
 
           {techStack.length > 0 && (
-            <div className="pc__stack">
-              {techStack.slice(0, 4).map((t) => (
-                <span key={t} className="pc__chip">{t}</span>
+            <div className="ax-project-card__stack" aria-label="Tech stack">
+              {techStack.slice(0, 4).map((tech) => (
+                <span key={tech} className="ax-tag">
+                  {tech}
+                </span>
               ))}
             </div>
           )}
-        </div>
 
-        {/* ── Divider ── */}
-        <div className="pc__divider" />
-
-        {/* ── Actions ── */}
-        <div className="pc__actions">
-          <Link href={`/projects/${project.slug}`} className="pc__btn pc__btn--ghost">
-            View project
-          </Link>
-          <button onClick={() => setIsModalOpen(true)} className="pc__btn pc__btn--primary">
-            Book this →
-          </button>
+          {/* Action Row */}
+          <div className="ax-project-card__actions">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="ax-button ax-button--secondary ax-project-card__btn"
+            >
+              View project
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="ax-button ax-button--primary ax-project-card__btn"
+            >
+              <span>Book this</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </article>
 
