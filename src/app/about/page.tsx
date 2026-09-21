@@ -129,7 +129,7 @@ const stats = [
   { value: "4+", label: "Years Coding", desc: "Building & shipping software" },
   { value: "7", label: "Curated Projects", desc: "Production-ready codebases" },
   { value: "100%", label: "Free Resources", desc: "Open guides, notes & tutorials" },
-  { value: "Zero", label: "Paywalls", desc: "No email gates or locked posts" },
+  { value: "1-on-1", label: "Setup & Viva Support", desc: "Personal walkthroughs & guidance" },
 ];
 
 const principles = [
@@ -1035,11 +1035,6 @@ export default async function AboutPage() {
               <div className="ax-bento-hero">
                 {/* Left Column: Insight, Bio & Metadata Sub-cards */}
                 <div className="ax-bento-left">
-                  <div className="ax-bento-badge">
-                    <span className="ax-bento-badge__dot" aria-hidden="true" />
-                    PORTFOLIO INSIGHT
-                  </div>
-
                   <h1 className="ax-bento-title">
                     Aayush Prabhakar, <span>Full-Stack Developer &amp; Builder</span>
                   </h1>
