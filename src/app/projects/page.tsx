@@ -13,32 +13,36 @@ import { ScrollReveal, RevealStagger } from "@/components/ScrollReveal";
 import { FeedbackForm } from "@/components/FeedbackForm";
 
 export const metadata: Metadata = {
-  title: "Projects for Learning, Building & Presenting",
+  title: "BTech Final Year & Mini Projects with Source Code, Report & Viva Support",
   description:
-    "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
+    "Buy verified BTech final year and mini projects with clean source code, project report, SRS documentation, deployment guide, and viva Q&A. Built with Next.js, React, Node.js & more.",
   alternates: { canonical: "https://aayushxverse.in/projects" },
   keywords: [
-    "BTech final year projects",
-    "full stack projects",
-    "college project source code",
-    "viva questions and answers",
-    "Next.js projects with documentation",
+    "BTech final year project with source code",
+    "BTech mini project with source code",
+    "final year project source code India",
+    "CSE final year project with documentation",
+    "full stack project for college submission",
+    "btech project with viva questions",
+    "buy btech project source code",
+    "Next.js final year project",
+    "MERN stack final year project",
   ],
   openGraph: {
-    title: "Projects for Learning, Building & Presenting | Aayushxverse",
+    title: "BTech Final Year & Mini Projects with Source Code, Report & Viva Support",
     description:
-      "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
+      "Verified BTech projects with clean source code, project report, SRS documentation, and viva Q&A. Built with Next.js, React, Node.js & more.",
     url: "https://aayushxverse.in/projects",
     siteName: "Aayushxverse",
     locale: "en_IN",
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse Projects" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "BTech Projects with Source Code — Aayushxverse" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Projects for Learning, Building & Presenting | Aayushxverse",
+    title: "BTech Final Year & Mini Projects with Source Code & Viva Support",
     description:
-      "Browse practical full-stack projects with clean source code, documentation, deployment support, and viva guidance.",
+      "Verified BTech projects with clean source code, documentation, and viva Q&A. Built with Next.js, React, Node.js & more.",
     images: ["/og-image.png"],
   },
 };
@@ -97,11 +101,12 @@ export default async function ProjectsPage() {
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Projects" }]} />
             {/* <p className="ax-kicker mt-5">AAYUSHXVERSE PROJECTS</p> */}
             <h1>
-              Build something you can <span>confidently explain.</span>
+              BTech Final Year & Mini Projects <span>with Source Code & Viva Support</span>
             </h1>
             <p>
-              Real-world project ideas, production-minded code, and the support you need to
-              understand what you present.
+              Verified full-stack projects with clean source code, project report, SRS
+              documentation, and viva Q&amp;A — so you can build it, understand it, and
+              confidently explain it.
             </p>
             <div className="ap-hero__trust">
               <span>

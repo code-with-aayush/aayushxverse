@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { eq, ne } from "drizzle-orm";
+import { eq, ne, and } from "drizzle-orm";
 import { db } from "@/db";
-import { projects, type Project } from "@/db/schema";
+import { projects, reviews, type Project, type Review } from "@/db/schema";
 import { FALLBACK_PROJECTS } from "@/lib/fallback-projects";
 import { auth } from "@/lib/auth";
 import { Header } from "@/components/Header";
@@ -118,6 +118,18 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   if (!project || project.status !== "active") notFound();
 
+  // Fetch approved reviews for this project (for JSON-LD rich results)
+  let approvedReviews: Review[] = [];
+  try {
+    approvedReviews = await db
+      .select()
+      .from(reviews)
+      .where(and(eq(reviews.projectSlug, slug), eq(reviews.approved, true)))
+      .limit(10);
+  } catch {
+    // Non-fatal — schema stays valid without reviews
+  }
+
   const session = await auth();
   const user = session?.user
     ? {
@@ -131,7 +143,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const categoryName = CATEGORY_LABELS[project.category] ?? project.category;
   const isMajor = project.projectType === "major";
 
-  const productSchema = {
+  const productSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${project.name} - BTech Final Year Project`,
@@ -148,6 +160,33 @@ export default async function ProjectDetailPage({ params }: Props) {
     },
     category: "Educational Software",
   };
+
+  // Only add review/aggregateRating if there are approved reviews
+  if (approvedReviews.length > 0) {
+    const totalStars = approvedReviews.reduce((sum, r) => sum + r.stars, 0);
+    const avgRating = (totalStars / approvedReviews.length).toFixed(1);
+
+    productSchema.review = approvedReviews.map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.name },
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.stars,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      reviewBody: r.content,
+      datePublished: r.createdAt.toISOString().split("T")[0],
+    }));
+
+    productSchema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: avgRating,
+      reviewCount: approvedReviews.length,
+      bestRating: 5,
+      worstRating: 1,
+    };
+  }
 
   return (
     <>
