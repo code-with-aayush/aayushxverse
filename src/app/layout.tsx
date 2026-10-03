@@ -12,9 +12,9 @@ const SITE_URL = "https://aayushxverse.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Aayushxverse - Learn, Build & Ship Better Technology", template: "%s | Aayushxverse" },
-  description: "Practical projects, developer resources, free notes, and tools for students and aspiring developers.",
-  keywords: ["Aayushxverse", "developer resources", "BTech projects", "student notes", "web development", "viva preparation", "technology tools"],
+  title: { default: "Aayushxverse — BTech Projects, Free Notes & Developer Resources", template: "%s | Aayushxverse" },
+  description: "Verified BTech final year and mini projects with source code, viva Q&A, and project report. Free notes, guides, and developer resources for students.",
+  keywords: ["BTech final year project with source code", "btech mini project source code", "final year project viva questions", "free btech notes", "CSE project with documentation", "Aayushxverse", "viva preparation"],
   authors: [{ name: "Aayush", url: SITE_URL }],
   creator: "Aayush",
   openGraph: { type: "website", locale: "en_IN", url: SITE_URL, siteName: "Aayushxverse", images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse - learn, build and ship better technology" }] },

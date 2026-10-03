@@ -8,12 +8,12 @@ import { auth } from "@/lib/auth";
 import { getCachedHomePlatformData } from "@/lib/cached-queries";
 
 export const metadata: Metadata = {
-  title: "Learn, Build & Ship Better Technology",
-  description: "Aayushxverse is a practical learning platform for students and aspiring developers: projects, resources, notes, articles, and useful tools.",
+  title: "BTech Final Year Projects, Free Notes & Developer Resources",
+  description: "Aayushxverse — verified BTech final year and mini projects with source code, viva support, and project report. Plus free notes, guides, and developer resources for students.",
   alternates: { canonical: "https://aayushxverse.in" },
   openGraph: {
-    title: "Aayushxverse - Learn, Build & Ship Better Technology",
-    description: "Practical projects, developer resources, free notes, and tools for students and aspiring developers.",
+    title: "Aayushxverse — BTech Projects with Source Code, Free Notes & Viva Support",
+    description: "Verified BTech final year and mini projects with source code, viva Q&A, and documentation. Plus free notes and developer resources.",
     url: "https://aayushxverse.in",
     siteName: "Aayushxverse",
     locale: "en_IN",
