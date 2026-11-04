@@ -214,41 +214,6 @@ const PROJECTS: Omit<schema.NewProject, "createdAt">[] = [
   },
 ];
 
-const MOCK_REVIEWS = [
-  {
-    name: "Aman Gupta",
-    role: "Placed at TCS Digital · BTech CSE, VIT",
-    projectSlug: "mandi-live",
-    stars: 5,
-    content: "The mandi-live project was absolute gold. The examiner specifically asked about the Government API integration and price trend charting logic. Secured a perfect 10/10 in my final year viva!",
-    approved: true,
-  },
-  {
-    name: "Sneha Reddy",
-    role: "Software Engineer at Cognizant · BTech IT, SRM",
-    projectSlug: "pgfinder",
-    stars: 5,
-    content: "PGFinder got me my SRM hostel database project credit. The Google Maps API integration is extremely slick, and the codebase walkthrough video explained all the React state cycles so I had zero issues during the Viva defend.",
-    approved: true,
-  },
-  {
-    name: "Rohan Das",
-    role: "Software Developer Analyst at Accenture · BTech CSE, JIIT",
-    projectSlug: "splitsmart",
-    stars: 5,
-    content: "Highly detailed documentation. The Drizzle ORM relations and transaction locks in Splitsmart were highly appreciated by our project coordinator. Recommended to all BTech seniors.",
-    approved: true,
-  },
-  {
-    name: "Karthik Pillai",
-    role: "Software Engineer at Capgemini · BTech ECE, PESIT",
-    projectSlug: "carequeue",
-    stars: 5,
-    content: "Stuck with project code just 2 days before submission. Got CareQueue delivered, set up on my Vercel in 15 minutes, and spent the remaining time reading the doc to ace my viva. Incredible value.",
-    approved: true,
-  }
-];
-
 const ADMIN_EMAIL = "aayushxverse@gmail.com";
 
 async function main() {
@@ -271,26 +236,6 @@ async function main() {
         .set(project)
         .where(eq(schema.projects.slug, project.slug));
       console.log(`  ~ ${project.name} (updated)`);
-    }
-  }
-
-  console.log("Seeding reviews...");
-  for (const review of MOCK_REVIEWS) {
-    const existing = await db
-      .select()
-      .from(schema.reviews)
-      .where(eq(schema.reviews.name, review.name))
-      .limit(1);
-
-    if (existing.length === 0) {
-      await db.insert(schema.reviews).values(review);
-      console.log(`  + Review by ${review.name}`);
-    } else {
-      await db
-        .update(schema.reviews)
-        .set(review)
-        .where(eq(schema.reviews.name, review.name));
-      console.log(`  ~ Review by ${review.name} (updated)`);
     }
   }
 

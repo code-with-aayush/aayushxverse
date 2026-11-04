@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import {
+  isSafeContentCoverKey,
+  isSafeContentMediaKey,
+  isSafeProjectMediaKey,
+} from "@/lib/uploads";
 
 const LOCAL_STORAGE_DIR = path.join(process.cwd(), ".local_storage");
 
@@ -17,7 +22,17 @@ export async function GET(
   props: { params: Promise<{ path: string[] }> }
 ) {
   const { path: segments } = await props.params;
-  const relativePath = segments.join("/").replace(/\.\./g, "");
+  const relativePath = segments.join("/");
+
+  // This proxy is only for public image namespaces. Never let it read private
+  // delivery objects such as delivery/{bookingId}/{fileId}.zip.
+  if (
+    !isSafeProjectMediaKey(relativePath) &&
+    !isSafeContentMediaKey(relativePath) &&
+    !isSafeContentCoverKey(relativePath)
+  ) {
+    return NextResponse.json({ error: "File not found" }, { status: 404 });
+  }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
