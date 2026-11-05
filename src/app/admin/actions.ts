@@ -547,6 +547,7 @@ export async function updateProject(formData: FormData) {
       mediaKey: finalMediaKey,
       mediaProvider: "vercel",
       mediaUrl: finalMediaUrl,
+      updatedAt: new Date(),
     }).where(eq(projects.id, projectId));
 
     if (existing.mediaKey && existing.mediaKey !== finalMediaKey) {
@@ -584,7 +585,7 @@ export async function deleteProjectMedia(projectId: string) {
   try {
     await db
       .update(projects)
-      .set({ mediaKey: null, mediaUrl: null })
+      .set({ mediaKey: null, mediaUrl: null, updatedAt: new Date() })
       .where(eq(projects.id, projectId));
 
     if (existing.mediaKey) {
@@ -603,7 +604,7 @@ export async function deleteProjectMedia(projectId: string) {
 
 export async function updateProjectStatus(projectId: string, status: "active" | "paused" | "archived") {
   await requireAdmin();
-  await db.update(projects).set({ status }).where(eq(projects.id, projectId));
+  await db.update(projects).set({ status, updatedAt: new Date() }).where(eq(projects.id, projectId));
   updateTag("projects");
   revalidatePath("/");
   revalidatePath("/projects");
@@ -613,7 +614,7 @@ export async function updateProjectStatus(projectId: string, status: "active" | 
 
 export async function updateProjectType(projectId: string, projectType: "mini" | "major") {
   await requireAdmin();
-  await db.update(projects).set({ projectType }).where(eq(projects.id, projectId));
+  await db.update(projects).set({ projectType, updatedAt: new Date() }).where(eq(projects.id, projectId));
   updateTag("projects");
   revalidatePath("/");
   revalidatePath("/projects");
@@ -624,7 +625,7 @@ export async function updateProjectType(projectId: string, projectType: "mini" |
 export async function deleteProject(projectId: string) {
   await requireAdmin();
   // Soft-delete: set to archived
-  await db.update(projects).set({ status: "archived" }).where(eq(projects.id, projectId));
+  await db.update(projects).set({ status: "archived", updatedAt: new Date() }).where(eq(projects.id, projectId));
   updateTag("projects");
   revalidatePath("/");
   revalidatePath("/projects");
@@ -973,6 +974,8 @@ export async function saveResourceAction(formData: FormData) {
     ...parsed.data,
     category: parsed.data.category as "ai-tools" | "web-dev" | "dev-setup" | "productivity",
     videoUrl: String(formData.get("videoUrl") ?? "").trim() || null,
+    seoTitle: readOptionalSeoText(formData.get("seoTitle"), 180),
+    seoDescription: readOptionalSeoText(formData.get("seoDescription"), 320),
     coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
     readTime: String(formData.get("readTime") ?? "5 min").trim().slice(0, 30),
     tags: readTags(formData.get("tags")),
@@ -1006,6 +1009,8 @@ export async function saveNoteAction(formData: FormData) {
   const values = {
     ...parsed.data,
     category: parsed.data.category as "viva-prep" | "full-stack" | "college-srs" | "interview",
+    seoTitle: readOptionalSeoText(formData.get("seoTitle"), 180),
+    seoDescription: readOptionalSeoText(formData.get("seoDescription"), 320),
     downloadUrl: String(formData.get("downloadUrl") ?? "").trim() || null,
     coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
     tags: readTags(formData.get("tags")),
@@ -1065,8 +1070,8 @@ export async function savePostAction(formData: FormData) {
     isPublished: parsed.data.isPublished,
     tags: readTags(formData.get("tags")),
     coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim() || null,
-    seoTitle: String(formData.get("seoTitle") ?? "").trim() || null,
-    seoDescription: String(formData.get("seoDescription") ?? "").trim() || null,
+    seoTitle: readOptionalSeoText(formData.get("seoTitle"), 180),
+    seoDescription: readOptionalSeoText(formData.get("seoDescription"), 320),
     publishedAt,
     updatedAt: new Date(),
   };
@@ -1097,6 +1102,11 @@ const contentBaseSchema = z.object({
 
 function readTags(value: FormDataEntryValue | null) {
   return String(value ?? "").split(",").map((tag) => stripHtml(tag.trim()).toLowerCase()).filter(Boolean).slice(0, 12);
+}
+
+function readOptionalSeoText(value: FormDataEntryValue | null, maxLength: number) {
+  const cleaned = stripHtml(String(value ?? "").trim()).slice(0, maxLength);
+  return cleaned || null;
 }
 
 function isChecked(formData: FormData) {

@@ -81,10 +81,10 @@ function contentPages(
 async function activeProjectRefs(): Promise<{ slug: string; updatedAt: Date }[]> {
   try {
     const rows = await db
-      .select({ slug: projects.slug, createdAt: projects.createdAt })
+      .select({ slug: projects.slug, updatedAt: projects.updatedAt })
       .from(projects)
       .where(eq(projects.status, "active"));
-    return rows.map((row) => ({ slug: row.slug, updatedAt: row.createdAt }));
+    return rows.map((row) => ({ slug: row.slug, updatedAt: row.updatedAt }));
   } catch (error) {
     console.error("[sitemap] could not load project slugs:", error);
     // Fallback slugs so the sitemap is never empty during build.

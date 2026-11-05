@@ -12,9 +12,8 @@ const SITE_URL = "https://aayushxverse.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Aayushxverse — BTech Projects, Free Notes & Developer Resources", template: "%s | Aayushxverse" },
-  description: "Verified BTech final year and mini projects with source code, viva Q&A, and project report. Free notes, guides, and developer resources for students.",
-  keywords: ["BTech final year project with source code", "btech mini project source code", "final year project viva questions", "free btech notes", "CSE project with documentation", "Aayushxverse", "viva preparation"],
+  title: { default: "Free Tech Guides & Study Notes for Developers | Aayushxverse", template: "%s | Aayushxverse" },
+  description: "Practical web development guides, readable computer science notes, and useful articles for college students and early-career developers.",
   authors: [{ name: "Aayush", url: SITE_URL }],
   creator: "Aayush",
   openGraph: { type: "website", locale: "en_IN", url: SITE_URL, siteName: "Aayushxverse", images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Aayushxverse - learn, build and ship better technology" }] },
@@ -40,7 +39,7 @@ function JsonLd() {
     url: SITE_URL,
     image: `${SITE_URL}/aayush.png`,
     sameAs: ["https://instagram.com/aayushxverse", "https://github.com/code-with-aayush"],
-    description: "Tech creator sharing practical projects, learning resources, notes, and tools.",
+    description: "Tech creator sharing practical projects, developer guides, and free study notes.",
     address: {
       "@type": "PostalAddress",
       addressLocality: "New Delhi",
@@ -53,11 +52,6 @@ function JsonLd() {
     "@type": "WebSite",
     name: "Aayushxverse",
     url: SITE_URL,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE_URL}/projects?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
   };
   const orgSchema = {
     "@context": "https://schema.org",
@@ -65,7 +59,7 @@ function JsonLd() {
     name: "Aayushxverse",
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
-    description: "Practical projects, developer resources, free notes, and tools for students and aspiring developers.",
+    description: "Practical web development guides, free computer science study notes, and useful articles for college students and early-career developers.",
     address: {
       "@type": "PostalAddress",
       addressLocality: "New Delhi",

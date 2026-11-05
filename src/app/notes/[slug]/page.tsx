@@ -31,14 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!note) return { title: "Note not found", robots: { index: false, follow: false } };
 
   const url = `${SITE_URL}/notes/${note.slug}`;
+  const title = note.seoTitle ?? note.title;
+  const description = note.seoDescription ?? note.description;
   return {
-    title: note.title,
-    description: note.description,
-    keywords: note.tags,
+    title,
+    description,
     alternates: { canonical: url },
     openGraph: {
-      title: note.title,
-      description: note.description,
+      title,
+      description,
       url,
       siteName: "Aayushxverse",
       locale: "en_IN",
@@ -49,8 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: note.title,
-      description: note.description,
+      title,
+      description,
       ...(note.coverImageUrl ? { images: [note.coverImageUrl] } : {}),
     },
   };

@@ -127,6 +127,10 @@ async function migrate() {
 
   // 7. Project media columns
   await run(
+    "Add project updated_at column",
+    `ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "updated_at" timestamp NOT NULL DEFAULT now()`
+  );
+  await run(
     "Add media_key column to project",
     `ALTER TABLE "project" ADD COLUMN IF NOT EXISTS "media_key" text`
   );
@@ -145,6 +149,10 @@ async function migrate() {
   await run("Create resource publish index", `CREATE INDEX IF NOT EXISTS "resource_published_created_idx" ON "resource" ("is_published", "created_at")`);
   await run("Create note publish index", `CREATE INDEX IF NOT EXISTS "note_published_created_idx" ON "note" ("is_published", "created_at")`);
   await run("Create post publish index", `CREATE INDEX IF NOT EXISTS "post_published_created_idx" ON "post" ("is_published", "created_at")`);
+  await run("Add SEO title to resource", `ALTER TABLE "resource" ADD COLUMN IF NOT EXISTS "seo_title" text`);
+  await run("Add SEO description to resource", `ALTER TABLE "resource" ADD COLUMN IF NOT EXISTS "seo_description" text`);
+  await run("Add SEO title to note", `ALTER TABLE "note" ADD COLUMN IF NOT EXISTS "seo_title" text`);
+  await run("Add SEO description to note", `ALTER TABLE "note" ADD COLUMN IF NOT EXISTS "seo_description" text`);
 
   console.log("\n✅ All migrations complete!");
 }

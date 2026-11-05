@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useActionState } from "react";
+import { CircleHelp, X } from "lucide-react";
 import { submitSupportMessage, submitDemoCallRequest } from "@/app/actions";
 
 export function SupportActions() {
@@ -26,9 +27,10 @@ export function SupportActions() {
         onClick={() => setPopoverOpen(!popoverOpen)}
         className="support-fab"
         aria-label="Support and Questions"
+        aria-expanded={popoverOpen}
         title="Still Have Questions?"
       >
-        {popoverOpen ? "✕" : "❓"}
+        {popoverOpen ? <X size={20} strokeWidth={2.2} aria-hidden="true" /> : <CircleHelp size={22} strokeWidth={2} aria-hidden="true" />}
       </button>
 
       {/* ── FLOATING POPOVER CARD ── */}

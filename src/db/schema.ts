@@ -161,6 +161,7 @@ export const projects = pgTable("project", {
   mediaKey: text("media_key"),
   mediaProvider: text("media_provider").default("vercel"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 // Public learning content. It stays independent from commerce so publishing
@@ -172,6 +173,8 @@ export const resources = pgTable(
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
     category: resourceCategoryEnum("category").notNull(),
     videoUrl: text("video_url"),
     coverImageUrl: text("cover_image_url"),
@@ -192,6 +195,8 @@ export const notes = pgTable(
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
     category: notesCategoryEnum("category").notNull(),
     downloadUrl: text("download_url"),
     coverImageUrl: text("cover_image_url"),

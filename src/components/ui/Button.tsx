@@ -104,7 +104,7 @@ type Ripple = {
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   // Primary: Warm gradient background with deep dark text and a subtle glow shadow
-  primary: "bg-gradient-to-r from-storm to-rhine text-angst hover:shadow-xl hover:shadow-storm/15 shadow-[0_4px_20px_rgba(147,138,135,0.15)]",
+  primary: "bg-gradient-to-r from-storm to-rhine text-angst hover:shadow-xl hover:shadow-storm/15 shadow-[0_4px_20px_rgba(212,154,107,0.15)]",
 
   // Secondary: Transparent with thin dgrey border, muted text, hover brightens
   secondary: "border border-dgrey bg-transparent text-rhine hover:border-rhine hover:text-white",

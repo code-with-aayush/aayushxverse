@@ -13,25 +13,14 @@ import { ScrollReveal, RevealStagger } from "@/components/ScrollReveal";
 import { FeedbackForm } from "@/components/FeedbackForm";
 
 export const metadata: Metadata = {
-  title: "BTech Final Year & Mini Projects with Source Code, Report & Viva Support",
+  title: "BTech Project Source Code, Reports & Viva Support",
   description:
-    "Buy verified BTech final year and mini projects with clean source code, project report, SRS documentation, deployment guide, and viva Q&A. Built with Next.js, React, Node.js & more.",
+    "Explore BTech final year and mini projects with source code, project reports, SRS documentation, setup guides, and viva questions for college submissions.",
   alternates: { canonical: "https://aayushxverse.in/projects" },
-  keywords: [
-    "BTech final year project with source code",
-    "BTech mini project with source code",
-    "final year project source code India",
-    "CSE final year project with documentation",
-    "full stack project for college submission",
-    "btech project with viva questions",
-    "buy btech project source code",
-    "Next.js final year project",
-    "MERN stack final year project",
-  ],
   openGraph: {
-    title: "BTech Final Year & Mini Projects with Source Code, Report & Viva Support",
+    title: "BTech Project Source Code, Reports & Viva Support",
     description:
-      "Verified BTech projects with clean source code, project report, SRS documentation, and viva Q&A. Built with Next.js, React, Node.js & more.",
+      "Explore BTech final year and mini projects with source code, project reports, SRS documentation, setup guides, and viva questions.",
     url: "https://aayushxverse.in/projects",
     siteName: "Aayushxverse",
     locale: "en_IN",
@@ -40,9 +29,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BTech Final Year & Mini Projects with Source Code & Viva Support",
+    title: "BTech Project Source Code, Reports & Viva Support",
     description:
-      "Verified BTech projects with clean source code, documentation, and viva Q&A. Built with Next.js, React, Node.js & more.",
+      "Browse final year and mini project source code, project reports, SRS documentation, and viva preparation.",
     images: ["/og-image.png"],
   },
 };

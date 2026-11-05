@@ -16,9 +16,9 @@ import {
   readingTime,
 } from "@/lib/content";
 
-const TITLE = "Blog - Building, Learning & Studying Tech";
+const TITLE = "Tech Articles for Student Developers";
 const DESCRIPTION =
-  "Articles on web development, project guides, careers, and student life - written from the perspective of someone building and learning in public.";
+  "Practical articles on web development, learning to code, student projects, and early-career growth, written from hands-on experience.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -60,7 +60,7 @@ export default async function BlogPage() {
             <ScrollReveal animation="fade-up">
               <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog" }]} />
               <h1>
-                Notes from <span>building in public.</span>
+                Practical tech articles for <span>students and developers.</span>
               </h1>
               <p className="ax-page-hero__lead">
                 What I am learning as I build: decisions that turned out well, ones that did not, and

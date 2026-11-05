@@ -12,7 +12,7 @@ export function Footer() {
             <span>Aayushxverse</span>
           </div>
           <p style={{ fontSize: 13, color: "var(--rhine)", lineHeight: 1.6, marginTop: 8 }}>
-            A practical platform for students and aspiring developers to learn, build, and ship better technology.
+            Practical developer guides, free study resources, and articles for students and early-career developers.
           </p>
           <p className="site-footer__copyright">
             © copyright Aayushxverse {new Date().getFullYear()}. All rights reserved.
@@ -23,11 +23,11 @@ export function Footer() {
         <div className="site-footer__col">
           <h6>Pages</h6>
           <ul>
-            <li><Link href="/projects">Projects</Link></li>
             <li><Link href="/resources">Resources</Link></li>
+            <li><Link href="/tools">Tools</Link></li>
             <li><Link href="/notes">Notes</Link></li>
             <li><Link href="/blog">Blog</Link></li>
-            <li><Link href="/tools">Tools</Link></li>
+            <li><Link href="/projects">Projects</Link></li>
           </ul>
         </div>
 

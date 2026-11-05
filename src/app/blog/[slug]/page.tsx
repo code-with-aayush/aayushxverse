@@ -38,7 +38,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: post.tags,
     authors: [{ name: "Aayush", url: `${SITE_URL}/about` }],
     alternates: { canonical: url },
     openGraph: {

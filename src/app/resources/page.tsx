@@ -8,9 +8,9 @@ import type { ContentCard } from "@/components/ContentCardGrid";
 import { getHeaderUser } from "@/lib/header-user";
 import { RESOURCE_CATEGORIES, SITE_URL, categoryLabel, listResources } from "@/lib/content";
 
-const TITLE = "Developer Resources & Setup Guides";
+const TITLE = "Developer Tool Guides & Web Dev Resources";
 const DESCRIPTION =
-  "Practical guides on web development tooling, AI tools, dev environment setup, and staying productive while you learn to build.";
+  "Step-by-step guides to developer tools, AI coding assistants, and web development workflows for students and early-career developers.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -55,7 +55,7 @@ export default async function ResourcesPage() {
             <ScrollReveal animation="fade-up">
               <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Resources" }]} />
               <h1>
-                Guides for the tools you <span>actually use.</span>
+                Practical guides for developer <span>tools and workflows.</span>
               </h1>
               <p className="ax-page-hero__lead">
                 Every guide here started as something I had to figure out myself - a setup that would

@@ -32,6 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!resource) return { title: "Resource not found", robots: { index: false, follow: false } };
 
   const url = `${SITE_URL}/resources/${resource.slug}`;
+  const title = resource.seoTitle ?? resource.title;
+  const description = resource.seoDescription ?? resource.description;
   // Use the explicit cover image; fall back to the YouTube thumbnail so OG image
   // is never blank when the resource has a video attached.
   const ytId = resource.videoUrl ? youTubeEmbedUrl(resource.videoUrl)?.match(/embed\/([^?]+)/)?.[1] : null;
@@ -42,13 +44,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
 
   return {
-    title: resource.title,
-    description: resource.description,
-    keywords: resource.tags,
+    title,
+    description,
     alternates: { canonical: url },
     openGraph: {
-      title: resource.title,
-      description: resource.description,
+      title,
+      description,
       url,
       siteName: "Aayushxverse",
       locale: "en_IN",
@@ -59,8 +60,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: resource.title,
-      description: resource.description,
+      title,
+      description,
       ...(ogImage ? { images: [ogImage] } : {}),
     },
   };

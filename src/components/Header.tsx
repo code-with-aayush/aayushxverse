@@ -17,11 +17,11 @@ type SessionUser = {
 };
 
 const NAV_ITEMS = [
-  { href: "/projects", label: "Projects" },
   { href: "/resources", label: "Resources" },
+  { href: "/tools", label: "Tools" },
   { href: "/notes", label: "Notes" },
   { href: "/blog", label: "Blog" },
-  { href: "/tools", label: "Tools" },
+  { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
 ];
 

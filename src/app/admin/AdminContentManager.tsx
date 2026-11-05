@@ -401,6 +401,32 @@ export function AdminContentManager({ kind, entries }: { kind: Kind; entries: En
               </>
             )}
 
+            {(kind === "resource" || kind === "note") && (
+              <div className="ax-editor-form-grid">
+                <label className="ax-form-label">
+                  SEO Meta Title
+                  <input
+                    name="seoTitle"
+                    defaultValue={editing.seoTitle ?? ""}
+                    className="ax-form-input"
+                    placeholder="Optional search title; defaults to the page title"
+                    maxLength={180}
+                  />
+                </label>
+                <label className="ax-form-label">
+                  SEO Meta Description
+                  <textarea
+                    name="seoDescription"
+                    defaultValue={editing.seoDescription ?? ""}
+                    className="ax-form-textarea"
+                    rows={2}
+                    placeholder="Optional search summary; defaults to the page description"
+                    maxLength={320}
+                  />
+                </label>
+              </div>
+            )}
+
             <div className="ax-editor-form-section">
               <span className="ax-form-label">Body Content (Rich Text)</span>
               <ContentEditor

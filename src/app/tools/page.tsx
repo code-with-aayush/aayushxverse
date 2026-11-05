@@ -7,14 +7,15 @@ import { ScrollReveal, RevealStagger } from "@/components/ScrollReveal";
 import { getHeaderUser } from "@/lib/header-user";
 import { SITE_URL } from "@/lib/content";
 
-const TITLE = "Free Developer Tools";
+const TITLE = "Developer Tools in Progress";
 const DESCRIPTION =
-  "Useful tools for students and developers - README generators, SRS outlines, viva prep, and more. All free, all local, no sign-up required.";
+  "Aayushxverse is planning free browser-based tools for student and early-career developers. The tools library is not available yet.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/tools` },
+  robots: { index: false, follow: true },
   openGraph: {
     title: `${TITLE} | Aayushxverse`,
     description: DESCRIPTION,
@@ -74,12 +75,12 @@ export default async function ToolsPage() {
           <div className="container">
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Tools" }]} />
             <h1>
-              Tools that save you <span>real time.</span>
+              Developer tools are <span>in progress.</span>
             </h1>
             <p className="ax-page-hero__lead">
-              Small, focused utilities for the repetitive parts of student and developer
-              life - README files, project reports, viva prep, and more. All free, all
-              running in your browser, no sign-up needed.
+              We are planning small utilities for README files, project reports, and
+              viva preparation. The tools are not available yet; explore the published
+              guides and study notes in the meantime.
             </p>
           </div>
         </section>
@@ -106,8 +107,7 @@ export default async function ToolsPage() {
               <div className="ax-tool-notice">
               <Wrench size={20} aria-hidden="true" />
               <p>
-                These tools are being built right now. Each one will be free, run entirely
-                in your browser, and require no account. Check back soon - or follow{" "}
+                The tools library is still in progress. Follow{" "}
                 <a
                   href="https://instagram.com/aayushxverse"
                   target="_blank"
